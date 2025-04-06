@@ -41,8 +41,8 @@ public class QuestionManager : MonoBehaviour
     void LoadAndCreateQuestion()
     {
         //string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-vertical.json");
-        string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-horizontal.json");
-        //string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-grid.json");
+        //string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-horizontal.json");
+        string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-grid.json");
         string json = File.ReadAllText(path);
         QuestionData data = JsonUtility.FromJson<QuestionData>(json);
 
