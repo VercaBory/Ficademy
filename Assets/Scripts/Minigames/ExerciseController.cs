@@ -11,16 +11,17 @@ public class ExerciseController : MonoBehaviour
     void OnEnable()
     {
         PairMatchingManager.OnMatchingCompleted += HandleGameFinished;
+        QuestionManager.OnAnsweringCompleted += HandleGameFinished;
     }
 
     void OnDisable()
     {
         PairMatchingManager.OnMatchingCompleted -= HandleGameFinished;
+        QuestionManager.OnAnsweringCompleted -= HandleGameFinished;
     }
 
     void HandleGameFinished()
     {
-        Debug.Log("recievved signal matching completed");
         ExerciseNavigation.SetActive(true);
     }
 }
