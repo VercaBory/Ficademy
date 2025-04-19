@@ -31,7 +31,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1333347473262354648}
+  - {fileID: 848834943335589125}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -143,7 +143,7 @@ MonoBehaviour:
   - {x: 0, y: 0}
   - {x: 1, y: 0}
   - {x: 1, y: 0}
---- !u!1001 &624797600102395960
+--- !u!1001 &1291706875516941797
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -235,10 +235,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5658978234863109889, guid: 7819aa79db8bd9c4784ff9f8e7234701, type: 3}
-      propertyPath: NodeId
-      value: 32:653
-      objectReference: {fileID: 0}
     - target: {fileID: 7062062823057358877, guid: 7819aa79db8bd9c4784ff9f8e7234701, type: 3}
       propertyPath: m_SizeDelta.x
       value: -25.265686
@@ -255,34 +251,33 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0.0014038086
       objectReference: {fileID: 0}
+    - target: {fileID: 8112101462430932864, guid: 7819aa79db8bd9c4784ff9f8e7234701, type: 3}
+      propertyPath: NodeId
+      value: 32:653
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1612381590499307390, guid: 7819aa79db8bd9c4784ff9f8e7234701, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7106303416104349537}
+      addedObject: {fileID: 1335651066461733187}
     - targetCorrespondingSourceObject: {fileID: 6963329658011374578, guid: 7819aa79db8bd9c4784ff9f8e7234701, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 3615726791285664111}
+      addedObject: {fileID: 7655847617453003845}
   m_SourcePrefab: {fileID: 100100000, guid: 7819aa79db8bd9c4784ff9f8e7234701, type: 3}
---- !u!224 &1333347473262354648 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 1885524371513610464, guid: 7819aa79db8bd9c4784ff9f8e7234701, type: 3}
-  m_PrefabInstance: {fileID: 624797600102395960}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &2219129581947428678 stripped
+--- !u!1 &544165951349381787 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1612381590499307390, guid: 7819aa79db8bd9c4784ff9f8e7234701, type: 3}
-  m_PrefabInstance: {fileID: 624797600102395960}
+  m_PrefabInstance: {fileID: 1291706875516941797}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7106303416104349537
+--- !u!114 &1335651066461733187
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2219129581947428678}
+  m_GameObject: {fileID: 544165951349381787}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
@@ -296,18 +291,23 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
---- !u!1 &7496537852460360650 stripped
+--- !u!224 &848834943335589125 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1885524371513610464, guid: 7819aa79db8bd9c4784ff9f8e7234701, type: 3}
+  m_PrefabInstance: {fileID: 1291706875516941797}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8164929234300053015 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6963329658011374578, guid: 7819aa79db8bd9c4784ff9f8e7234701, type: 3}
-  m_PrefabInstance: {fileID: 624797600102395960}
+  m_PrefabInstance: {fileID: 1291706875516941797}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &3615726791285664111
+--- !u!114 &7655847617453003845
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7496537852460360650}
+  m_GameObject: {fileID: 8164929234300053015}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
