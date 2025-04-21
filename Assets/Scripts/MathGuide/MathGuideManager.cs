@@ -1,0 +1,322 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using System.IO;
+
+public class MathGuideManager : MonoBehaviour
+{
+    [Header("Prefabs")]
+    public GameObject teacherMessagePrefab;
+    public GameObject asistentMessagePrefab;
+    public GameObject userMessagePrefab;
+    public GameObject answerButtonPrefab;
+    public GameObject yesNoButtonsPrefab;
+    public GameObject multipleChoicePrefab;
+    public GameObject matchPairsPrefab;
+    public GameObject flashcardPrefab;
+    public GameObject continueButtonPrefab;
+
+    [Header("Layout")]
+    public Transform messageContainer;
+    public ScrollRect scrollRect;
+
+    [Header("JSON File")]
+    public string fileName = "MathGuide-dummy.json"; 
+
+    private List<Step> steps;
+    private int currentStep = 0;
+    private bool awaitingResponse = false;
+
+    [System.Serializable]
+    public class Step
+    {
+        public string type;
+        public string speaker;
+        public string message;
+        public string interaction;
+        public string correctAnswer;
+        public string[] options;
+        public int correctIndex;
+        public Pair[] pairs;
+        public Flashcard flashcard;
+    }
+
+    [System.Serializable]
+    public class Pair
+    {
+        public string left;
+        public string right;
+    }
+
+    [System.Serializable]
+    public class Flashcard
+    {
+        public string front;
+        public string back;
+    }
+
+    void Start()
+    {
+        LoadJson();
+        StartCoroutine(PlaySteps());
+    }
+
+    void LoadJson()
+    {
+        string path = Path.Combine(Application.streamingAssetsPath, fileName);
+        if (File.Exists(path))
+        {
+            string json = File.ReadAllText(path);
+            steps = JsonUtilityWrapper.FromJsonArray<Step>(json);
+        }
+        else
+        {
+            Debug.LogError("JSON not found: " + path);
+        }
+    }
+
+    IEnumerator PlaySteps()
+    {
+        while (currentStep < steps.Count)
+        {
+            Step step = steps[currentStep];
+
+            AddMessage(step.message, step.speaker);
+            yield return new WaitForSeconds(0.5f);
+            SpawnInteraction(step);
+            yield return new WaitForSeconds(1.5f);
+
+            yield return new WaitUntil(() => !awaitingResponse);
+            currentStep++;
+        }
+    }
+
+    public void AddMessage(string text, string speaker)
+    {
+        GameObject msg;
+        if (speaker == "student")
+        {
+            msg = Instantiate(userMessagePrefab, messageContainer);
+        }
+        else if (speaker == "assistant")
+        {
+            msg = Instantiate(asistentMessagePrefab, messageContainer);
+        }
+        else
+        {
+            msg = Instantiate(teacherMessagePrefab, messageContainer);
+        }
+
+        var tmp = msg.GetComponentInChildren<TextMeshProUGUI>();
+        tmp.text = text;
+
+        StartCoroutine(ScrollToBottom());
+    }
+
+    void SpawnInteraction(Step step)
+    {
+        Debug.Log("Spawning interaction: " + step.interaction);
+        awaitingResponse = true;
+
+        switch (step.interaction)
+        {
+            case "yesno":
+                InstantiateYesNo(step);
+                break;
+
+            case "multiple_choice":
+                InstantiateMultipleChoice(step);
+                break;
+
+            case "match_pairs":
+                InstantiateMatchPairs(step);
+                break;
+
+            case "flashcard":
+                InstantiateFlashcard(step);
+                break;
+
+            case "continue":
+                InstantiateContinue();
+                break;
+        }
+        Debug.Log("Interaction spawned");
+    }
+
+    void InstantiateYesNo(Step step)
+    {
+        var buttons = Instantiate(yesNoButtonsPrefab, messageContainer);
+        buttons.transform.Find("YesButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("yes" == step.correctAnswer ? true : false, step));
+        buttons.transform.Find("NoButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("no" == step.correctAnswer ? true : false, step));
+        StartCoroutine(ScrollToBottom());
+    }
+
+    void InstantiateMultipleChoice(Step step)
+    {
+        //var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
+        var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
+        var allButtons = CreateButtonsHorizontally(multipleChoicePanel, step.options.Length); // TODO tohle asi muzu dat dovnitr te fce at nemam dva for loopy
+        var options = allButtons.GetComponentsInChildren<Button>();
+        Debug.Log("correctIndex: " + step.correctIndex);
+        for (int i = 0; i < options.Length && i < step.options.Length; i++)
+        {
+            options[i].GetComponentInChildren<TextMeshProUGUI>().text = step.options[i];
+            int index = i; // IMPORTANT: Capture the current value of i
+            options[i].onClick.AddListener(() => HandleAnswer(index == step.correctIndex ? true : false, step));
+        }
+        StartCoroutine(ScrollToBottom());
+    }
+
+    GameObject CreateButtonsHorizontally(GameObject multipleChoicePanel, int buttonsCount)
+    {
+        // Delete the existing buttons
+        foreach (Transform child in multipleChoicePanel.transform)
+        {
+            Destroy(child.gameObject);
+        }
+
+        // Instantiate buttons as children of the horizontal layout object
+        for(int i = 0; i < buttonsCount; i++)
+        {
+            var button = Instantiate(answerButtonPrefab, multipleChoicePanel.transform);
+            /*var text = button.GetComponentInChildren<TMP_Text>();
+            text.text = answer.answerText;
+            button.GetComponent<Button>().onClick.AddListener(() => OnAnswerSelected(answer));*/
+        }
+        return multipleChoicePanel;
+    }
+
+    void InstantiateMatchPairs(Step step)
+    {
+        /*Instantiate(matchPairsPrefab, messageContainer); // implement logic later
+        awaitingResponse = false;*/
+
+        GameObject panel = Instantiate(matchPairsPrefab, messageContainer);
+        var matchUI = panel.GetComponentInChildren<MatchPairManager>();
+        matchUI.Setup(step, () =>
+        {
+            AddMessage("All pairs matched!", "assistant");
+            awaitingResponse = false;
+        });
+
+        StartCoroutine(ScrollToBottom());
+    }
+
+    void InstantiateFlashcard(Step step)
+    {
+        /*var flashcard = Instantiate(flashcardPrefab, messageContainer);
+        var tmp = flashcard.GetComponentInChildren<TextMeshProUGUI>();
+        tmp.text = step.flashcard.front;
+
+        Button flip = flashcard.GetComponentInChildren<Button>();
+        flip.onClick.AddListener(() => tmp.text = tmp.text == step.flashcard.front ? step.flashcard.back : step.flashcard.front);
+
+        StartCoroutine(ScrollToBottom());
+        awaitingResponse = false;*/
+    }
+
+    void InstantiateContinue()
+    {
+        var button = Instantiate(continueButtonPrefab, messageContainer);
+        button.GetComponentInChildren<Button>().onClick.AddListener(() => {
+            AddMessage("Continue", "student");
+            Destroy(button);
+            awaitingResponse = false;
+        });
+
+        StartCoroutine(ScrollToBottom());
+    }
+
+    void HandleAnswer(bool isCorrect, Step step)
+    {
+        //AddMessage(answer, "student"); // NOTE: tohle mozna ani nechceme a misto toho bychom tam mohli nechat ta tlacitka s oznacenou spravnou odpovedi
+        if (isCorrect)
+        {
+            Debug.Log("Correct answer!");
+            awaitingResponse = false;
+
+        }
+        else
+        {
+            Debug.Log("Wrong answer!");
+            // TODO add here messages with feedback (load correctiveAnswer from json)
+            // if(step.hasCorrectiveFeedback[index])
+            // {AddMessage("Hmm, not quite. Let's try again.", "assistant");}
+
+        }
+
+        /*
+        // TODO maybe
+        if(step.interaction == "yesno")
+        {
+            Destroy(GameObject.Find("YesNoButtons(Clone)"));
+        }
+        else if (step.interaction == "multiple_choice")
+        {
+            Destroy(GameObject.Find("MultipleChoice(Clone)"));
+        }
+        else if (step.interaction == "match_pairs")
+        {
+            Destroy(GameObject.Find("MatchPairs(Clone)"));
+        }
+        else if (step.interaction == "flashcard")
+        {
+            Destroy(GameObject.Find("Flashcard(Clone)"));
+        }*/
+
+        if (step.interaction == "multiple_choice")
+        {
+            Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
+            if(isCorrect)
+            {
+                //clickedButton.GetComponentInChildren<TextMeshProUGUI>().text = step.correctAnswer;
+                //clickedButton.interactable = false;
+                // TODO DisableAllButtons();
+                clickedButton.GetComponent<Image>().color = new Color(120f / 255f, 192f / 255f, 145f / 255f);
+            }
+            else
+            {
+                clickedButton.interactable = false; // Disable the button if the answer is wrong
+                // TODO maybe set color to red here instead of within the prefab
+            }
+        }
+        /*
+        if (selectedAnswer.isCorrect)
+        {
+            DisableAllButtons();
+            ReplaceWithPrefab(clickedButton, correctAnswerPrefab); // Use unity button options instead
+            OnAnsweringCompleted?.Invoke();
+        } else {
+            clickedButton.interactable = false; // Disable the button if the answer is wrong
+            OnWrongAnswerSelected?.Invoke();
+        }
+        */
+
+    }
+
+    IEnumerator ScrollToBottom()
+    {
+        yield return null; // wait one frame
+        /*Canvas.ForceUpdateCanvases();
+        scrollRect.verticalNormalizedPosition = 0f;*/
+    }
+
+    // Wrapper for JSON arrays with JsonUtility
+    public static class JsonUtilityWrapper
+    {
+        [System.Serializable]
+        private class Wrapper<T>
+        {
+            public List<T> items;
+        }
+
+        public static List<T> FromJsonArray<T>(string json)
+        {
+            string wrapped = "{\"items\":" + json + "}";
+            Wrapper<T> wrapper = JsonUtility.FromJson<Wrapper<T>>(wrapped);
+            return wrapper.items;
+        }
+    }
+}
