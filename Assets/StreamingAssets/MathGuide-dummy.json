@@ -10,7 +10,12 @@
     "speaker": "teacher",
     "message": "Great! Let's start with a simple question. What is 5 + 3?",
     "interaction": "multiple_choice",
-    "options": ["6", "8", "9", "7"],
+    "options": [
+      "6",
+      "8",
+      "9",
+      "7"
+    ],
     "correctIndex": 1
   },
   {
@@ -19,9 +24,18 @@
     "message": "Now match the numbers with their names:",
     "interaction": "match_pairs",
     "pairs": [
-      { "left": "4", "right": "Four" },
-      { "left": "7", "right": "Seven" },
-      { "left": "1", "right": "One" }
+      {
+        "left": "4",
+        "right": "Four"
+      },
+      {
+        "left": "7",
+        "right": "Seven"
+      },
+      {
+        "left": "1",
+        "right": "One"
+      }
     ]
   },
   {
@@ -29,10 +43,16 @@
     "speaker": "teacher",
     "message": "Let’s review this flashcard.",
     "interaction": "flashcard",
-    "flashcard": {
-      "front": "What is 6 x 3?",
-      "back": "18"
-    }
+    "flashcards": [
+      {
+        "front": "What is 2 + 2?",
+        "back": "4"
+      },
+      {
+        "front": "What is 3 + 5?",
+        "back": "8"
+      }
+    ]
   },
   {
     "type": "text",

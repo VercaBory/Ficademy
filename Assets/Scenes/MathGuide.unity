@@ -167,7 +167,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 101793397}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3a404a942997e34cbdf2cd79a2b1f4b, type: 3}
+  m_Script: {fileID: 11500000, guid: cc40d8347e5a7d940ae176ba3fb683f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   teacherMessagePrefab: {fileID: 4076957784932077669, guid: 8b79e7d1f47b3db4681505f2a4f97718, type: 3}
@@ -177,7 +177,7 @@ MonoBehaviour:
   yesNoButtonsPrefab: {fileID: 6283482440052296947, guid: d69609729767e4e4f94f6c3c8a6e4ca5, type: 3}
   multipleChoicePrefab: {fileID: 6021340039634364020, guid: 0521840094e40dc459edecfe7a58b583, type: 3}
   matchPairsPrefab: {fileID: 5727726223149297895, guid: 2a81fbca04ddaaa4ab5047891d70aecd, type: 3}
-  flashcardPrefab: {fileID: 0}
+  flashcardPrefab: {fileID: 6988084467822291542, guid: 9d6fdccf8ed9be14c9e60d2b16a74718, type: 3}
   continueButtonPrefab: {fileID: 843069569356732184, guid: c26bd8ff1032d5946977ddc2b462b1f5, type: 3}
   messageContainer: {fileID: 1378480452}
   scrollRect: {fileID: 1219345427}
@@ -376,7 +376,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 390321930}
   m_Direction: 2
   m_Value: 1
-  m_Size: 0.44260368
+  m_Size: 0.20923403
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -867,7 +867,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 2067.4849}
+  m_SizeDelta: {x: 0, y: 4373.459}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1378480453
 MonoBehaviour:
@@ -1340,103 +1340,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2444960069441077385, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
   m_PrefabInstance: {fileID: 1696095551}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1882106875938024210
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 229657326930955785, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_Name
-      value: answer button-AnswerButton1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_Pivot.x
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_Pivot.y
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 300
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 69
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3074044140714398713, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1444,4 +1347,3 @@ SceneRoots:
   - {fileID: 1783927673}
   - {fileID: 1426219214}
   - {fileID: 1331260116}
-  - {fileID: 1882106875938024210}

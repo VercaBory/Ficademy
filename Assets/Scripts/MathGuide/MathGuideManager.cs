@@ -18,6 +18,9 @@ public class MathGuideManager : MonoBehaviour
     public GameObject flashcardPrefab;
     public GameObject continueButtonPrefab;
 
+    //public FlashCardsManager flashcardPrefab; // TODO tohle asi udelat jako object ve flashcardPrefab (identicky tomu jak je to u matchPairdPrefab)
+
+
     [Header("Layout")]
     public Transform messageContainer;
     public ScrollRect scrollRect;
@@ -40,7 +43,7 @@ public class MathGuideManager : MonoBehaviour
         public string[] options;
         public int correctIndex;
         public Pair[] pairs;
-        public Flashcard flashcard;
+        public Flashcard[] flashcards;
     }
 
     [System.Serializable]
@@ -53,9 +56,10 @@ public class MathGuideManager : MonoBehaviour
     [System.Serializable]
     public class Flashcard
     {
-        public string front;
-        public string back;
+        public string frontText;
+        public string backText;
     }
+    // TODO jdou tyhle typy dat do trid jednotlivych manageru??
 
     void Start()
     {
@@ -215,6 +219,17 @@ public class MathGuideManager : MonoBehaviour
 
         StartCoroutine(ScrollToBottom());
         awaitingResponse = false;*/
+
+        var panel = Instantiate(flashcardPrefab, messageContainer); // Or wherever you place it
+        var flashcardUI = panel.GetComponentInChildren<FlashCardsManager>();
+        flashcardUI.Setup(step, () => {
+            Debug.Log("Flashcard completed");
+            //NextStep();
+            awaitingResponse = false;
+
+        });
+
+        StartCoroutine(ScrollToBottom());
     }
 
     void InstantiateContinue()
