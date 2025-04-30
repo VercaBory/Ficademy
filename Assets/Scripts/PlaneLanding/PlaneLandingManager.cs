@@ -114,8 +114,13 @@ public class PlaneLandingManager : MonoBehaviour
     public GameObject teacherMessage;
     public GameObject optionsPanel;
     public GameObject optionButtonPrefab;
+    public GameObject ContinueButton;
+    public GameObject ConfirmButton;
 
     private int currentPhaseIndex = -1;
+
+    private int correctAnswersSelected = 0;
+    private int totalCorrectAnswers = 0;
 
     void Start()
     {
@@ -127,6 +132,8 @@ public class PlaneLandingManager : MonoBehaviour
         // Set first teacher Message
         var text = teacherMessage.GetComponentInChildren<TMP_Text>();
         text.text = gameData.game.instructions;
+        ConfirmButton.SetActive(false);
+        ContinueButton.SetActive(true);
 
         GenerateGeometry();
 
@@ -301,43 +308,108 @@ public class PlaneLandingManager : MonoBehaviour
         // Edit Teacher Message 
         var teacherText = teacherMessage.GetComponentInChildren<TMP_Text>();
         teacherText.text = phase.description;
+        ConfirmButton.SetActive(false);
+        ContinueButton.SetActive(false);
 
+        correctAnswersSelected = 0;
+        totalCorrectAnswers = 0;
 
-        // Show option buttons
+        // Clean optionPanel
+        foreach (Transform child in optionsPanel.transform)
+        {
+            Destroy(child.gameObject);
+        }
+
+        // Add option buttons
         foreach (Option option in phase.options)
         {
             GameObject button = Instantiate(optionButtonPrefab, optionsPanel.transform);
             var buttonText = button.GetComponentInChildren<TMP_Text>();
             buttonText.text = option.text;
             button.GetComponent<Button>().onClick.AddListener(() => HandleOptionSelected(option.id));
+
+            if(option.correct){
+                totalCorrectAnswers++;
+            }
         }
+
+        Debug.Log("total correct answers: " + totalCorrectAnswers);
     }
-
-    /*void GenerateFirstPhase()
-    {
-        // Placeholder - here you would create buttons for selecting transformations
-        Debug.Log("Generating first phase.");
-        if (gameData.phases != null && gameData.phases.Count > 0)
-        {
-            Phase firstPhase = gameData.phases[0];
-
-            if (firstPhase.phase_type == "select_transformations")
-            {
-                // Placeholder - here you would create buttons for selecting transformations
-                Debug.Log("First phase: Selecting transformations.");
-            }
-            else if (firstPhase.phase_type == "apply_transformation")
-            {
-                // Placeholder - here you would prepare to apply a transformation
-                Debug.Log("First phase: Applying a transformation.");
-            }
-        }
-    }*/
 
     public void HandleOptionSelected(string optionId)
     {
-        // Placeholder - called when the player selects an option (transformation or parameter)
-        Debug.Log("Option selected: " + optionId);
+        // Find the selected option
+        Phase currentPhase = gameData.phases[currentPhaseIndex];
+        Option selectedOption = currentPhase.options.Find(o => o.id == optionId);
+        if (selectedOption == null) return;
+
+        // Show feedback
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = selectedOption.feedback;
+
+        // Find and update the button visually
+        Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>(); //rename to clickedButton
+
+        if(selectedOption.correct){
+            // Set Navigation and Confirmation Buttons
+            ConfirmButton.SetActive(true);
+            ContinueButton.SetActive(false);
+
+            // Change color to green
+            Image btnImage = clickedButton.GetComponent<Image>();
+            btnImage.color = Color.green;
+
+            // Increase counter
+            correctAnswersSelected++;
+        } else {
+            // Change color to red
+            Image btnImage = clickedButton.GetComponent<Image>();
+            btnImage.color = Color.red;
+        }
+
+        // Disable button
+        clickedButton.GetComponent<Button>().interactable = false;
+
+        // Disable other buttons if single choice
+        if (currentPhase.selection_type == "single" && selectedOption.correct)
+        {
+            foreach (Transform btn in optionsPanel.transform)
+            {
+                btn.GetComponent<Button>().interactable = false;
+            }
+        }
+
+    }
+
+    public void OnConfirmButtonClicked(){
+
+        if(correctAnswersSelected == totalCorrectAnswers){
+            teacherMessage.GetComponentInChildren<TMP_Text>().text = "Great! You found all the right options.";
+            ConfirmButton.SetActive(false);
+            ContinueButton.SetActive(true);
+        } else {
+            teacherMessage.GetComponentInChildren<TMP_Text>().text = "Ups! Looks like you missed some option. Try again.";
+
+            // Reset button colors for retry
+            foreach (Transform btn in optionsPanel.transform)
+            {
+                btn.GetComponent<Button>().interactable = true;
+                btn.GetComponent<Image>().color = Color.white;
+                correctAnswersSelected = 0;
+            }
+
+            /*
+            // Other option would be to tell them which ones they missed
+            // TODO fix this:
+            foreach (Transform btnTransform in optionsPanel.transform)
+            {
+                // Change color to green
+                Image btnImage = btnTransform.GetComponent<Button>().GetComponent<Image>();
+                btnImage.color = Color.yellow;
+            }*/
+
+            ConfirmButton.SetActive(false);
+            ContinueButton.SetActive(false);
+        }
     }
 
     public void ProceedToNextPhase()
@@ -356,7 +428,6 @@ public class PlaneLandingManager : MonoBehaviour
 // TODO: 
 // Implement the logic of transforming the json description of transformation into actual transformating and computing its matrix
 // Show the transformation matrix to the user
-// Select_trasformation phase - show the options and allow the user to select one or multiple
 // Decide when to give corrective feedback (maybe we want to let the user try to apply the transformation and correct them at the end 
 //      - this should be a taecher choice, so I should somehow implement this into the json file)
 // Apply_transformation phase - show the parameters and allow the user to select only one and then show him a button to apply the transformation
