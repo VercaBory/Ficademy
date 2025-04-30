@@ -1,10 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
-using System.Collections.Generic;
-using UnityEngine;
 using System.IO;
+using UnityEngine.UI;
+using TMPro;
 
 // Data Models
 [System.Serializable]
@@ -112,11 +111,27 @@ public class PlaneLandingManager : MonoBehaviour
     private GameObject airplaneInstance;
     private GameObject runwayInstance;
 
+    public GameObject teacherMessage;
+    public GameObject optionsPanel;
+    public GameObject optionButtonPrefab;
+
+    private int currentPhaseIndex = -1;
+
     void Start()
     {
         LoadJson();
+
+        // TODO maybe here add description or intro or sth
+
+
+        // Set first teacher Message
+        var text = teacherMessage.GetComponentInChildren<TMP_Text>();
+        text.text = gameData.game.instructions;
+
         GenerateGeometry();
-        GenerateFirstPhase();
+
+        //GenerateFirstPhase();
+        //GenerateNextPhase(0); // Start with the first phase
     }
 
     void LoadJson()
@@ -160,9 +175,12 @@ public class PlaneLandingManager : MonoBehaviour
             0
         );
 
+        Debug.Log("Plane position: " + FormatVector(gameData.geometry.airplane.initial_position));
+        Debug.Log("Runway position: " + FormatVector(gameData.geometry.runway.initial_position));
+
         // 1. Determine grid bounds
         float margin = 2f; // TODO
-        float defaultMin = 14f, defaultMax = 20f; // TODO rozdelit pro x a y
+        float defaultMin = -5f, defaultMax = 5f; // TODO rozdelit pro x a y
 
         float minX = Mathf.Min(defaultMin, planePos.x, runwayPos.x) - margin;
         float maxX = Mathf.Max(defaultMax, planePos.x, runwayPos.x) + margin;
@@ -183,64 +201,35 @@ public class PlaneLandingManager : MonoBehaviour
         float cellSizeX = viewportWidth / gridWidth;
         float cellSizeY = viewportHeight / gridHeight;
         float cellSize = Mathf.Min(cellSizeX, cellSizeY); // uniform scaling
-        Debug.Log("Cell size: " + cellSize);
 
         // 3. Define shifted origin
         Vector3 gridShiftedOrigin = gridRect.position + new Vector3(shiftX * cellSize, shiftY * cellSize, 0); 
-        //new Vector3((gridWidth / 2 - minX) * cellSize, (gridHeight / 2 - minY) * cellSize, 0);
 
         // 4. Draw grid
-        /*minX++;
-        maxX--;
-        minY++;
-        maxY--;*/
         DrawGrid(gridShiftedOrigin, minX, maxX, minY, maxY, cellSize);
 
-        // 5. Instantiate and place plane
+        // 5a. Instantiate and place plane
         airplaneInstance = Instantiate(airplanePrefab);
-        //airplaneInstance.transform.position = GridToWorldPosition(planePos, minX, minY, cellSize);
         airplaneInstance.transform.SetParent(this.transform);
-        airplaneInstance.transform.position = planePos + gridShiftedOrigin;
+        airplaneInstance.transform.position = planePos * cellSize + gridShiftedOrigin;
+        //TODO airplaneInstance.transform.rotation = Quaternion.Euler(0, 0, gameData.geometry.airplane.rotation);
         //airplaneInstance.GetComponent<RectTransform>().sizeDelta = new Vector2(10, 10); // NOTE: recttransform je v diteti...
         airplaneInstance.transform.localScale = new Vector3(0.5f, 0.5f, 1);
         // TODO maybe scaling based on cellSize
-        //airplaneInstance.transform.localScale = new Vector3(cellSize, cellSize, 1);
+        // airplaneInstance.transform.localScale = new Vector3(cellSize, cellSize, 1);
         // TODO then scaling based on json
 
 
-        // 5. Instantiate and place runway with rotation
+        // 5b. Instantiate and place runway with rotation
         runwayInstance = Instantiate(runwayPrefab);
-        //runwayInstance.transform.position = GridToWorldPosition(runwayPos, minX, minY, cellSize);
         runwayInstance.transform.SetParent(this.transform);
-        runwayInstance.transform.position = runwayPos + gridShiftedOrigin; // world coords
+        runwayInstance.transform.position = runwayPos * cellSize + gridShiftedOrigin; // world coords
         runwayInstance.transform.rotation = Quaternion.Euler(0, 0, gameData.geometry.runway.rotation);
         runwayInstance.transform.localScale = new Vector3(0.5f, 0.5f, 1);
 
 
     }
 
-    // Converts grid coordinate to world position
-    /*Vector3 GridToWorldPosition(Vector2 gridPos, float minX, float minY, float cellSize)
-    {
-        float x = (gridPos.x - minX) * cellSize;
-        float y = (gridPos.y - minY) * cellSize;
-        return new Vector3(x, y, 0);
-    }*/
-
-    // Converts grid coordinate to world position, considering the center of gridRect as the grid center
-    /*Vector3 GridToWorldPosition(Vector2 gridPos, float minX, float minY, float cellSize)
-    {
-        float x = (gridPos.x - minX) * cellSize;
-        float y = (gridPos.y - minY) * cellSize;
-
-        // Adjust to center the grid around gridRect's center
-        Vector3 gridCenter = gridRect.position;
-        return new Vector3(x, y, 0) + gridCenter;
-    }*/
-
-    /*Vector3 GridToWorldPosition(Vector3 pos, Vector3 gridShiftedOrigin){
-        return pos + gridShiftedOrigin;
-    }*/
 
     void DrawGrid(Vector3 gridShiftedOrigin, float minX, float maxX, float minY, float maxY, float cellSize)
     {
@@ -251,16 +240,10 @@ public class PlaneLandingManager : MonoBehaviour
             float thickness = x == 0 ? 8 : 4;
             Vector2 size = new Vector2(gridRect.sizeDelta.y, thickness); // NOTE: the prefab has dimension 900x1
             DrawLine(new Vector3(center, gridRect.position.y, 0), rotation, size, Color.gray);
-            //Vector3 start = GridToWorldPosition(new Vector2(x, minY), minX, minY, cellSize);
-            //Vector3 end = GridToWorldPosition(new Vector2(x, maxY), minX, minY, cellSize);
-            //DrawLine(start, end, x == 0 ? Color.red : Color.gray);
         }
 
         for (float y = Mathf.Ceil(minY); y <= maxY; y++)
         {
-            /*Vector3 start = GridToWorldPosition(new Vector2(minX, y), minX, minY, cellSize);
-            Vector3 end = GridToWorldPosition(new Vector2(maxX, y), minX, minY, cellSize);
-            DrawLine(start, end, y == 0 ? Color.green : Color.gray);*/
             float center = y * cellSize + gridShiftedOrigin.y;
             var rotation = Quaternion.Euler(0, 0, 0);
             var thickness = y == 0 ? 8 : 4;
@@ -272,27 +255,68 @@ public class PlaneLandingManager : MonoBehaviour
 
     }
 
-    //void DrawLine(Vector3 start, Vector3 end, Color color)
     void DrawLine(Vector3 pos, Quaternion rotation, Vector2 size, Color color)
     {
-        //Debug.Log("Drawing line from " + start + " to " + end);
         GameObject line = Instantiate(linePrefab, gridRect);
         line.transform.position = pos;
-        //line.transform.sizeDelta = size;
         RectTransform rt = line.GetComponent<RectTransform>();
         rt.sizeDelta = size;
         line.transform.rotation = rotation;
-        //line.transform.position = (start + end) / 2;
-        //var direction = end - start;
-        //var normal = new Vector3(direction.y, -direction.x, 0);
-        //line.transform.up = up;
-        //line.transform.localScale = new Vector3(Vector3.Distance(start, end), 0.05f, 1); // Set the scale to match the distance between start and end
-        //line.GetComponent<Renderer>().material.color = color;
-        //line.transform.SetParent(this.transform); // Set the parent to the manager for better organization
+        // TODO set color
     }
 
-    void GenerateFirstPhase()
+    public void OnContinueButtonClicked()
     {
+        currentPhaseIndex++;
+
+        if (currentPhaseIndex < gameData.phases.Count){
+            GeneratePhase(currentPhaseIndex);
+        } else {
+            Debug.Log("Game completed."); // TODO show final feedback
+            return;
+        }
+    }
+
+    void GeneratePhase(int phaseIndex)
+    {
+        if (phaseIndex >= gameData.phases.Count){
+            return;
+        }
+
+        Phase phase = gameData.phases[phaseIndex];
+
+        if (phase.phase_type == "select_transformations")
+        {
+            Debug.Log("Phase: Selecting transformations.");
+            SelectTransformationPhase(phase);
+        }
+        else if (phase.phase_type == "apply_transformation")
+        {
+            // Placeholder - here you would prepare to apply a transformation
+            Debug.Log("Phase: Applying a transformation.");
+        }
+    }
+
+    void SelectTransformationPhase(Phase phase){
+        // Edit Teacher Message 
+        var teacherText = teacherMessage.GetComponentInChildren<TMP_Text>();
+        teacherText.text = phase.description;
+
+
+        // Show option buttons
+        foreach (Option option in phase.options)
+        {
+            GameObject button = Instantiate(optionButtonPrefab, optionsPanel.transform);
+            var buttonText = button.GetComponentInChildren<TMP_Text>();
+            buttonText.text = option.text;
+            button.GetComponent<Button>().onClick.AddListener(() => HandleOptionSelected(option.id));
+        }
+    }
+
+    /*void GenerateFirstPhase()
+    {
+        // Placeholder - here you would create buttons for selecting transformations
+        Debug.Log("Generating first phase.");
         if (gameData.phases != null && gameData.phases.Count > 0)
         {
             Phase firstPhase = gameData.phases[0];
@@ -308,7 +332,7 @@ public class PlaneLandingManager : MonoBehaviour
                 Debug.Log("First phase: Applying a transformation.");
             }
         }
-    }
+    }*/
 
     public void HandleOptionSelected(string optionId)
     {
@@ -330,7 +354,6 @@ public class PlaneLandingManager : MonoBehaviour
 
 
 // TODO: 
-// Generate the grid
 // Implement the logic of transforming the json description of transformation into actual transformating and computing its matrix
 // Show the transformation matrix to the user
 // Select_trasformation phase - show the options and allow the user to select one or multiple
@@ -340,3 +363,7 @@ public class PlaneLandingManager : MonoBehaviour
 // After applying transforamtion phase always show buttons for "continue" and "restart" or "go back" in case he notices he made a mistake
 // Edit the json file so that it does not go directly to rotation after the multiple choice
 // Decide whether we want to use predefined airplane and runway or load it from the path in json file
+
+
+// TODO: later
+// Adjust grid - color, number, aggregating of zoom, maybe add possibility to zoom in and out
