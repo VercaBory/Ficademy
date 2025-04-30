@@ -1,0 +1,142 @@
+{
+  "game": {
+    "level": 1,
+    "title": "Airplane Landing Challenge",
+    "description": "Help the airplane land on the runway by applying the right transformations.",
+    "instructions": "Use the provided transformations to land the airplane on the runway. Apply rotations, translations, and other transformations.",
+    "difficulty": "medium"
+  },
+  "geometry": {
+    "airplane": {
+      "initial_position": [
+        0,
+        0
+      ],
+      "icon": "airplane_icon.png"
+    },
+    "runway": {
+      "initial_position": [
+        4,
+        5
+      ],
+      "icon": "runway_icon.png",
+      "rotation": 30,
+      "scale": [
+        1,
+        1
+      ],
+      "mirror": false,
+      "shear": [
+        1,
+        1
+      ],
+      "perspective_projection": false
+    }
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "description": "Step 1: Rotate the airplane and runway to the correct orientation.",
+      "transformations": [
+        {
+          "type": "rotate",
+          "origin": [
+            0,
+            0
+          ],
+          "angle": 30
+        }
+      ],
+      "options": [
+        {
+          "id": "rotate_15",
+          "text": "Rotate 15 degrees",
+          "correct": false,
+          "feedback": "That's too little. Try rotating 30 degrees."
+        },
+        {
+          "id": "rotate_30",
+          "text": "Rotate 30 degrees",
+          "correct": true,
+          "feedback": "Correct! Now the airplane is rotated correctly."
+        },
+        {
+          "id": "rotate_45",
+          "text": "Rotate 45 degrees",
+          "correct": false,
+          "feedback": "That's too much. Try rotating 30 degrees."
+        }
+      ]
+    },
+    {
+      "step_number": 2,
+      "description": "Step 2: Translate the airplane to the runway position.",
+      "transformations": [
+        {
+          "type": "translate",
+          "vector": [
+            4,
+            5
+          ]
+        }
+      ],
+      "options": [
+        {
+          "id": "translate_3_4",
+          "text": "Translate by vector (3, 4)",
+          "correct": false,
+          "feedback": "That's incorrect. Try translating by (4, 5)."
+        },
+        {
+          "id": "translate_4_5",
+          "text": "Translate by vector (4, 5)",
+          "correct": true,
+          "feedback": "Correct! The airplane is now at the runway position."
+        },
+        {
+          "id": "translate_5_6",
+          "text": "Translate by vector (5, 6)",
+          "correct": false,
+          "feedback": "That's too far. The correct translation is (4, 5)."
+        }
+      ]
+    },
+    {
+      "step_number": 3,
+      "description": "Step 3: Apply any additional transformations (e.g., scaling or skewing).",
+      "transformations": [
+        {
+          "type": "scale",
+          "factor": [
+            1.5,
+            1.5
+          ]
+        }
+      ],
+      "options": [
+        {
+          "id": "scale_1_0",
+          "text": "Scale by (1, 1)",
+          "correct": false,
+          "feedback": "No scaling needed. Try a different scale."
+        },
+        {
+          "id": "scale_1_5",
+          "text": "Scale by (1.5, 1.5)",
+          "correct": true,
+          "feedback": "Correct! The airplane is scaled properly."
+        },
+        {
+          "id": "scale_2_2",
+          "text": "Scale by (2, 2)",
+          "correct": false,
+          "feedback": "That's too much. Try scaling by (1.5, 1.5)."
+        }
+      ]
+    }
+  ],
+  "final_feedback": {
+    "success": "Congratulations! You've successfully landed the airplane on the runway.",
+    "failure": "Oops! Try again. Review your transformations."
+  }
+}
