@@ -55,9 +55,9 @@
     {
       "phase_type": "apply_transformation",
       "description": "Apply the first transformation.",
-      "expected_transformation": {
+      "transformation": {
         "type": "rotation",
-        "parameters_needed": [
+        "parameter":
           {
             "parameter_type": "angle",
             "question": "What angle should you rotate?",
@@ -65,35 +65,34 @@
               {
                 "id": "angle_30",
                 "text": "30°",
-                "value": 30,
+                "angle": 30,
                 "correct": true,
                 "feedback": "Correct, 30 degrees rotation is needed."
               },
               {
                 "id": "angle_45",
                 "text": "45°",
-                "value": 45,
+                "angle": 45,
                 "correct": false,
                 "feedback": "Too much rotation, try again."
               },
               {
                 "id": "angle_60",
                 "text": "60°",
-                "value": 60,
+                "angle": 60,
                 "correct": false,
                 "feedback": "Too much rotation, try again."
               }
             ]
           }
-        ]
       }
     },
     {
       "phase_type": "apply_transformation",
       "description": "Apply the second transformation.",
-      "expected_transformation": {
+      "transformation": {
         "type": "translation",
-        "parameters_needed": [
+        "parameter":
           {
             "parameter_type": "vector",
             "question": "What vector should you translate by?",
@@ -101,7 +100,7 @@
               {
                 "id": "vector_4_5",
                 "text": "(4, 5)",
-                "value": [
+                "vector2D": [
                   4,
                   5
                 ],
@@ -111,7 +110,7 @@
               {
                 "id": "vector_5_5",
                 "text": "(5, 5)",
-                "value": [
+                "vector2D": [
                   5,
                   5
                 ],
@@ -121,7 +120,7 @@
               {
                 "id": "vector_3_4",
                 "text": "(3, 4)",
-                "value": [
+                "vector2D": [
                   3,
                   4
                 ],
@@ -130,7 +129,7 @@
               }
             ]
           }
-        ]
+        
       }
     }
   ],

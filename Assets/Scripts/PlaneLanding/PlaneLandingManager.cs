@@ -50,7 +50,7 @@ public class Phase
     public string phase_type; // "select_transformations" or "apply_transformation"
     public string description;
     public List<Option> options; // only for "select_transformations"
-    public ExpectedTransformation expected_transformation; // only for "apply_transformation"
+    public Transformation transformation; // only for "apply_transformation"
     public string selection_type; // "single" or "multiple" (only for selection phase)
 }
 
@@ -64,14 +64,14 @@ public class Option
 }
 
 [System.Serializable]
-public class ExpectedTransformation
+public class Transformation
 {
     public string type; // "rotation", "translation", etc.
-    public List<ParameterNeeded> parameters_needed;
+    public Parameter parameter; // NOTE: We want only one degree of freedom per question, if there is more parameters for some operation, two questions should be created
 }
 
 [System.Serializable]
-public class ParameterNeeded
+public class Parameter
 {
     public string parameter_type; // "angle", "vector", etc.
     public string question;
@@ -83,8 +83,8 @@ public class ParameterOption
 {
     public string id;
     public string text;
-    public float value; // for angle
-    public List<float> vector; // for vector (nullable if not used)
+    public float angle; // for angle
+    public List<float> vector2D; // for vector (nullable if not used) // TODO change type to Vector2D and also add option for Vector3D
     public bool correct;
     public string feedback;
 }
@@ -107,6 +107,7 @@ public class PlaneLandingManager : MonoBehaviour
     public GameObject linePrefab; // Using a thin rectangle for the grid lines
     
     public RectTransform gridRect; // Reference to the RectTransform of the grid
+    private float cellSize;
 
     private GameObject airplaneInstance;
     private GameObject runwayInstance;
@@ -155,17 +156,6 @@ public class PlaneLandingManager : MonoBehaviour
             Debug.LogError("JSON not found: " + path);
         }
 
-        /*
-        TextAsset jsonText = Resources.Load<TextAsset>(Path.GetFileNameWithoutExtension(path));
-        if (jsonText != null)
-        {
-            gameData = JsonUtility.FromJson<GameData>(jsonText.text);
-            Debug.Log("JSON loaded successfully.");
-        }
-        else
-        {
-            Debug.LogError("Failed to load JSON file: " + path);
-        }*/
     }
 
     void GenerateGeometry()
@@ -207,7 +197,7 @@ public class PlaneLandingManager : MonoBehaviour
 
         float cellSizeX = viewportWidth / gridWidth;
         float cellSizeY = viewportHeight / gridHeight;
-        float cellSize = Mathf.Min(cellSizeX, cellSizeY); // uniform scaling
+        cellSize = Mathf.Min(cellSizeX, cellSizeY); // uniform scaling
 
         // 3. Define shifted origin
         Vector3 gridShiftedOrigin = gridRect.position + new Vector3(shiftX * cellSize, shiftY * cellSize, 0); 
@@ -215,7 +205,14 @@ public class PlaneLandingManager : MonoBehaviour
         // 4. Draw grid
         DrawGrid(gridShiftedOrigin, minX, maxX, minY, maxY, cellSize);
 
-        // 5a. Instantiate and place plane
+        // 5a. Instantiate and place runway with rotation (runway has to be placed first, so that plane is in layer above)
+        runwayInstance = Instantiate(runwayPrefab);
+        runwayInstance.transform.SetParent(this.transform);
+        runwayInstance.transform.position = runwayPos * cellSize + gridShiftedOrigin; // world coords
+        runwayInstance.transform.rotation = Quaternion.Euler(0, 0, gameData.geometry.runway.rotation);
+        runwayInstance.transform.localScale = new Vector3(0.5f, 0.5f, 1);
+
+        // 5b. Instantiate and place plane
         airplaneInstance = Instantiate(airplanePrefab);
         airplaneInstance.transform.SetParent(this.transform);
         airplaneInstance.transform.position = planePos * cellSize + gridShiftedOrigin;
@@ -225,15 +222,6 @@ public class PlaneLandingManager : MonoBehaviour
         // TODO maybe scaling based on cellSize
         // airplaneInstance.transform.localScale = new Vector3(cellSize, cellSize, 1);
         // TODO then scaling based on json
-
-
-        // 5b. Instantiate and place runway with rotation
-        runwayInstance = Instantiate(runwayPrefab);
-        runwayInstance.transform.SetParent(this.transform);
-        runwayInstance.transform.position = runwayPos * cellSize + gridShiftedOrigin; // world coords
-        runwayInstance.transform.rotation = Quaternion.Euler(0, 0, gameData.geometry.runway.rotation);
-        runwayInstance.transform.localScale = new Vector3(0.5f, 0.5f, 1);
-
 
     }
 
@@ -299,8 +287,8 @@ public class PlaneLandingManager : MonoBehaviour
         }
         else if (phase.phase_type == "apply_transformation")
         {
-            // Placeholder - here you would prepare to apply a transformation
             Debug.Log("Phase: Applying a transformation.");
+            ApplyTransformationPhase(phase);
         }
     }
 
@@ -412,10 +400,115 @@ public class PlaneLandingManager : MonoBehaviour
         }
     }
 
-    public void ProceedToNextPhase()
+
+    void ApplyTransformationPhase(Phase phase)
     {
-        // Placeholder - move to the next phase
-        Debug.Log("Proceeding to the next phase...");
+        // Clear previous buttons
+        foreach (Transform child in optionsPanel.transform){
+            Destroy(child.gameObject);
+        }
+
+        // Update teacher message
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
+
+
+        // Display the parameter question and options
+        var transformation = phase.transformation;
+        string transformationType = transformation.type;
+        var parameter = transformation.parameter;
+
+        // Show the parameter question
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = parameter.question;
+
+        if(parameter.options.Count == 0){
+            // This operation does not need any parameter --> execute the transformation directly
+            ApplyTransformationToAirplane(transformationType, parameter.parameter_type);
+        }
+
+        foreach (var option in parameter.options)
+        {
+            GameObject button = Instantiate(optionButtonPrefab, optionsPanel.transform);
+            var btnText = button.GetComponentInChildren<TMP_Text>();
+            btnText.text = option.text;
+
+            bool isCorrect = option.correct;
+            string feedback = option.feedback;
+
+            button.GetComponent<Button>().onClick.AddListener(() =>
+            {
+                teacherMessage.GetComponentInChildren<TMP_Text>().text = feedback;
+
+
+                Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
+                Image btnImage = clickedButton.GetComponent<Image>();
+                btnImage.color = isCorrect ? Color.green : Color.red;
+
+                if (isCorrect)
+                {
+                    ApplyTransformationToAirplane(transformationType, parameter.parameter_type, option);
+
+                    // Disable all buttons after correct selection
+                    foreach (Transform btn in optionsPanel.transform){
+                        btn.GetComponent<Button>().interactable = false;    
+                    }
+                }
+                else
+                {
+                    clickedButton.interactable = false;
+                    StartCoroutine(WrongAnswerAnimation(transformationType, parameter.parameter_type, option, 1.5f));
+                }
+            });
+        }
+    }
+
+
+    void ApplyTransformationToAirplane(string transformationType, string parameterType, ParameterOption parameterOption = null, bool inverse = false) // TODO pripaadne zmenit na ApplyTransformation a brat argument GameObjectu
+    {
+        if (airplaneInstance == null) return;
+
+        switch (transformationType)
+        {
+            case "identity":
+                Debug.Log("Identity -> no action needed");
+                // TODO maybe ajust when the matrix part is implemented
+                break;
+            case "rotation":
+                if (parameterType == "angle")
+                {
+                    float angle = parameterOption.angle;
+                    if(inverse){ angle *= -1;}
+                    airplaneInstance.transform.Rotate(Vector3.forward, angle);
+                    // TODO maybe then some lerp for the rotation to animate it
+                    Debug.Log($"Rotated airplane by {angle} degrees");
+                }
+                break;
+
+            case "translation":
+                // You can add logic to use a predefined direction vector
+                List<float> vector = parameterOption.vector2D; // TODO maybe change type 
+                Vector3 translation = new Vector3(vector[0], vector[1], 0) * cellSize;
+                if(inverse){ translation *= -1;}
+                Debug.Log($"Translated airplane by {translation.x} {translation.y}.");
+                airplaneInstance.transform.position += translation;
+                break;
+
+            case "scale":
+                // Handle uniform or non-uniform scaling
+                break;
+
+            default:
+                Debug.LogWarning("Unhandled transformation type: " + transformationType);
+                break;
+        }
+    }
+
+    private IEnumerator WrongAnswerAnimation(string transformationType, string parameterType, ParameterOption parameterOption = null, float seconds = 2f)
+    {
+
+        ApplyTransformationToAirplane(transformationType, parameterType, parameterOption);
+        yield return new WaitForSeconds(seconds);
+        ApplyTransformationToAirplane(transformationType, parameterType, parameterOption, true); // inverse operation
+
     }
 
     private string FormatVector(List<float> vec)
@@ -426,15 +519,16 @@ public class PlaneLandingManager : MonoBehaviour
 
 
 // TODO: 
-// Implement the logic of transforming the json description of transformation into actual transformating and computing its matrix
-// Show the transformation matrix to the user
-// Decide when to give corrective feedback (maybe we want to let the user try to apply the transformation and correct them at the end 
-//      - this should be a taecher choice, so I should somehow implement this into the json file)
-// Apply_transformation phase - show the parameters and allow the user to select only one and then show him a button to apply the transformation
-// After applying transforamtion phase always show buttons for "continue" and "restart" or "go back" in case he notices he made a mistake
-// Edit the json file so that it does not go directly to rotation after the multiple choice
-// Decide whether we want to use predefined airplane and runway or load it from the path in json file
+// Compute and show the transformation matrix to the user
 
 
 // TODO: later
 // Adjust grid - color, number, aggregating of zoom, maybe add possibility to zoom in and out
+// Edit json and try if it's possible to show the parameters and allow the user to select only one and then show him a button to apply the transformation
+// Decide when to give corrective feedback (maybe we want to let the user try to apply the transformation and correct them at the end 
+//      - this should be a taecher choice, so I should somehow implement this into the json file)
+
+
+// OPTIONAL:
+// After applying transforamtion phase show buttons for "continue" and "restart" or "go back" in case he notices he made a mistake
+// Load airplane and runway from the path in json file
