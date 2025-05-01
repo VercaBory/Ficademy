@@ -117,18 +117,33 @@ public class PlaneLandingManager : MonoBehaviour
     public GameObject optionButtonPrefab;
     public GameObject ContinueButton;
     public GameObject ConfirmButton;
+    public GameObject LessonFinishedOverlay;
 
     private int currentPhaseIndex = -1;
 
     private int correctAnswersSelected = 0;
     private int totalCorrectAnswers = 0;
 
+    public GameObject MatrixPanel;
+    public TMP_Text transformNameText;
+    public TMP_Text matrixDisplayText; 
+    public TMP_Text cumulativeMatrixDisplayText;
+
+    private float[,] cumulativeMatrix = new float[3, 3]
+    {
+        {1, 0, 0},
+        {0, 1, 0},
+        {0, 0, 1}
+    };
+
+
     void Start()
     {
         LoadJson();
 
         // TODO maybe here add description or intro or sth
-
+        // LessonWelcomeScreenOverlay.SetActive(true);
+        LessonFinishedOverlay.SetActive(false);
 
         // Set first teacher Message
         var text = teacherMessage.GetComponentInChildren<TMP_Text>();
@@ -136,10 +151,13 @@ public class PlaneLandingManager : MonoBehaviour
         ConfirmButton.SetActive(false);
         ContinueButton.SetActive(true);
 
-        GenerateGeometry();
+        // Hide matrix
+        MatrixPanel.SetActive(false);
+        //matrixDisplayText.text = "";
 
-        //GenerateFirstPhase();
-        //GenerateNextPhase(0); // Start with the first phase
+
+        // Generate Grid, Plane and Runway
+        GenerateGeometry();
     }
 
     void LoadJson()
@@ -157,6 +175,50 @@ public class PlaneLandingManager : MonoBehaviour
         }
 
     }
+
+    /////////////////////////////// NAVIGATION LOGIC ///////////////////////////////
+
+    public void OnContinueButtonClicked()
+    {
+        currentPhaseIndex++;
+
+        if (currentPhaseIndex < gameData.phases.Count){
+            GeneratePhase(currentPhaseIndex);
+        } else {
+            Debug.Log("Game completed."); // TODO show final feedback
+            return;
+        }
+    }
+
+    void GeneratePhase(int phaseIndex)
+    {
+        if (phaseIndex >= gameData.phases.Count){
+            return;
+        }
+
+        Phase phase = gameData.phases[phaseIndex];
+
+        // TODO tohle tady chci mit nebo ne? Mozna do jsonu ke kazde fazi dat showMatrix = true/false
+        // MatrixPanel.SetActive(false);
+
+        switch(phase.phase_type){
+            case "select_transformations":
+                Debug.Log("Phase: Selecting transformations.");
+                SelectTransformationPhase(phase);
+                break;
+            case "apply_transformation":
+                Debug.Log("Phase: Applying a transformation.");
+                ApplyTransformationPhase(phase);
+                break;
+            case "final_feedback":
+                FinalFeedbackPhase(phase);
+                break;
+            default:
+                break;
+        }
+    }
+
+    /////////////////////////////// GEOMETRY ///////////////////////////////
 
     void GenerateGeometry()
     {
@@ -260,42 +322,13 @@ public class PlaneLandingManager : MonoBehaviour
         // TODO set color
     }
 
-    public void OnContinueButtonClicked()
-    {
-        currentPhaseIndex++;
 
-        if (currentPhaseIndex < gameData.phases.Count){
-            GeneratePhase(currentPhaseIndex);
-        } else {
-            Debug.Log("Game completed."); // TODO show final feedback
-            return;
-        }
-    }
-
-    void GeneratePhase(int phaseIndex)
-    {
-        if (phaseIndex >= gameData.phases.Count){
-            return;
-        }
-
-        Phase phase = gameData.phases[phaseIndex];
-
-        if (phase.phase_type == "select_transformations")
-        {
-            Debug.Log("Phase: Selecting transformations.");
-            SelectTransformationPhase(phase);
-        }
-        else if (phase.phase_type == "apply_transformation")
-        {
-            Debug.Log("Phase: Applying a transformation.");
-            ApplyTransformationPhase(phase);
-        }
-    }
+    /////////////////////////////// SELECT TRANSFORM PHASE ///////////////////////////////
 
     void SelectTransformationPhase(Phase phase){
         // Edit Teacher Message 
-        var teacherText = teacherMessage.GetComponentInChildren<TMP_Text>();
-        teacherText.text = phase.description;
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
+
         ConfirmButton.SetActive(false);
         ContinueButton.SetActive(false);
 
@@ -374,6 +407,13 @@ public class PlaneLandingManager : MonoBehaviour
             teacherMessage.GetComponentInChildren<TMP_Text>().text = "Great! You found all the right options.";
             ConfirmButton.SetActive(false);
             ContinueButton.SetActive(true);
+
+            // Deactivate all buttons
+            foreach (Transform btn in optionsPanel.transform)
+            {
+                btn.GetComponent<Button>().interactable = false;
+            }
+
         } else {
             teacherMessage.GetComponentInChildren<TMP_Text>().text = "Ups! Looks like you missed some option. Try again.";
 
@@ -400,7 +440,7 @@ public class PlaneLandingManager : MonoBehaviour
         }
     }
 
-
+    /////////////////////////////// APPLY TRANSFORM PHASE ///////////////////////////////
     void ApplyTransformationPhase(Phase phase)
     {
         // Clear previous buttons
@@ -462,15 +502,23 @@ public class PlaneLandingManager : MonoBehaviour
     }
 
 
-    void ApplyTransformationToAirplane(string transformationType, string parameterType, ParameterOption parameterOption = null, bool inverse = false) // TODO pripaadne zmenit na ApplyTransformation a brat argument GameObjectu
-    {
+    void ApplyTransformationToAirplane(string transformationType, string parameterType, ParameterOption parameterOption = null, bool correct = true, bool inverse = false) // TODO pripaadne zmenit na ApplyTransformation a brat argument GameObjectu
+    { // TODO refactor so that the matrix is in separate function
         if (airplaneInstance == null) return;
+
+        float[,] matrix = new float[3, 3];
 
         switch (transformationType)
         {
             case "identity":
                 Debug.Log("Identity -> no action needed");
-                // TODO maybe ajust when the matrix part is implemented
+                
+                matrix = new float[,] {
+                    { 1, 0, 0 },
+                    { 0,  1, 0 },
+                    {  0 , 0 , 1 }
+                };
+
                 break;
             case "rotation":
                 if (parameterType == "angle")
@@ -480,6 +528,17 @@ public class PlaneLandingManager : MonoBehaviour
                     airplaneInstance.transform.Rotate(Vector3.forward, angle);
                     // TODO maybe then some lerp for the rotation to animate it
                     Debug.Log($"Rotated airplane by {angle} degrees");
+
+
+                    float radians = angle * Mathf.Deg2Rad;
+                    float cos = Mathf.Cos(radians);
+                    float sin = Mathf.Sin(radians);
+
+                    matrix = new float[,] {
+                    { cos, -sin, 0 },
+                    { sin,  cos, 0 },
+                    {  0 ,   0 , 1 }
+                    };
                 }
                 break;
 
@@ -490,36 +549,88 @@ public class PlaneLandingManager : MonoBehaviour
                 if(inverse){ translation *= -1;}
                 Debug.Log($"Translated airplane by {translation.x} {translation.y}.");
                 airplaneInstance.transform.position += translation;
+
+                matrix = new float[,] {
+                    { 1, 0, vector[0] },
+                    { 0, 1, vector[1] },
+                    { 0, 0, 1  }
+                };
+
                 break;
 
             case "scale":
                 // Handle uniform or non-uniform scaling
+                // TODO
                 break;
 
             default:
                 Debug.LogWarning("Unhandled transformation type: " + transformationType);
                 break;
         }
+
+        if(correct){
+            // Update the matrices
+            matrixDisplayText.text = FormatMatrix3x3(matrix);
+            cumulativeMatrix = MultiplyMatrices(matrix, cumulativeMatrix); // matrix * cumulativeMatrix
+        } else {
+            matrixDisplayText.text = "";
+        }
+        transformNameText.text = transformationType;
+        cumulativeMatrixDisplayText.text = FormatMatrix3x3(cumulativeMatrix);
+        MatrixPanel.SetActive(true);
+
+
+
     }
 
     private IEnumerator WrongAnswerAnimation(string transformationType, string parameterType, ParameterOption parameterOption = null, float seconds = 2f)
     {
-
-        ApplyTransformationToAirplane(transformationType, parameterType, parameterOption);
+        bool correctness = false;
+        bool inverse = true;
+        ApplyTransformationToAirplane(transformationType, parameterType, parameterOption, correctness, !inverse);
         yield return new WaitForSeconds(seconds);
-        ApplyTransformationToAirplane(transformationType, parameterType, parameterOption, true); // inverse operation
+        ApplyTransformationToAirplane(transformationType, parameterType, parameterOption, correctness, inverse); // wrong answer --> inverse operation
 
     }
+
+    /////////////////////////////// FINAL PHASE ///////////////////////////////
+
+    private void FinalFeedbackPhase(Phase phase){
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
+        ConfirmButton.SetActive(false);
+        ContinueButton.SetActive(false);
+        LessonFinishedOverlay.SetActive(true);
+    }
+
+    /////////////////////////////// UTILS ///////////////////////////////
 
     private string FormatVector(List<float> vec)
     {
         return "(" + string.Join(", ", vec) + ")";
     }
+
+    string FormatMatrix3x3(float[,] matrix)
+    {
+        return
+            $"[{matrix[0,0],6:0.##} {matrix[0,1],6:0.##} {matrix[0,2],6:0.##}]\n" +
+            $"[{matrix[1,0],6:0.##} {matrix[1,1],6:0.##} {matrix[1,2],6:0.##}]\n" +
+            $"[{matrix[2,0],6:0.##} {matrix[2,1],6:0.##} {matrix[2,2],6:0.##}]";
+    }
+
+    float[,] MultiplyMatrices(float[,] A, float[,] B)
+    {
+        float[,] result = new float[3, 3];
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+            {
+                result[i, j] = 0;
+                for (int k = 0; k < 3; k++)
+                    result[i, j] += A[i, k] * B[k, j];
+            }
+        return result;
+    }
 }
 
-
-// TODO: 
-// Compute and show the transformation matrix to the user
 
 
 // TODO: later
@@ -527,6 +638,7 @@ public class PlaneLandingManager : MonoBehaviour
 // Edit json and try if it's possible to show the parameters and allow the user to select only one and then show him a button to apply the transformation
 // Decide when to give corrective feedback (maybe we want to let the user try to apply the transformation and correct them at the end 
 //      - this should be a taecher choice, so I should somehow implement this into the json file)
+// Create the matrix as 9 well positioned text boxes
 
 
 // OPTIONAL:
