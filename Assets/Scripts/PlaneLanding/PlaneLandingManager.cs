@@ -99,7 +99,7 @@ public class FinalFeedback
 // Main Manager Script
 public class PlaneLandingManager : MonoBehaviour
 {
-    public string jsonFileName = "planeLanding-level1.json"; // Make sure it's inside Resources folder
+    public string jsonFileName = "planeLanding-level2.json"; // Make sure it's inside Resources folder
     private GameData gameData;
 
     public GameObject airplanePrefab;
@@ -185,7 +185,9 @@ public class PlaneLandingManager : MonoBehaviour
         if (currentPhaseIndex < gameData.phases.Count){
             GeneratePhase(currentPhaseIndex);
         } else {
-            Debug.Log("Game completed."); // TODO show final feedback
+            Debug.Log("Game completed.");
+            ContinueButton.SetActive(false);
+            LessonFinishedOverlay.SetActive(true); // TODO do better
             return;
         }
     }
@@ -443,6 +445,9 @@ public class PlaneLandingManager : MonoBehaviour
     /////////////////////////////// APPLY TRANSFORM PHASE ///////////////////////////////
     void ApplyTransformationPhase(Phase phase)
     {
+        ConfirmButton.SetActive(false);
+        ContinueButton.SetActive(false);
+
         // Clear previous buttons
         foreach (Transform child in optionsPanel.transform){
             Destroy(child.gameObject);
@@ -491,6 +496,8 @@ public class PlaneLandingManager : MonoBehaviour
                     foreach (Transform btn in optionsPanel.transform){
                         btn.GetComponent<Button>().interactable = false;    
                     }
+
+                    ContinueButton.SetActive(true);
                 }
                 else
                 {
@@ -572,12 +579,12 @@ public class PlaneLandingManager : MonoBehaviour
             // Update the matrices
             matrixDisplayText.text = FormatMatrix3x3(matrix);
             cumulativeMatrix = MultiplyMatrices(matrix, cumulativeMatrix); // matrix * cumulativeMatrix
+            MatrixPanel.SetActive(true);
         } else {
             matrixDisplayText.text = "";
         }
         transformNameText.text = transformationType;
         cumulativeMatrixDisplayText.text = FormatMatrix3x3(cumulativeMatrix);
-        MatrixPanel.SetActive(true);
 
 
 
@@ -598,8 +605,7 @@ public class PlaneLandingManager : MonoBehaviour
     private void FinalFeedbackPhase(Phase phase){
         teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
         ConfirmButton.SetActive(false);
-        ContinueButton.SetActive(false);
-        LessonFinishedOverlay.SetActive(true);
+        ContinueButton.SetActive(true);
     }
 
     /////////////////////////////// UTILS ///////////////////////////////
@@ -632,6 +638,8 @@ public class PlaneLandingManager : MonoBehaviour
 }
 
 
+// would be great TO DO:
+// aby se i grid transformoval :D
 
 // TODO: later
 // Adjust grid - color, number, aggregating of zoom, maybe add possibility to zoom in and out
