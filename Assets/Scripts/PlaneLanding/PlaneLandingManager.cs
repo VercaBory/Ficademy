@@ -102,16 +102,20 @@ public class PlaneLandingManager : MonoBehaviour
     public string jsonFileName = "planeLanding-level2.json"; // Make sure it's inside Resources folder
     private GameData gameData;
 
+    [Header("Prefabs")]
     public GameObject airplanePrefab;
     public GameObject runwayPrefab;
     public GameObject linePrefab; // Using a thin rectangle for the grid lines
     
-    public RectTransform gridRect; // Reference to the RectTransform of the grid
+    [Header("Grid")]
+    public GameObject gridPanel;
+    public RectTransform gridRect; // Reference to the RectTransform of the grid // TODO odstranit a brat z gridPanel
     private float cellSize;
 
     private GameObject airplaneInstance;
     private GameObject runwayInstance;
 
+    [Header("Other")]
     public GameObject teacherMessage;
     public GameObject optionsPanel;
     public GameObject optionButtonPrefab;
@@ -236,92 +240,29 @@ public class PlaneLandingManager : MonoBehaviour
             0
         );
 
-        Debug.Log("Plane position: " + FormatVector(gameData.geometry.airplane.initial_position));
-        Debug.Log("Runway position: " + FormatVector(gameData.geometry.runway.initial_position));
+        List<Vector3> objectsPos = new List<Vector3> { runwayPos };
 
-        // 1. Determine grid bounds
-        float margin = 2f; // TODO
-        float defaultMin = -5f, defaultMax = 5f; // TODO rozdelit pro x a y
+        Vector2 viewportSize = new Vector2(gridRect.rect.width, gridRect.rect.height);
+        
 
-        float minX = Mathf.Min(defaultMin, planePos.x, runwayPos.x) - margin;
-        float maxX = Mathf.Max(defaultMax, planePos.x, runwayPos.x) + margin;
-
-        float minY = Mathf.Min(defaultMin, planePos.y, runwayPos.y) - margin;
-        float maxY = Mathf.Max(defaultMax, planePos.y, runwayPos.y) + margin;
-
-        // 2. Define the target viewport size in world units (fixed size)
-        float viewportWidth = gridRect.rect.width;
-        float viewportHeight = gridRect.rect.height;
-
-        float gridWidth = maxX - minX; // number of cells in x direction
-        float gridHeight = maxY - minY; // number of cells in y direction
-
-        float shiftX = -(gridWidth / 2 + minX);
-        float shiftY = -(gridHeight / 2 + minY);
-
-        float cellSizeX = viewportWidth / gridWidth;
-        float cellSizeY = viewportHeight / gridHeight;
-        cellSize = Mathf.Min(cellSizeX, cellSizeY); // uniform scaling
-
-        // 3. Define shifted origin
-        Vector3 gridShiftedOrigin = gridRect.position + new Vector3(shiftX * cellSize, shiftY * cellSize, 0); 
-
-        // 4. Draw grid
-        DrawGrid(gridShiftedOrigin, minX, maxX, minY, maxY, cellSize);
-
-        // 5a. Instantiate and place runway with rotation (runway has to be placed first, so that plane is in layer above)
-        runwayInstance = Instantiate(runwayPrefab);
-        runwayInstance.transform.SetParent(this.transform);
-        runwayInstance.transform.position = runwayPos * cellSize + gridShiftedOrigin; // world coords
-        runwayInstance.transform.rotation = Quaternion.Euler(0, 0, gameData.geometry.runway.rotation);
-        runwayInstance.transform.localScale = new Vector3(0.5f, 0.5f, 1);
-
-        // 5b. Instantiate and place plane
-        airplaneInstance = Instantiate(airplanePrefab);
-        airplaneInstance.transform.SetParent(this.transform);
-        airplaneInstance.transform.position = planePos * cellSize + gridShiftedOrigin;
-        //TODO airplaneInstance.transform.rotation = Quaternion.Euler(0, 0, gameData.geometry.airplane.rotation);
-        //airplaneInstance.GetComponent<RectTransform>().sizeDelta = new Vector2(10, 10); // NOTE: recttransform je v diteti...
-        airplaneInstance.transform.localScale = new Vector3(0.5f, 0.5f, 1);
-        // TODO maybe scaling based on cellSize
-        // airplaneInstance.transform.localScale = new Vector3(cellSize, cellSize, 1);
-        // TODO then scaling based on json
-
-    }
-
-
-    void DrawGrid(Vector3 gridShiftedOrigin, float minX, float maxX, float minY, float maxY, float cellSize)
-    {
-        for (float x = Mathf.Ceil(minX); x <= maxX; x++)
+        var gridComponent = gridPanel.GetComponent<GeometryGrid>();
+        if (gridComponent != null)
         {
-            float center = x * cellSize + gridShiftedOrigin.x;
-            Quaternion rotation = Quaternion.Euler(0, 0, 90);
-            float thickness = x == 0 ? 8 : 4;
-            Vector2 size = new Vector2(gridRect.sizeDelta.y, thickness); // NOTE: the prefab has dimension 900x1
-            DrawLine(new Vector3(center, gridRect.position.y, 0), rotation, size, Color.gray);
-        }
+            // Generate Grid
+            gridComponent.GenerateGrid(planePos, objectsPos, gridRect, linePrefab);
+            cellSize = gridComponent.getCellSize();
 
-        for (float y = Mathf.Ceil(minY); y <= maxY; y++)
+            // Generate Plane and Runway
+            var objects = gridComponent.GenerateAllObjects(this.gameObject, objectsPos, runwayPrefab, gameData.geometry.runway.rotation);
+            if (objects.Count > 0){
+                runwayInstance = objects[0];
+            }
+            airplaneInstance = gridComponent.GenerateUserInstance(this.gameObject, planePos, airplanePrefab);
+        }
+        else
         {
-            float center = y * cellSize + gridShiftedOrigin.y;
-            var rotation = Quaternion.Euler(0, 0, 0);
-            var thickness = y == 0 ? 8 : 4;
-            Vector2 size = new Vector2(gridRect.sizeDelta.x, thickness);
-            DrawLine(new Vector3(gridRect.position.x, center, 0), rotation, size, Color.gray);
+            Debug.LogError("GridComponent not found on gridPanel.");
         }
-
-        // TODO if the number of cells is bigger than 15, we should draw only every 3rd line, if bigger than 30, every 5th line and so on
-
-    }
-
-    void DrawLine(Vector3 pos, Quaternion rotation, Vector2 size, Color color)
-    {
-        GameObject line = Instantiate(linePrefab, gridRect);
-        line.transform.position = pos;
-        RectTransform rt = line.GetComponent<RectTransform>();
-        rt.sizeDelta = size;
-        line.transform.rotation = rotation;
-        // TODO set color
     }
 
 
