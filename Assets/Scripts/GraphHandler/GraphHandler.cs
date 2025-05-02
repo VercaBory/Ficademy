@@ -29,8 +29,70 @@ public class GraphHandler : MonoBehaviour
 
     public void UpdateGraph()
     {
+        if (points.Count > 0){
         UpdateGraphInternal(UpdateMethod.All);
+        }
     }
+
+    /*public void ClearAllPoints()
+    {
+        // Destroy point GameObjects
+        foreach (var point in points)
+            Destroy(point);
+        foreach (var outline in pointOutlines)
+            Destroy(outline);
+        foreach (var line in lines)
+            Destroy(line);
+
+        // Clear internal lists
+        points.Clear();
+        pointOutlines.Clear();
+        lines.Clear();
+        values.Clear();
+        pointRects.Clear();
+        pointImages.Clear();
+        lineRects.Clear();
+        lineImages.Clear();
+        pointOutlineRects.Clear();
+        pointOutlineImages.Clear();
+        sortedIndices.Clear();
+        lockedHoveredPoints.Clear();
+        lockedPoints.Clear();
+        fixedHoveredPoints.Clear();
+        fixedPointIndex = -1;
+
+        //UpdateGraph();
+    }*/
+
+    public void SetGraphSize(Vector2 newSize)
+    {
+        GS.GraphSize = newSize;
+    }
+
+    public Vector2 GetGraphSize()
+    {
+        return GS.GraphSize;
+    }
+
+    public Vector2 GetCellSize1()
+    {
+        return GS.GraphScale;
+    }
+
+    public Vector2 GetCellSize2()
+    {
+        return contentScale;
+    }
+
+    public Vector2 GetCellSize3()
+    {
+        return zoom;
+    }
+
+    public Vector2 GetCellSize(){
+        return GS.GraphScale * zoom;
+    }
+
 
     private void ExampleFunction()
     {
@@ -51,7 +113,7 @@ public class GraphHandler : MonoBehaviour
         UpdateGraph();
     }
 
-    private void MyQuadraticFunction()
+    public void MyQuadraticFunction()
     {        
         string functionExpr = "x^2 - 8.9*x + 17.4";
         //string functionExpr = "x^2 +x ^ 3";
@@ -62,15 +124,25 @@ public class GraphHandler : MonoBehaviour
             if (!float.IsNaN(y))
                 CreatePoint(new Vector2(i, y));
         }
+
+        //moveOffset = new Vector2(2, -5) * 100;
+        //contentOffset = absoluteZoomPoint - zoomPoint * contentScale - moveOffset;
+        //contentOffset = absoluteZoomPoint - zoomPoint * contentScale - moveOffset + GS.GraphSize / 2;
+        SetCornerValues(new Vector2(-5f, -5f), new Vector2(15f, 15f));
+        //zoom = new Vector2(1.0f, 1.0f);
         UpdateGraph();
+        //SetCornerValues(Vector2.zero, new Vector2(3f, 3f));
+
     }
     #endregion
 
     #region references
 
     public bool updateGraph = false;
+    public bool interactable = true;
     private GraphSettings GS;
     [SerializeField] private Canvas canvas;
+    [SerializeField] private GameObject graphParent;
     private RectTransform graph;
     private RectTransform graphContent;
 
@@ -137,7 +209,8 @@ public class GraphHandler : MonoBehaviour
     {
         Move,
         SelectAreaToZoom,
-        SelectPoints
+        SelectPoints,
+        NoInteraction
     }
     public MouseActionType mouseActionType;
     public enum RectangleType
@@ -233,16 +306,22 @@ public class GraphHandler : MonoBehaviour
         GS = GetComponent<GraphSettings>(); 
         PrepareGraph();
         //ExampleFunction();
-        MyQuadraticFunction();
+        //MyQuadraticFunction();
     }
     private void Update()
     {
-        if(Input.GetKey(KeyCode.LeftShift))
-            mouseActionType = MouseActionType.SelectAreaToZoom;
-        else if(Input.GetKey(KeyCode.LeftControl))
-            mouseActionType = MouseActionType.SelectPoints;
-        else
-            mouseActionType = MouseActionType.Move;
+        if(!interactable){
+            mouseActionType = MouseActionType.NoInteraction;
+        } else {
+            if(Input.GetKey(KeyCode.LeftShift))
+                mouseActionType = MouseActionType.SelectAreaToZoom;
+            else if(Input.GetKey(KeyCode.LeftControl))
+                mouseActionType = MouseActionType.SelectPoints;
+            else
+                mouseActionType = MouseActionType.Move;
+        }
+
+
         if(error)
             return; 
         CheckIfUpdateGraph();
@@ -280,14 +359,15 @@ public class GraphHandler : MonoBehaviour
         if(canvas == null)
         {
             canvas = new GameObject("GraphCanvas").AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.gameObject.AddComponent<GraphicRaycaster>();
+            canvas.transform.SetParent(graphParent.transform); 
         }
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.gameObject.AddComponent<GraphicRaycaster>();
-        
+
         if(GetComponent<RectTransform>() == null)
-            this.gameObject.AddComponent<RectTransform>();    
+            this.gameObject.AddComponent<RectTransform>();
         graph = this.gameObject.GetComponent<RectTransform>();
-        graph.SetParent(canvas.transform);
+        graph.SetParent(graphParent.transform);
         graph.anchoredPosition = Vector2.zero;
         graph.sizeDelta = GS.GraphSize;
 
@@ -314,7 +394,7 @@ public class GraphHandler : MonoBehaviour
         outlineParent = CreateParent("OutlineParent");
         CreateOutlines();
         outlineParent.transform.SetParent(graph);
-        
+
         fixedPointIndex = -1;
         //SetCornerValues(Vector2.zero, new Vector2(3f, 3f * GS.GraphSize.y / GS.GraphSize.x));
         CreateselectionTypes();
@@ -576,7 +656,8 @@ public class GraphHandler : MonoBehaviour
     {
         contentScale = GS.GraphScale * zoom;
         maskObj.sizeDelta = GS.GraphSize;
-        contentOffset = absoluteZoomPoint - zoomPoint * contentScale - moveOffset;
+        //contentOffset = absoluteZoomPoint - zoomPoint * contentScale - moveOffset; // origin bottom left
+        contentOffset = absoluteZoomPoint - zoomPoint * contentScale - moveOffset + GS.GraphSize / 2; // origin center
         graphContent.anchoredPosition = -GS.GraphSize / 2 + contentOffset;
         graph.sizeDelta = GS.GraphSize;
         backgroundRect.sizeDelta = GS.GraphSize;

@@ -35,6 +35,7 @@ public class GeometryData
 public class AirplaneData
 {
     public List<float> initial_position;
+    public float rotation;
 }
 
 [System.Serializable]
@@ -109,7 +110,6 @@ public class PlaneLandingManager : MonoBehaviour
     
     [Header("Grid")]
     public GameObject gridPanel;
-    public RectTransform gridRect; // Reference to the RectTransform of the grid // TODO odstranit a brat z gridPanel
     private float cellSize;
 
     private GameObject airplaneInstance;
@@ -240,24 +240,18 @@ public class PlaneLandingManager : MonoBehaviour
             0
         );
 
-        List<Vector3> objectsPos = new List<Vector3> { runwayPos };
-
-        Vector2 viewportSize = new Vector2(gridRect.rect.width, gridRect.rect.height);
-        
+        List<Vector3> objectsPos = new List<Vector3> {planePos, runwayPos};        
 
         var gridComponent = gridPanel.GetComponent<GeometryGrid>();
         if (gridComponent != null)
         {
             // Generate Grid
-            gridComponent.GenerateGrid(planePos, objectsPos, gridRect, linePrefab);
+            gridComponent.GenerateGrid(objectsPos);
             cellSize = gridComponent.getCellSize();
 
             // Generate Plane and Runway
-            var objects = gridComponent.GenerateAllObjects(this.gameObject, objectsPos, runwayPrefab, gameData.geometry.runway.rotation);
-            if (objects.Count > 0){
-                runwayInstance = objects[0];
-            }
-            airplaneInstance = gridComponent.GenerateUserInstance(this.gameObject, planePos, airplanePrefab);
+            runwayInstance = gridComponent.GenerateObject(this.gameObject, runwayPos, runwayPrefab, gameData.geometry.runway.rotation);
+            airplaneInstance = gridComponent.GenerateObject(this.gameObject, planePos, airplanePrefab, gameData.geometry.airplane.rotation);
         }
         else
         {

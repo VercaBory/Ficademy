@@ -1,0 +1,304 @@
+{
+    "game_name": "Catch Them All",
+    "steps": [
+        {
+            "id": 1,
+            "section": "dialog",
+            "speaker": "teacher",
+            "text": "Hey there! In this game, you'll try to find the best trajectory to collect all the stars.",
+            "interaction": "continue"
+        },
+        {
+            "id": 2,
+            "section": "dialog",
+            "speaker": "teacher",
+            "text": "Ready to fly?",
+            "interaction": "continue"
+        },
+        {
+            "id": 3,
+            "section": "grid",
+            "speaker": "teacher",
+            "text": "The stars to collect are at: [3,-2], [5,0], [7,5], [9,17].",
+            "hasGridData": true,
+            "gridData": {
+                "rocket": [
+                    1,
+                    -4
+                ],
+                "stars": [
+                    {
+                        "position": [
+                            3,
+                            -2
+                        ]
+                    },
+                    {
+                        "position": [
+                            5,
+                            0
+                        ]
+                    },
+                    {
+                        "position": [
+                            7,
+                            5
+                        ]
+                    },
+                    {
+                        "position": [
+                            9,
+                            17
+                        ]
+                    }
+                ]
+            },
+            "interaction": "continue"
+        },
+        {
+            "id": 4,
+            "section": "grid",
+            "speaker": "teacher",
+            "text": "You will have to compute the flight trajectory very carefully to catch them all.",
+            "hasGridData": false,
+            "interaction": "continue"
+        },
+        {
+            "id": 5,
+            "section": "grid",
+            "speaker": "teacher",
+            "text": "Now choose the model that minimizes the error the best.",
+            "hasGridData": false,
+            "interaction": "select",
+            "options": [
+                {
+                    "type": "curve_with_error",
+                    "text": "Vertical LLS",
+                    "correct": false,
+                    "feedback": "Vertical LLS gives more error here. Try again.",
+                    "curve_def": "x + 2",
+                    "error": "TODO num"
+                },
+                {
+                    "type": "curve_with_error",
+                    "text": "Total LLS",
+                    "correct": false,
+                    "feedback": "Total LLS isn't optimal here. Try again.",
+                    "curve_def": "x + 2",
+                    "error": "TODO num"
+                },
+                {
+                    "type": "curve_with_error",
+                    "text": "Polynomial LS",
+                    "correct": true,
+                    "feedback": "Well Done!",
+                    "curve_def": "x^2 - 8.9*x + 17.4",
+                    "error": "TODO num"
+                },
+                {
+                    "type": "curve_with_error",
+                    "text": "Exponential LS",
+                    "correct": false,
+                    "feedback": "Exponential LS is not suitable here. Try again.",
+                    "curve_def": "exp(2)",
+                    "error": "TODO num"
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "section": "grid",
+            "speaker": "teacher",
+            "text": "Well done, polynomial LS minimizes the error the best.",
+            "hasGridData": false,
+            "interaction": "continue"
+        },
+        {
+            "id": 7,
+            "section": "grid",
+            "speaker": "teacher",
+            "text": "Now choose which polynomial LS will minimize the error the best.",
+            "hasGridData": false,
+            "interaction": "select",
+            "options": [
+                {
+                    "type": "show_curve",
+                    "text": "A",
+                    "correct": false,
+                    "feedback": "Not quite. Try a different curve.",
+                    "curve_def": "-x^2 + 8.9*x - 17.4"
+                },
+                {
+                    "type": "show_curve",
+                    "text": "B",
+                    "correct": true,
+                    "feedback": "Well Done!",
+                    "curve_def": "x^2 - 8.9*x + 17.4"
+                },
+                {
+                    "type": "show_curve",
+                    "text": "C",
+                    "correct": false,
+                    "feedback": "This curve misses some stars. Try again.",
+                    "curve_def": "x^3 - x + 17"
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "section": "grid",
+            "speaker": "teacher",
+            "text": "Great choice. Now let's compute the curve precisely so we don't miss a single star. Shall we?",
+            "hasGridData": false,
+            "interaction": "continue"
+        },
+        {
+            "id": 9,
+            "section": "dialog",
+            "speaker": "teacher",
+            "text": "Step 1: define the polynomial model",
+            "interaction": "continue"
+        },
+        {
+            "id": 10,
+            "section": "dialog",
+            "speaker": "student",
+            "text": "y = a2 x^2 + a1 x + a0",
+            "interaction": "continue"
+        },
+        {
+            "id": 11,
+            "section": "dialog",
+            "speaker": "teacher",
+            "text": "Step 2: define the error function",
+            "interaction": "continue"
+        },
+        {
+            "id": 12,
+            "section": "dialog",
+            "speaker": "student",
+            "text": "E(a2, a1, a0) = sum(yi - (a2 x^2 + a1 x + a0))^2",
+            "interaction": "continue"
+        },
+        {
+            "id": 13,
+            "section": "dialog",
+            "speaker": "teacher",
+            "text": "Step 3: let's transform it into set of equations",
+            "interaction": "continue"
+        },
+        {
+            "id": 14,
+            "section": "matrix",
+            "matrix_id": "initial_equation_matrix"
+        },
+        {
+            "id": 15,
+            "section": "table",
+            "table_id": "curve_fitting_table",
+            "highlight_cell": [
+                1,
+                2
+            ],
+            "text": "Which number goes here?",
+            "interaction": "select",
+            "options": [
+                {
+                    "type": "plain_text",
+                    "text": "16",
+                    "correct": true,
+                    "feedback": "Well Done!"
+                },
+                {
+                    "type": "plain_text",
+                    "text": "25",
+                    "correct": false,
+                    "feedback": "Try again."
+                }
+            ]
+        },
+        {
+            "id": 23,
+            "section": "matrix",
+            "matrix_id": "system_matrix",
+            "interaction": "continue"
+        },
+        {
+            "id": 25,
+            "section": "matrix",
+            "text": "Solve the system",
+            "interaction": "select",
+            "options": [
+                {
+                    "type": "plain_text",
+                    "text": "Gaussian elimination",
+                    "correct": true,
+                    "feedback": "Well Done!"
+                },
+                {
+                    "type": "plain_text",
+                    "text": "Euler's Method",
+                    "correct": false,
+                    "feedback": "Euler’s method is great for numerically solving differential equations, not systems of linear equations."
+                }
+            ]
+        },
+        {
+            "id": 26,
+            "section": "matrix",
+            "animation": "gaussian_elimination_steps",
+            "interaction": "continue"
+        },
+        {
+            "id": 28,
+            "section": "matrix",
+            "speaker": "teacher",
+            "text": "a2 = 1",
+            "interaction": "continue"
+        },
+        {
+            "id": 29,
+            "section": "matrix",
+            "speaker": "teacher",
+            "text": "a1 = 3.1 - 12 = -8.9",
+            "interaction": "continue"
+        },
+        {
+            "id": 30,
+            "section": "matrix",
+            "speaker": "teacher",
+            "text": "a0 = 5 + 53.4 - 41 = 17.4",
+            "interaction": "continue"
+        },
+        {
+            "id": 31,
+            "section": "grid",
+            "text": "Awesome, now we know the trajectory.",
+            "hasGridData": false,
+            "interaction": "continue"
+        },
+        {
+            "id": 32,
+            "section": "grid",
+            "text": "Awesome! We found the best fitting curve using polynomial LS.",
+            "button_text": "Launch",
+            "hasGridData": false,
+            "interaction": "continue"
+        },
+        {
+            "id": 33,
+            "section": "grid",
+            "animation": "rocket_flight",
+            "hasGridData": false,
+            "interaction": "continue"
+        },
+        {
+            "id": 34,
+            "section": "grid",
+            "text": "Great job! You've completed the mission.",
+            "button_text": "Finish Lecture",
+            "hasGridData": false,
+            "interaction": "continue"
+        }
+    ]
+}
