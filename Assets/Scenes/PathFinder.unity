@@ -1235,7 +1235,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   jsonFileName: planeLanding-level2.json
   airplanePrefab: {fileID: 6531875275648041921, guid: ccd60e0f53b9fad90a5a94e5817a54e2, type: 3}
-  runwayPrefab: {fileID: 6017187148012710895, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
+  runwayPrefab: {fileID: 7059697656699455490, guid: 097366b874037e25ebfd80947c9fd7ae, type: 3}
   linePrefab: {fileID: 3929238004323726988, guid: 5f85e18c78d86f426aec01eb85018947, type: 3}
   gridRect: {fileID: 353079404}
   teacherMessage: {fileID: 759003489}
@@ -1417,80 +1417,6 @@ PrefabInstance:
       addedObject: {fileID: 1780417062}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
---- !u!1001 &1235232549
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 2030697121}
-    m_Modifications:
-    - target: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5998049597683435740, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_Color.b
-      value: 0.79094946
-      objectReference: {fileID: 0}
-    - target: {fileID: 5998049597683435740, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_Color.g
-      value: 0.58737004
-      objectReference: {fileID: 0}
-    - target: {fileID: 5998049597683435740, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_Color.r
-      value: 0.855064
-      objectReference: {fileID: 0}
-    - target: {fileID: 6017187148012710895, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-      propertyPath: m_Name
-      value: RunwayIcon
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
---- !u!4 &1235232550 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5707828340367178265, guid: df357a72d0e22b2f79eb6148686b73e8, type: 3}
-  m_PrefabInstance: {fileID: 1235232549}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1489099948 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 572556596568920629, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
@@ -1736,7 +1662,6 @@ RectTransform:
   - {fileID: 276149649}
   - {fileID: 386665177}
   - {fileID: 413555188}
-  - {fileID: 1235232550}
   - {fileID: 11580706}
   m_Father: {fileID: 945424187}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
