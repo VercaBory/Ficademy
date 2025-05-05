@@ -5,6 +5,26 @@
     "message": "Hello! Ready to practice some math today?",
     "interaction": "continue"
   },
+    {
+    "type": "text",
+    "speaker": "teacher",
+    "message": "Now match the numbers with their names:",
+    "interaction": "match_pairs",
+    "pairs": [
+      {
+        "left": "4",
+        "right": "Four"
+      },
+      {
+        "left": "7",
+        "right": "Seven"
+      },
+      {
+        "left": "1",
+        "right": "One"
+      }
+    ]
+  },
   {
     "type": "text",
     "speaker": "teacher",
@@ -45,12 +65,16 @@
     "interaction": "flashcard",
     "flashcards": [
       {
-        "front": "What is 2 + 2?",
-        "back": "4"
+        "frontText": "What is 12 + 2?",
+        "backText": "14"
       },
       {
-        "front": "What is 3 + 5?",
-        "back": "8"
+        "frontText": "What is 2 + 2?",
+        "backText": "4"
+      },
+      {
+        "frontText": "What is 3 + 5?",
+        "backText": "8"
       }
     ]
   },

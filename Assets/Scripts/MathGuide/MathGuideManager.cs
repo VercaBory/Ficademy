@@ -15,7 +15,7 @@ public class MathGuideManager : MonoBehaviour
     public GameObject yesNoButtonsPrefab;
     public GameObject multipleChoicePrefab;
     public GameObject matchPairsPrefab;
-    public GameObject flashcardPrefab;
+    public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
     public GameObject continueButtonPrefab;
 
     //public FlashCardsManager flashcardPrefab; // TODO tohle asi udelat jako object ve flashcardPrefab (identicky tomu jak je to u matchPairdPrefab)
@@ -26,7 +26,7 @@ public class MathGuideManager : MonoBehaviour
     public ScrollRect scrollRect;
 
     [Header("JSON File")]
-    public string fileName = "MathGuide-dummy.json"; 
+    public string fileName = "MathGuide-level1.json";
 
     private List<Step> steps;
     private int currentStep = 0;
@@ -145,6 +145,10 @@ public class MathGuideManager : MonoBehaviour
             case "continue":
                 InstantiateContinue();
                 break;
+            default:
+                Debug.Log("Unknown type of interaction");
+                break;
+
         }
         Debug.Log("Interaction spawned");
     }
@@ -194,6 +198,8 @@ public class MathGuideManager : MonoBehaviour
 
     void InstantiateMatchPairs(Step step)
     {
+
+        Debug.Log("MatchPairs");
         /*Instantiate(matchPairsPrefab, messageContainer); // implement logic later
         awaitingResponse = false;*/
 
@@ -236,7 +242,7 @@ public class MathGuideManager : MonoBehaviour
     {
         var button = Instantiate(continueButtonPrefab, messageContainer);
         button.GetComponentInChildren<Button>().onClick.AddListener(() => {
-            AddMessage("Continue", "student");
+            //AddMessage("Continue", "student");
             Destroy(button);
             awaitingResponse = false;
         });
@@ -290,6 +296,7 @@ public class MathGuideManager : MonoBehaviour
                 //clickedButton.interactable = false;
                 // TODO DisableAllButtons();
                 clickedButton.GetComponent<Image>().color = new Color(120f / 255f, 192f / 255f, 145f / 255f);
+                // TODO iterate through all children and set interactable to false
             }
             else
             {
@@ -297,6 +304,18 @@ public class MathGuideManager : MonoBehaviour
                 // TODO maybe set color to red here instead of within the prefab
             }
         }
+
+        if (step.interaction == "yesno"){
+            Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
+            clickedButton.interactable = false;
+            if(isCorrect){
+                clickedButton.GetComponent<Image>().color = Color.green;
+            } else {
+                clickedButton.GetComponent<Image>().color = Color.red;
+            }
+
+        }
+
         /*
         if (selectedAnswer.isCorrect)
         {

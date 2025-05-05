@@ -170,7 +170,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc40d8347e5a7d940ae176ba3fb683f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  teacherMessagePrefab: {fileID: 4076957784932077669, guid: 8b79e7d1f47b3db4681505f2a4f97718, type: 3}
+  teacherMessagePrefab: {fileID: 6289396057195152842, guid: 9c77b43b4f64a8848a94b388da1000b6, type: 3}
   asistentMessagePrefab: {fileID: 6197240930636631, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
   userMessagePrefab: {fileID: 3175981337300902512, guid: 1e8acdad784445c4daa3d16a458ddd4f, type: 3}
   answerButtonPrefab: {fileID: 3476305136703019696, guid: 87d2c5bebe480c542825093b714cdc2e, type: 3}
@@ -181,7 +181,7 @@ MonoBehaviour:
   continueButtonPrefab: {fileID: 843069569356732184, guid: c26bd8ff1032d5946977ddc2b462b1f5, type: 3}
   messageContainer: {fileID: 1378480452}
   scrollRect: {fileID: 1219345427}
-  fileName: MathGuide-dummy.json
+  fileName: MathGuide-level1.json
 --- !u!1 &390321929
 GameObject:
   m_ObjectHideFlags: 0
@@ -584,7 +584,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Content: {fileID: 1378480452}
-  m_Horizontal: 1
+  m_Horizontal: 0
   m_Vertical: 1
   m_MovementType: 1
   m_Elasticity: 0.1
@@ -608,7 +608,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1219345425}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -886,7 +886,7 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 0
+  m_ChildAlignment: 1
   m_Spacing: 0
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0

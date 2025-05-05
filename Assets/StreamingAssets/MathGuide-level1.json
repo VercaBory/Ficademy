@@ -1,0 +1,132 @@
+[
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "Hi there! Let's dive into some math. Today, we’re going to explore addition and subtraction within 20.",
+        "interaction": "continue"
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "Addition means putting numbers together to make a bigger number. For example, if you have 7 apples and get 5 more, how many do you have?",
+        "interaction": "multiple_choice",
+        "options": [
+            "10",
+            "12",
+            "11",
+            "13"
+        ],
+        "correctIndex": 1
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "That’s right! 7 + 5 equals 12. We added the two numbers to find the total.",
+        "interaction": "continue"
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "Now let's look at subtraction. Subtraction means taking away. If you have 10 balloons and 3 fly away, how many are left?",
+        "interaction": "multiple_choice",
+        "options": [
+            "6",
+            "7",
+            "8",
+            "9"
+        ],
+        "correctIndex": 1
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "Exactly! 10 - 3 equals 7. Subtraction helps us find what’s left.",
+        "interaction": "continue"
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "Let’s review some quick facts with flashcards.",
+        "interaction": "flashcard",
+        "flashcards": [
+            {
+                "frontText": "What is 9 + 6?",
+                "backText": "15"
+            },
+            {
+                "frontText": "What is 14 - 5?",
+                "backText": "9"
+            },
+            {
+                "frontText": "What is 8 + 4?",
+                "backText": "12"
+            }
+        ]
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "Nice work! Let’s try a true or false question.",
+        "interaction": "continue"
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "True or False: 13 - 6 = 8.",
+        "interaction": "yesno",
+        "correctAnswer": "no"
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "That’s correct! 13 - 6 equals 7, not 8.",
+        "interaction": "continue"
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "Now, match these pairs together",
+        "interaction": "match_pairs",
+        "pairs": [
+            {
+                "id": 0,
+                "left": "4+15",
+                "right": "19"
+            },
+            {
+                "id": 1,
+                "left": "6-5",
+                "right": "1"
+            },
+            {
+                "id": 2,
+                "left": "8+7",
+                "right": "15"
+            },
+            {
+                "id": 3,
+                "left": "8-6",
+                "right": "2"
+            }
+        ]
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "Let’s finish with a yes or no question.",
+        "interaction": "continue"
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "Is 18 greater than 15?",
+        "interaction": "yesno",
+        "correctAnswer": "yes"
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "Great job today! Keep practicing and math will become even easier.",
+        "interaction": "continue"
+    }
+]

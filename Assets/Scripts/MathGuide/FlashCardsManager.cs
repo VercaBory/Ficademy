@@ -31,7 +31,7 @@ public class FlashCardsManager : MonoBehaviour
     public Vector3 slideOutPositionLeft = new Vector3(-1000, 0, 0);  // Position to slide left (off-screen)
     public Vector3 slideOutPositionRight = new Vector3(1000, 0, 0);  // Position to slide right (off-screen)
 
-    private Vector3 initialPosition;
+    //private Vector3 initialPosition;
 
     public void Setup(MathGuideManager.Step step, Action onComplete)
     {
@@ -47,10 +47,10 @@ public class FlashCardsManager : MonoBehaviour
         Debug.Log("deck size: " + currentDeck.Count);
         InitializeTopCard();
 
-        if (currentCard != null)
+        /*if (currentCard != null)
         {
             initialPosition = currentCard.transform.position;
-        }
+        }*/
     }
 
     /*void Start()
@@ -94,17 +94,17 @@ public class FlashCardsManager : MonoBehaviour
         //if (index >= 0 && index < currentDeck.cards.Count)
         //{
         Debug.Log("Initializing top card with index: " + currentCardIndex + currentDeck[0].frontText);
-            frontTextUI.text = currentDeck[0].frontText;
-            backTextUI.text = currentDeck[0].backText;
-            if(currentDeck.Count > 1)
-            {
-                nextCardFrontTextUI.text = currentDeck[1].frontText;
-            }
-            
+        frontTextUI.text = currentDeck[0].frontText;
+        backTextUI.text = currentDeck[0].backText;
+        if(currentDeck.Count > 1)
+        {
+            nextCardFrontTextUI.text = currentDeck[1].frontText;
+        }
+        
 
-            frontTextUI.gameObject.SetActive(true);
-            backTextUI.gameObject.SetActive(false);
-            isFront = true;
+        frontTextUI.gameObject.SetActive(true);
+        backTextUI.gameObject.SetActive(false);
+        isFront = true;
         //}
     }
 
@@ -231,21 +231,26 @@ public class FlashCardsManager : MonoBehaviour
     {
         ResetButtons();
 
+        Vector3 startPosition = nextCard.transform.position; // necessary when using scroll view
+
         // Choose the correct direction for the slide
-        Vector3 targetPosition = initialPosition + (isRightSwipe ? slideOutPositionRight : slideOutPositionLeft);
+        Vector3 targetPosition = startPosition + (isRightSwipe ? slideOutPositionRight : slideOutPositionLeft);
 
         float timeElapsed = 0;
 
         // Slide the card to the target position over time
         while (timeElapsed < slideDuration)
         {
-            currentCard.transform.position = Vector3.Lerp(initialPosition, targetPosition, timeElapsed / slideDuration);
+            currentCard.transform.position = Vector3.Lerp(startPosition, targetPosition, timeElapsed / slideDuration);
             timeElapsed += Time.deltaTime;
             yield return null;
         }
 
         // Ensure the card ends up at the target position
-        currentCard.transform.position = targetPosition;
+        //currentCard.transform.position = targetPosition;
+
+        // Return the card to the start position 
+        currentCard.transform.position = startPosition;
 
         // Card has finished sliding, handle the next steps
         OnCardSlideComplete();
@@ -263,7 +268,8 @@ public class FlashCardsManager : MonoBehaviour
 
     private void ResetTopCard()
     {
-        currentCard.transform.position = initialPosition;
+        //currentCard.transform.position = initialPosition; // this won't work within scroll view
+        currentCard.transform.position = nextCard.transform.position;
         currentCard.transform.rotation = Quaternion.identity;  // Reset rotation to 0
 
         if (activeDeck.Count > 0)
@@ -307,7 +313,7 @@ public class FlashCardsManager : MonoBehaviour
             nextCardFrontTextUI.text = "Well Done!";
             flipButton.SetActive(false);
             backButtonsGroup.SetActive(false);
-            // TODO Show summary UI or end screen --> depends if it is component of some other game or just standalone practice
+            onCompleteCallback?.Invoke();
             return;
         }
         
