@@ -25,8 +25,8 @@ public static class DialogSectionHandler
             newTeacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
         }
         
-        // TODO: Hook into UI system
-        // Show "Continue" button and call manager.ProceedToNextStep() on click
+        // TODO: maybe don't do it as horizontal layout group, but just add to the end of the previous message
+        
     }
 }
 

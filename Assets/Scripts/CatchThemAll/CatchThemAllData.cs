@@ -15,7 +15,7 @@ public class Step
     public string section; // e.g., "dialog", "grid", "table", "matrix"
     public string speaker;
     public string text;
-    public string interaction; // "continue", "select"
+    public string interaction; // "continue", "multiple_choice"
 
     // Optional fields
     public List<SelectOption> options; // only for interaction "select"
@@ -27,12 +27,16 @@ public class Step
 [Serializable]
 public class SelectOption
 {
+    public int id;
     public string type; // e.g. plain_text, show_curve, curve_and_error
     public string text;
     public bool correct;
     public string feedback;
     public string curve_def; // only for show_curve and curve_and_error
     public string error; // only for curve_and_error
+
+    // NOTE: show_curve means that the curve is shown right away while showing the option buttons
+    // curve_and_error means that the curve is shown only after the user selects an option
 }
 
 [Serializable]

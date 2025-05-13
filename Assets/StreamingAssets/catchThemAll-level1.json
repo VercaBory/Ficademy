@@ -19,36 +19,30 @@
             "id": 3,
             "section": "grid",
             "speaker": "teacher",
-            "text": "The stars to collect are at: [3,-2], [5,0], [7,5], [9,17].",
+            "text": "The rocket is at [-4, -4], the stars to collect are at: [-1,-3], [0,-2], [1,0].",
             "hasGridData": true,
             "gridData": {
                 "rocket": [
-                    1,
+                    -4,
                     -4
                 ],
                 "stars": [
                     {
                         "position": [
-                            3,
+                            -1,
+                            -3
+                        ]
+                    },
+                    {
+                        "position": [
+                            0,
                             -2
                         ]
                     },
                     {
                         "position": [
-                            5,
+                            1,
                             0
-                        ]
-                    },
-                    {
-                        "position": [
-                            7,
-                            5
-                        ]
-                    },
-                    {
-                        "position": [
-                            9,
-                            17
                         ]
                     }
                 ]
@@ -69,38 +63,42 @@
             "speaker": "teacher",
             "text": "Now choose the model that minimizes the error the best.",
             "hasGridData": false,
-            "interaction": "select",
+            "interaction": "multiple_choice",
             "options": [
                 {
+                    "id": 0,
                     "type": "curve_with_error",
                     "text": "Vertical LLS",
                     "correct": false,
                     "feedback": "Vertical LLS gives more error here. Try again.",
-                    "curve_def": "x + 2",
+                    "curve_def": "0.7143x - 1.5357",
                     "error": "TODO num"
                 },
                 {
+                    "id": 1,
                     "type": "curve_with_error",
                     "text": "Total LLS",
                     "correct": false,
                     "feedback": "Total LLS isn't optimal here. Try again.",
-                    "curve_def": "x + 2",
+                    "curve_def": "0.7714x - 1.4786",
                     "error": "TODO num"
                 },
                 {
+                    "id": 2,
                     "type": "curve_with_error",
                     "text": "Polynomial LS",
                     "correct": true,
                     "feedback": "Well Done!",
-                    "curve_def": "x^2 - 8.9*x + 17.4",
+                    "curve_def": "0.2458x^2 + 1.522x - 1.834",
                     "error": "TODO num"
                 },
                 {
+                    "id": 3,
                     "type": "curve_with_error",
                     "text": "Exponential LS",
                     "correct": false,
                     "feedback": "Exponential LS is not suitable here. Try again.",
-                    "curve_def": "exp(2)",
+                    "curve_def": "exp(2) - 5",
                     "error": "TODO num"
                 }
             ]
@@ -119,28 +117,31 @@
             "speaker": "teacher",
             "text": "Now choose which polynomial LS will minimize the error the best.",
             "hasGridData": false,
-            "interaction": "select",
+            "interaction": "multiple_choice",
             "options": [
                 {
+                    "id": 0,
                     "type": "show_curve",
                     "text": "A",
                     "correct": false,
                     "feedback": "Not quite. Try a different curve.",
-                    "curve_def": "-x^2 + 8.9*x - 17.4"
+                    "curve_def": "0.1 x^3 + 0.9 x^2 + 2.7 x - 1.3"
                 },
                 {
+                    "id": 1,
                     "type": "show_curve",
                     "text": "B",
                     "correct": true,
                     "feedback": "Well Done!",
-                    "curve_def": "x^2 - 8.9*x + 17.4"
+                    "curve_def": "0.2458x^2 + 1.522x - 1.834"
                 },
                 {
+                    "id": 2,
                     "type": "show_curve",
                     "text": "C",
                     "correct": false,
                     "feedback": "This curve misses some stars. Try again.",
-                    "curve_def": "x^3 - x + 17"
+                    "curve_def": "x^2+5x"
                 }
             ]
         },
@@ -201,15 +202,17 @@
                 2
             ],
             "text": "Which number goes here?",
-            "interaction": "select",
+            "interaction": "multiple_choice",
             "options": [
                 {
+                    "id": 0,
                     "type": "plain_text",
                     "text": "16",
                     "correct": true,
                     "feedback": "Well Done!"
                 },
                 {
+                    "id": 1,
                     "type": "plain_text",
                     "text": "25",
                     "correct": false,
@@ -227,15 +230,17 @@
             "id": 25,
             "section": "matrix",
             "text": "Solve the system",
-            "interaction": "select",
+            "interaction": "multiple_choice",
             "options": [
                 {
+                    "id": 0,
                     "type": "plain_text",
                     "text": "Gaussian elimination",
                     "correct": true,
                     "feedback": "Well Done!"
                 },
                 {
+                    "id": 1,
                     "type": "plain_text",
                     "text": "Euler's Method",
                     "correct": false,

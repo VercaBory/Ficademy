@@ -1,15 +1,135 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.IO;
+using UnityEngine.UI;
+using TMPro;
 
 public static class GridSectionHandler
 {
+
+    private static GameObject lastGeneratedCurve;
+
     public static void Handle(Step step, CatchThemAllManager manager)
     {
+
+        // Generate teacher message
+        manager.teacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
+        // TODO handle other speakers
+
+
+        //awaitingResponse = true;
+
+        switch (step.interaction)
+        {
+            case "multiple_choice":
+                InstantiateMultipleChoice(step, manager);
+                break;
+            case "continue":
+                // TODO InstantiateContinue();
+                break;
+            default:
+                Debug.Log("Unknown type of interaction");
+                break;
+
+        }
+
+
+        /*ConfirmButton.SetActive(false);
+        ContinueButton.SetActive(false);*/
+
+
+
+        // Generate the rocket and the stars
+        if(step.hasGridData){
+            var gridComponent = manager.gridPanel.GetComponent<GeometryGrid>();
+            gridComponent.GenerateGrid(); // TODO with objectsPos
+            generateObjects(step, manager);
+        } else {
+            Debug.Log("no data");
+        }
+    
+    }
+
+    static void InstantiateMultipleChoice(Step step, CatchThemAllManager manager)
+    {
+        // Clean optionPanel
+        foreach (Transform child in manager.optionsPanel.transform)
+        {
+            Object.Destroy(child.gameObject);
+        }
+
+        List<Color> colors = new List<Color> { Color.green, Color.blue, Color.cyan, Color.magenta, Color.yellow, Color.red }; // TODO better colors
+
+        // Add option buttons
+        for (int i = 0; i < step.options.Count; i++)
+        {
+            var option = step.options[i];
+            var color = colors[i % colors.Count];
+            if(option.type == "show_curve")
+            {
+                generateCurve(option, manager, color, showLabel: true, showError: false);
+            }
+            GameObject button = Object.Instantiate(manager.optionButtonPrefab, manager.optionsPanel.transform);
+            var buttonText = button.GetComponentInChildren<TMP_Text>();
+            buttonText.text = option.text;
+            button.GetComponent<Button>().onClick.AddListener(() => HandleOptionSelected(option, manager));
+        }
+
+
+        /*//var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
+        var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
+        var allButtons = CreateButtonsHorizontally(multipleChoicePanel, step.options.Length); // TODO tohle asi muzu dat dovnitr te fce at nemam dva for loopy
+        var options = allButtons.GetComponentsInChildren<Button>();
+        Debug.Log("correctIndex: " + step.correctIndex);
+        for (int i = 0; i < options.Length && i < step.options.Length; i++)
+        {
+            options[i].GetComponentInChildren<TextMeshProUGUI>().text = step.options[i];
+            int index = i; // IMPORTANT: Capture the current value of i
+            options[i].onClick.AddListener(() => HandleAnswer(index == step.correctIndex ? true : false, step));
+        }
+        StartCoroutine(ScrollToBottom());*/
+    }
+
+    public static void HandleOptionSelected(SelectOption option, CatchThemAllManager manager)
+    {
         
+        Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
+
+        if(option.correct)
+        {
+            clickedButton.GetComponent<Image>().color = Color.green;
+            foreach (Transform btn in manager.optionsPanel.transform)
+            {
+                btn.GetComponent<Button>().interactable = false;
+            }
+            manager.continueButton.SetActive(true);
+
+        }
+        else
+        {
+            clickedButton.GetComponent<Image>().color = Color.red;
+            clickedButton.interactable = false;
+            // TODO change my answer button
+            // TODO show feedback --> show curve and the error
+        }
+
+        if(option.type == "curve_with_error")
+        {
+            if (lastGeneratedCurve != null)
+            {
+                Object.Destroy(lastGeneratedCurve);
+            }
+
+            // Generate the new curve and store its reference
+            lastGeneratedCurve = generateCurve(option, manager, Color.magenta, showLabel: false, showError: true);
+        }
+        
+    }
+
+    static void generateObjects(Step step, CatchThemAllManager manager){
         var gridComponent = manager.gridPanel.GetComponent<GeometryGrid>();
 
-
-        if(step.hasGridData && gridComponent != null){
+        if(gridComponent != null){
             // Stars
             if (step.gridData.stars != null && step.gridData.stars.Count > 0)
             {
@@ -21,6 +141,7 @@ public static class GridSectionHandler
                     );
                     Debug.Log("star: " + starPos.x + " " + starPos.y);
                     GameObject starInstance = gridComponent.GenerateObject(manager.GridSection, starPos, manager.starPrefab);
+                    starInstance.transform.localScale = new Vector3(0.35f, 0.35f, 1);
                     manager.addStarInstance(starInstance);
                 }
             }
@@ -31,12 +152,41 @@ public static class GridSectionHandler
                 step.gridData.rocket[1],
                 0
             );
-            manager.setRocketInstance(gridComponent.GenerateObject(manager.GridSection, rocketPos, manager.rocketPrefab));
+            GameObject rocketInstance = gridComponent.GenerateObject(manager.GridSection, rocketPos, manager.rocketPrefab);
+            rocketInstance.transform.localScale = new Vector3(0.25f, 0.25f, 1);
+            manager.setRocketInstance(rocketInstance);
         } else {
-            Debug.Log("no data");
+            Debug.Log("no grid component");
         }
     }
 
+    static GameObject generateCurve(SelectOption option, CatchThemAllManager manager, Color curveColor, bool showLabel = false, bool showError = false){
+        GameObject curve = null;
+
+        if (lastGeneratedCurve != null)
+        {
+            Object.Destroy(lastGeneratedCurve);
+        }
+
+        var gridComponent = manager.gridPanel.GetComponent<GeometryGrid>();
+        if(gridComponent != null){
+            Debug.Log("Generating curve: " + option.curve_def);
+            curve = gridComponent.GenerateCurve(manager.gridPanel, option.curve_def, curveColor);
+            //gridComponent.GenerateCurve(manager.gridPanel, "-x^2 + 8.9x - 17.4", curveColor);
+            //gridComponent.GenerateCurve(manager.GridSection, "x^2 - 8.9x + 17.4 + sin(x)", Color.magenta);
+        }
+
+        if(showLabel){
+            string label = option.text;
+            // TODO generate label
+        }
+        if(showError){
+            Color errorColor = option.correct ? Color.green : Color.red;
+            // TODO show error
+        }
+
+        return curve;
+    }
 }
 
 

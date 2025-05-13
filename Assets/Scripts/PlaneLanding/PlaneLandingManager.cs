@@ -106,7 +106,6 @@ public class PlaneLandingManager : MonoBehaviour
     [Header("Prefabs")]
     public GameObject airplanePrefab;
     public GameObject runwayPrefab;
-    public GameObject linePrefab; // Using a thin rectangle for the grid lines
     
     [Header("Grid")]
     public GameObject gridPanel;
