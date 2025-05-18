@@ -8,7 +8,7 @@ public static class DialogSectionHandler
     {
         Debug.Log($"[Dialog] {step.speaker}: {step.text}");
 
-        if(destroyMessages)
+        if (destroyMessages)
         {
             foreach (Transform child in manager.DialogSection.transform)
             {
@@ -16,17 +16,31 @@ public static class DialogSectionHandler
             }
         }
 
-
-        if(step.speaker == "teacher"){
+        // TODO: maybe don't do it as horizontal layout group, but just add to the end of the previous message
+        if (step.speaker == "teacher")
+        {
             GameObject newTeacherMessage = Object.Instantiate(manager.teacherMessagePrefab, manager.DialogSection.transform);
             newTeacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
-        } else if (step.speaker == "student"){
+        }
+        else if (step.speaker == "student")
+        {
             GameObject newTeacherMessage = Object.Instantiate(manager.studentMessagePrefab, manager.DialogSection.transform);
             newTeacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
         }
-        
-        // TODO: maybe don't do it as horizontal layout group, but just add to the end of the previous message
-        
+
+        manager.optionsPanel.SetActive(false);
+        if (step.interaction == "multiple_choice")
+        {
+            manager.optionsPanel.SetActive(true);
+            // TODO
+        }
+        else if (step.interaction == "continue")
+        {
+            manager.optionsPanel.SetActive(false);
+            // TODO
+        }
+
+
     }
 }
 

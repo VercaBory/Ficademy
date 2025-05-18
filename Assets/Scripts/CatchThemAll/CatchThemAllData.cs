@@ -15,7 +15,7 @@ public class Step
     public string section; // e.g., "dialog", "grid", "table", "matrix"
     public string speaker;
     public string text;
-    public string interaction; // "continue", "multiple_choice"
+    public string interaction; // "continue", "multiple_choice", "launch"
 
     // Optional fields
     public List<SelectOption> options; // only for interaction "select"
@@ -23,6 +23,7 @@ public class Step
     public bool hasTableData; // only for section table // TODO might not be necessary
     public GridData gridData; // only for some instnces of section of type "grid"
     public TableData tableData; // only for section of type "table"
+    public string curve_def; // only for section of type "grid" and interaction "launch"
 }
 
 [Serializable]

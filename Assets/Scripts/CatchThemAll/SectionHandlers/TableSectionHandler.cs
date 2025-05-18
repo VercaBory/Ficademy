@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine.UI;
 using UnityFigmaBridge.Runtime.UI;
 using Unity.VisualScripting;
+using Unity.VisualScripting.Dependencies.Sqlite;
 
 
 
@@ -49,7 +50,6 @@ public static class TableSectionHandler
                 Button button = optionGO.GetComponent<Button>();
                 button.onClick.AddListener(() => HandleOptionSelected(option, manager));
             }
-
         }
     }
 

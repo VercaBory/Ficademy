@@ -31,6 +31,11 @@ public static class GridSectionHandler
                 manager.continueButton.SetActive(true);
                 // if continue button has functionality from CatchThemAllManager, then here we can just set it to active
                 break;
+            case "launch":
+                manager.continueButton.SetActive(false);
+                manager.launchRocketButton.SetActive(true);
+                manager.setFlightTrajectory(step.curve_def);
+                break;
             default:
                 Debug.LogWarning("Unknown type of interaction");
                 break;
@@ -166,6 +171,7 @@ public static class GridSectionHandler
                 step.gridData.rocket[1],
                 0
             );
+            manager.setRocketPosition(rocketPos);
             GameObject rocketInstance = gridComponent.GenerateObject(manager.GridSection, rocketPos, manager.rocketPrefab);
             rocketInstance.transform.localScale = new UnityEngine.Vector3(0.25f, 0.25f, 1);
             manager.setRocketInstance(rocketInstance);
@@ -231,7 +237,8 @@ public static class GridSectionHandler
             textMesh.transform.localScale = new Vector3(1, 1, 1); // TODO set the scale
             //textMesh.transform.localRotation = Quaternion.Euler(0, 0, 0); // TODO set the rotation*/
         }
-        if (showError)
+        //if (showError) TODO
+        if (showError && option.correct == false) // keep this for now
         {
             Debug.Log("Generating error: ");
             Color errorColor = option.correct ? Color.green : Color.red;
@@ -255,6 +262,7 @@ public static class GridSectionHandler
 
         return curve;
     }
+
 }
 
 
