@@ -4,7 +4,8 @@ public static class MatrixSectionHandler
 {
     public static void Handle(Step step, CatchThemAllManager manager)
     {
-        Debug.Log("[Matrix Section] Step ID: " + step.id);
+        // TODO smazat tuhle tridu a pracovat s matici jako s tabulkou
+        /*Debug.Log("[Matrix Section] Step ID: " + step.id);
 
         // Future: Show symbolic matrix → plug in values → solve system (Gauss etc.)
 
@@ -20,6 +21,6 @@ public static class MatrixSectionHandler
             //Debug.Log("Correct answer should be: " + step.correctAnswer);
 
             // Future: Show buttons and hook result to feedback/onCorrect/onWrong
-        }
+        }*/
     }
 }

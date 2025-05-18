@@ -25,7 +25,7 @@ public class GridCell : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("No child Image component found to highlight.");
+            Debug.Log("No child Image component found to highlight.");
         }
 
     }

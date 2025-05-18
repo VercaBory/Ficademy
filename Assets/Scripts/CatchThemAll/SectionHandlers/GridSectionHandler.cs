@@ -14,7 +14,8 @@ public static class GridSectionHandler
     {
 
         // Generate teacher message
-        manager.teacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
+        Transform teacherMessage = manager.GridSection.transform.Find("TeacherMessage");
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
         // TODO handle other speakers
 
 
@@ -31,7 +32,7 @@ public static class GridSectionHandler
                 // if continue button has functionality from CatchThemAllManager, then here we can just set it to active
                 break;
             default:
-                Debug.Log("Unknown type of interaction");
+                Debug.LogWarning("Unknown type of interaction");
                 break;
 
         }
@@ -100,8 +101,8 @@ public static class GridSectionHandler
     {
 
         Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
-        manager.teacherMessage.GetComponentInChildren<TMP_Text>().text = option.feedback;
-
+        Transform teacherMessage = manager.GridSection.transform.Find("TeacherMessage");
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = option.feedback;
 
         if (option.correct)
         {

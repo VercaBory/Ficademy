@@ -106,7 +106,7 @@ public class PlaneLandingManager : MonoBehaviour
     [Header("Prefabs")]
     public GameObject airplanePrefab;
     public GameObject runwayPrefab;
-    
+
     [Header("Grid")]
     public GameObject gridPanel;
     private float cellSize;
@@ -129,7 +129,7 @@ public class PlaneLandingManager : MonoBehaviour
 
     public GameObject MatrixPanel;
     public TMP_Text transformNameText;
-    public TMP_Text matrixDisplayText; 
+    public TMP_Text matrixDisplayText;
     public TMP_Text cumulativeMatrixDisplayText;
 
     private float[,] cumulativeMatrix = new float[3, 3]
@@ -185,9 +185,12 @@ public class PlaneLandingManager : MonoBehaviour
     {
         currentPhaseIndex++;
 
-        if (currentPhaseIndex < gameData.phases.Count){
+        if (currentPhaseIndex < gameData.phases.Count)
+        {
             GeneratePhase(currentPhaseIndex);
-        } else {
+        }
+        else
+        {
             Debug.Log("Game completed.");
             ContinueButton.SetActive(false);
             LessonFinishedOverlay.SetActive(true); // TODO do better
@@ -197,7 +200,8 @@ public class PlaneLandingManager : MonoBehaviour
 
     void GeneratePhase(int phaseIndex)
     {
-        if (phaseIndex >= gameData.phases.Count){
+        if (phaseIndex >= gameData.phases.Count)
+        {
             return;
         }
 
@@ -206,7 +210,8 @@ public class PlaneLandingManager : MonoBehaviour
         // TODO tohle tady chci mit nebo ne? Mozna do jsonu ke kazde fazi dat showMatrix = true/false
         // MatrixPanel.SetActive(false);
 
-        switch(phase.phase_type){
+        switch (phase.phase_type)
+        {
             case "select_transformations":
                 Debug.Log("Phase: Selecting transformations.");
                 SelectTransformationPhase(phase);
@@ -239,7 +244,7 @@ public class PlaneLandingManager : MonoBehaviour
             0
         );
 
-        List<Vector3> objectsPos = new List<Vector3> {planePos, runwayPos};        
+        List<Vector3> objectsPos = new List<Vector3> { planePos, runwayPos };
 
         var gridComponent = gridPanel.GetComponent<GeometryGrid>();
         if (gridComponent != null)
@@ -261,7 +266,8 @@ public class PlaneLandingManager : MonoBehaviour
 
     /////////////////////////////// SELECT TRANSFORM PHASE ///////////////////////////////
 
-    void SelectTransformationPhase(Phase phase){
+    void SelectTransformationPhase(Phase phase)
+    {
         // Edit Teacher Message 
         teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
 
@@ -285,7 +291,8 @@ public class PlaneLandingManager : MonoBehaviour
             buttonText.text = option.text;
             button.GetComponent<Button>().onClick.AddListener(() => HandleOptionSelected(option.id));
 
-            if(option.correct){
+            if (option.correct)
+            {
                 totalCorrectAnswers++;
             }
         }
@@ -306,7 +313,8 @@ public class PlaneLandingManager : MonoBehaviour
         // Find and update the button visually
         Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>(); //rename to clickedButton
 
-        if(selectedOption.correct){
+        if (selectedOption.correct)
+        {
             // Set Navigation and Confirmation Buttons
             ConfirmButton.SetActive(true);
             ContinueButton.SetActive(false);
@@ -317,7 +325,9 @@ public class PlaneLandingManager : MonoBehaviour
 
             // Increase counter
             correctAnswersSelected++;
-        } else {
+        }
+        else
+        {
             // Change color to red
             Image btnImage = clickedButton.GetComponent<Image>();
             btnImage.color = Color.red;
@@ -337,9 +347,11 @@ public class PlaneLandingManager : MonoBehaviour
 
     }
 
-    public void OnConfirmButtonClicked(){
+    public void OnConfirmButtonClicked()
+    {
 
-        if(correctAnswersSelected == totalCorrectAnswers){
+        if (correctAnswersSelected == totalCorrectAnswers)
+        {
             teacherMessage.GetComponentInChildren<TMP_Text>().text = "Great! You found all the right options.";
             ConfirmButton.SetActive(false);
             ContinueButton.SetActive(true);
@@ -350,7 +362,9 @@ public class PlaneLandingManager : MonoBehaviour
                 btn.GetComponent<Button>().interactable = false;
             }
 
-        } else {
+        }
+        else
+        {
             teacherMessage.GetComponentInChildren<TMP_Text>().text = "Ups! Looks like you missed some option. Try again.";
 
             // Reset button colors for retry
@@ -383,7 +397,8 @@ public class PlaneLandingManager : MonoBehaviour
         ContinueButton.SetActive(false);
 
         // Clear previous buttons
-        foreach (Transform child in optionsPanel.transform){
+        foreach (Transform child in optionsPanel.transform)
+        {
             Destroy(child.gameObject);
         }
 
@@ -399,7 +414,8 @@ public class PlaneLandingManager : MonoBehaviour
         // Show the parameter question
         teacherMessage.GetComponentInChildren<TMP_Text>().text = parameter.question;
 
-        if(parameter.options.Count == 0){
+        if (parameter.options.Count == 0)
+        {
             // This operation does not need any parameter --> execute the transformation directly
             ApplyTransformationToAirplane(transformationType, parameter.parameter_type);
         }
@@ -427,8 +443,9 @@ public class PlaneLandingManager : MonoBehaviour
                     ApplyTransformationToAirplane(transformationType, parameter.parameter_type, option);
 
                     // Disable all buttons after correct selection
-                    foreach (Transform btn in optionsPanel.transform){
-                        btn.GetComponent<Button>().interactable = false;    
+                    foreach (Transform btn in optionsPanel.transform)
+                    {
+                        btn.GetComponent<Button>().interactable = false;
                     }
 
                     ContinueButton.SetActive(true);
@@ -453,7 +470,7 @@ public class PlaneLandingManager : MonoBehaviour
         {
             case "identity":
                 Debug.Log("Identity -> no action needed");
-                
+
                 matrix = new float[,] {
                     { 1, 0, 0 },
                     { 0,  1, 0 },
@@ -465,7 +482,7 @@ public class PlaneLandingManager : MonoBehaviour
                 if (parameterType == "angle")
                 {
                     float angle = parameterOption.angle;
-                    if(inverse){ angle *= -1;}
+                    if (inverse) { angle *= -1; }
                     airplaneInstance.transform.Rotate(Vector3.forward, angle);
                     // TODO maybe then some lerp for the rotation to animate it
                     Debug.Log($"Rotated airplane by {angle} degrees");
@@ -487,7 +504,7 @@ public class PlaneLandingManager : MonoBehaviour
                 // You can add logic to use a predefined direction vector
                 List<float> vector = parameterOption.vector2D; // TODO maybe change type 
                 Vector3 translation = new Vector3(vector[0], vector[1], 0) * cellSize;
-                if(inverse){ translation *= -1;}
+                if (inverse) { translation *= -1; }
                 Debug.Log($"Translated airplane by {translation.x} {translation.y}.");
                 airplaneInstance.transform.position += translation;
 
@@ -509,12 +526,15 @@ public class PlaneLandingManager : MonoBehaviour
                 break;
         }
 
-        if(correct){
+        if (correct)
+        {
             // Update the matrices
             matrixDisplayText.text = FormatMatrix3x3(matrix);
             cumulativeMatrix = MultiplyMatrices(matrix, cumulativeMatrix); // matrix * cumulativeMatrix
             MatrixPanel.SetActive(true);
-        } else {
+        }
+        else
+        {
             matrixDisplayText.text = "";
         }
         transformNameText.text = transformationType;
@@ -536,7 +556,8 @@ public class PlaneLandingManager : MonoBehaviour
 
     /////////////////////////////// FINAL PHASE ///////////////////////////////
 
-    private void FinalFeedbackPhase(Phase phase){
+    private void FinalFeedbackPhase(Phase phase)
+    {
         teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
         ConfirmButton.SetActive(false);
         ContinueButton.SetActive(true);
@@ -552,9 +573,9 @@ public class PlaneLandingManager : MonoBehaviour
     string FormatMatrix3x3(float[,] matrix)
     {
         return
-            $"[{matrix[0,0],6:0.##} {matrix[0,1],6:0.##} {matrix[0,2],6:0.##}]\n" +
-            $"[{matrix[1,0],6:0.##} {matrix[1,1],6:0.##} {matrix[1,2],6:0.##}]\n" +
-            $"[{matrix[2,0],6:0.##} {matrix[2,1],6:0.##} {matrix[2,2],6:0.##}]";
+            $"[{matrix[0, 0],6:0.##} {matrix[0, 1],6:0.##} {matrix[0, 2],6:0.##}]\n" +
+            $"[{matrix[1, 0],6:0.##} {matrix[1, 1],6:0.##} {matrix[1, 2],6:0.##}]\n" +
+            $"[{matrix[2, 0],6:0.##} {matrix[2, 1],6:0.##} {matrix[2, 2],6:0.##}]";
     }
 
     float[,] MultiplyMatrices(float[,] A, float[,] B)

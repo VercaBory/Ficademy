@@ -13,7 +13,7 @@ public class CatchThemAllManager : MonoBehaviour
     public GameObject DialogSection;
     public GameObject GridSection;
     public GameObject TableSection;
-    public GameObject MatrixSection;
+    public GameObject SideTableSection;
 
     [Header("Prefabs")]
     public GameObject rocketPrefab;
@@ -21,13 +21,16 @@ public class CatchThemAllManager : MonoBehaviour
     public GameObject teacherMessagePrefab;
     public GameObject studentMessagePrefab;
     public GameObject optionButtonPrefab;
-    public GameObject GraphPanelPrefab;
+    //public GameObject GraphPanelPrefab; // The other libary
+    public GameObject tableRowPrefab;
+    public GameObject tableCellPrefab;
+    public Color tableHighlightColor;
 
     [Header("Other")] // TODO tyhle schovat do Sections a tahat v kodu primo
     public GameObject gridPanel;
-    public GameObject teacherMessage;
+    //public GameObject teacherMessage; // TODO move it from the sections
     public GameObject continueButton;
-    public GameObject optionsPanel;
+    public GameObject optionsPanel; // TODO move it from the sections
 
     private CatchThemAllData gameData;
     private int currentStepIndex = 0;
@@ -59,7 +62,6 @@ public class CatchThemAllManager : MonoBehaviour
         }
 
         Step step = gameData.steps[currentStepIndex];
-        Debug.Log($"Processing Step {currentStepIndex + 1}: Section = {step.section}");
 
         switch (step.section)
         {
@@ -67,33 +69,31 @@ public class CatchThemAllManager : MonoBehaviour
                 DialogSection.SetActive(true);
                 GridSection.SetActive(false);
                 TableSection.SetActive(false);
-                MatrixSection.SetActive(false);
+                SideTableSection.SetActive(false);
                 bool destroyMessages = step.section != prevStepSection;
                 DialogSectionHandler.Handle(step, this, destroyMessages);
                 break;
             case "grid":
-                Debug.Log("grid");
                 GridSectionHandler.Handle(step, this); // TODO implement
                 DialogSection.SetActive(false);
                 GridSection.SetActive(true);
                 TableSection.SetActive(false);
-                MatrixSection.SetActive(false);
+                SideTableSection.SetActive(false);
                 break;
             case "table":
-                Debug.Log("table");
                 DialogSection.SetActive(false);
                 GridSection.SetActive(false);
                 TableSection.SetActive(true);
-                MatrixSection.SetActive(false);
+                SideTableSection.SetActive(false);
                 TableSectionHandler.Handle(step, this); // TODO implement
                 break;
-            case "matrix":
-                Debug.Log("matrix");
+            case "side_table":
+                Debug.Log("TODO side_table");
                 DialogSection.SetActive(false);
                 GridSection.SetActive(false);
                 TableSection.SetActive(false);
-                MatrixSection.SetActive(true);
-                MatrixSectionHandler.Handle(step, this); // TODO implement
+                SideTableSection.SetActive(true);
+                //TableSectionHandler.Handle(step, this); // TODO implement
                 break;
             default:
                 Debug.LogWarning("Unknown step section: " + step.section);

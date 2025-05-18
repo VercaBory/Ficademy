@@ -74,6 +74,7 @@ public class MathGuideManager : MonoBehaviour
         {
             string json = File.ReadAllText(path);
             steps = JsonUtilityWrapper.FromJsonArray<Step>(json);
+            // TODO use Newtonsoft.Json instead of JsonUtilityWrapper to support more complex JSON structures like nested objects
         }
         else
         {
@@ -146,7 +147,7 @@ public class MathGuideManager : MonoBehaviour
                 InstantiateContinue();
                 break;
             default:
-                Debug.Log("Unknown type of interaction");
+                Debug.LogWarning("Unknown type of interaction");
                 break;
 
         }

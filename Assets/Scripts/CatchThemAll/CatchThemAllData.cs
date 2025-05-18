@@ -20,6 +20,7 @@ public class Step
     // Optional fields
     public List<SelectOption> options; // only for interaction "select"
     public bool hasGridData; // only for sectiong grid
+    public bool hasTableData; // only for section table
     public GridData gridData; // only for some instnces of section of type "grid"
     public TableData tableData; // only for section of type "table"
 }
@@ -54,8 +55,15 @@ public class Star
 }
 
 [Serializable]
-public class TableData // TODO
+public class TableData
 {
-    public List<string> headers;
-    public List<List<string>> rows; // Use string so you can mark empty cells as ""
+    public List<string> header;
+    public List<Rows> rows;
+    public List<int> highlight_cell; // [row, col] of the cell to highlight, counting from 0 // TODO does the header count?
+}
+
+[Serializable]
+public class Rows
+{
+    public List<string> cells; // Use string so you can mark empty cells as ""
 }
