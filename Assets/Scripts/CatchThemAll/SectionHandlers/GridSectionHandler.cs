@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine.UI;
 using TMPro;
+using System.Numerics;
 
 public static class GridSectionHandler
 {
@@ -22,10 +23,12 @@ public static class GridSectionHandler
         switch (step.interaction)
         {
             case "multiple_choice":
+                manager.continueButton.SetActive(false);
                 InstantiateMultipleChoice(step, manager);
                 break;
             case "continue":
-                // TODO InstantiateContinue();
+                manager.continueButton.SetActive(true);
+                // if continue button has functionality from CatchThemAllManager, then here we can just set it to active
                 break;
             default:
                 Debug.Log("Unknown type of interaction");
@@ -40,14 +43,17 @@ public static class GridSectionHandler
 
 
         // Generate the rocket and the stars
-        if(step.hasGridData){
+        if (step.hasGridData)
+        {
             var gridComponent = manager.gridPanel.GetComponent<GeometryGrid>();
             gridComponent.GenerateGrid(); // TODO with objectsPos
-            generateObjects(step, manager);
-        } else {
+            GenerateObjects(step, manager);
+        }
+        else
+        {
             Debug.Log("no data");
         }
-    
+
     }
 
     static void InstantiateMultipleChoice(Step step, CatchThemAllManager manager)
@@ -65,7 +71,7 @@ public static class GridSectionHandler
         {
             var option = step.options[i];
             var color = colors[i % colors.Count];
-            if(option.type == "show_curve")
+            if (option.type == "show_curve")
             {
                 generateCurve(option, manager, color, showLabel: true, showError: false);
             }
@@ -92,10 +98,12 @@ public static class GridSectionHandler
 
     public static void HandleOptionSelected(SelectOption option, CatchThemAllManager manager)
     {
-        
-        Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
 
-        if(option.correct)
+        Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
+        manager.teacherMessage.GetComponentInChildren<TMP_Text>().text = option.feedback;
+
+
+        if (option.correct)
         {
             clickedButton.GetComponent<Image>().color = Color.green;
             foreach (Transform btn in manager.optionsPanel.transform)
@@ -113,7 +121,7 @@ public static class GridSectionHandler
             // TODO show feedback --> show curve and the error
         }
 
-        if(option.type == "curve_with_error")
+        if (option.type == "curve_with_error")
         {
             if (lastGeneratedCurve != null)
             {
@@ -122,46 +130,54 @@ public static class GridSectionHandler
 
             // Generate the new curve and store its reference
             lastGeneratedCurve = generateCurve(option, manager, Color.magenta, showLabel: false, showError: true);
+
         }
-        
+
     }
 
-    static void generateObjects(Step step, CatchThemAllManager manager){
+    static void GenerateObjects(Step step, CatchThemAllManager manager)
+    {
         var gridComponent = manager.gridPanel.GetComponent<GeometryGrid>();
 
-        if(gridComponent != null){
+        if (gridComponent != null)
+        {
             // Stars
             if (step.gridData.stars != null && step.gridData.stars.Count > 0)
             {
-                foreach (var star in step.gridData.stars){
-                    Vector3 starPos = new Vector3(
+                foreach (var star in step.gridData.stars)
+                {
+                    UnityEngine.Vector3 starPos = new UnityEngine.Vector3(
                         star.position[0],
                         star.position[1],
                         0
                     );
                     Debug.Log("star: " + starPos.x + " " + starPos.y);
+                    manager.addStarPosition(starPos);
                     GameObject starInstance = gridComponent.GenerateObject(manager.GridSection, starPos, manager.starPrefab);
-                    starInstance.transform.localScale = new Vector3(0.35f, 0.35f, 1);
+                    starInstance.transform.localScale = new UnityEngine.Vector3(0.35f, 0.35f, 1);
                     manager.addStarInstance(starInstance);
                 }
             }
 
             // Rocket
-            Vector3 rocketPos = new Vector3(
+            UnityEngine.Vector3 rocketPos = new UnityEngine.Vector3(
                 step.gridData.rocket[0],
                 step.gridData.rocket[1],
                 0
             );
             GameObject rocketInstance = gridComponent.GenerateObject(manager.GridSection, rocketPos, manager.rocketPrefab);
-            rocketInstance.transform.localScale = new Vector3(0.25f, 0.25f, 1);
+            rocketInstance.transform.localScale = new UnityEngine.Vector3(0.25f, 0.25f, 1);
             manager.setRocketInstance(rocketInstance);
-        } else {
+        }
+        else
+        {
             Debug.Log("no grid component");
         }
     }
 
-    static GameObject generateCurve(SelectOption option, CatchThemAllManager manager, Color curveColor, bool showLabel = false, bool showError = false){
-        GameObject curve = null;
+    static GameObject generateCurve(SelectOption option, CatchThemAllManager manager, Color curveColor, bool showLabel = false, bool showError = false)
+    {
+        GameObject curve;
 
         if (lastGeneratedCurve != null)
         {
@@ -169,20 +185,71 @@ public static class GridSectionHandler
         }
 
         var gridComponent = manager.gridPanel.GetComponent<GeometryGrid>();
-        if(gridComponent != null){
-            Debug.Log("Generating curve: " + option.curve_def);
-            curve = gridComponent.GenerateCurve(manager.gridPanel, option.curve_def, curveColor);
-            //gridComponent.GenerateCurve(manager.gridPanel, "-x^2 + 8.9x - 17.4", curveColor);
-            //gridComponent.GenerateCurve(manager.GridSection, "x^2 - 8.9x + 17.4 + sin(x)", Color.magenta);
+        if (gridComponent == null)
+        {
+            return null;
         }
 
-        if(showLabel){
-            string label = option.text;
-            // TODO generate label
+        Debug.Log("Generating curve: " + option.curve_def);
+        curve = gridComponent.GenerateCurve(manager.gridPanel, option.curve_def, curveColor);
+        //gridComponent.GenerateCurve(manager.gridPanel, "-x^2 + 8.9x - 17.4", curveColor);
+        //gridComponent.GenerateCurve(manager.GridSection, "x^2 - 8.9x + 17.4 + sin(x)", Color.magenta);
+
+        // TODO pass showLabel and showError as parameters to gridComponent.GenerateCurve and do everything there
+        // otherwise the label won't be placed correctly on the curve
+
+        if (showLabel)
+        {
+            // Get the position for the label
+            //Transform lastChild = curve.transform.GetChild(curve.transform.childCount / 2);
+            //UnityEngine.Vector3 lastChildPos = lastChild.position;
+            UnityEngine.Vector4 bounds = gridComponent.GetBounds();
+            float minX = bounds.x;
+            float maxX = bounds.y;
+            float minY = bounds.z;
+            float maxY = bounds.w;
+            Debug.Log("bounds: " + minX + " " + maxX + " " + minY + " " + maxY);
+            float y = SimpleFunctionParser.Evaluate(option.curve_def, minX);
+            //UnityEngine.Vector3 labelPos = new UnityEngine.Vector3(0, y, 0);
+            y = Mathf.Clamp(y, minY, maxY - 1f);
+            UnityEngine.Vector3 labelPos = gridComponent.placeInGrid(new UnityEngine.Vector3(minX, y + 0.5f, 1));
+            Debug.Log("y: " + y + " labelPos: " + labelPos.x + " " + labelPos.y);
+
+            // Generate the label
+            GameObject labelObject = new GameObject("Label");
+            labelObject.transform.SetParent(curve.transform);
+            labelObject.transform.position = labelPos;
+            //labelObject.transform.localPosition = labelPos;
+            var textMesh = labelObject.AddComponent<TextMeshProUGUI>();
+            textMesh.text = option.text;
+            textMesh.fontSize = 40;
+            textMesh.color = curveColor;
+            textMesh.alignment = TextAlignmentOptions.Center;
+            /*textMesh.transform.position = new Vector3(0, 0, 0); // TODO set the position
+            textMesh.transform.localPosition = new Vector3(0, 0, 0); // TODO set the position
+            textMesh.transform.localScale = new Vector3(1, 1, 1); // TODO set the scale
+            //textMesh.transform.localRotation = Quaternion.Euler(0, 0, 0); // TODO set the rotation*/
         }
-        if(showError){
+        if (showError)
+        {
+            Debug.Log("Generating error: ");
             Color errorColor = option.correct ? Color.green : Color.red;
-            // TODO show error
+            float thickness = 10f; // TODO make this a parameter
+            foreach (var starPos in manager.getStarPositions())
+            {
+                if (option.error_type == "total")
+                {
+                    GameObject errorLine = gridComponent.GenerateTotalError(manager.gridPanel, option.curve_def, starPos, errorColor, thickness);
+                    errorLine.transform.SetParent(curve.transform);
+                }
+                else if (option.error_type == "vertical")
+                {
+                    GameObject errorLine = gridComponent.GenerateVerticalError(manager.gridPanel, option.curve_def, starPos, errorColor, thickness);
+                    errorLine.transform.SetParent(curve.transform);
+                }
+            }
+            // TODO fix the order of the objects, so the error is on top of the curve
+
         }
 
         return curve;
@@ -191,45 +258,45 @@ public static class GridSectionHandler
 
 
 
-            // Destroy the graph
-            /*GraphHandler oldGraph = manager.GridSection.GetComponentInChildren<GraphHandler>();
-            Object.Destroy(oldGraph.gameObject);*/
+// Destroy the graph
+/*GraphHandler oldGraph = manager.GridSection.GetComponentInChildren<GraphHandler>();
+Object.Destroy(oldGraph.gameObject);*/
 
-            // Destroy the whole Graph Panel
-            //GraphHandler oldGraph = manager.GridSection.GetComponentInChildren<GraphHandler>();
-            /*for (float x = -30f; x <= -10f; x += 0.5f)
-                {
-                    float y = Mathf.Sin(x);
-                    oldGraph.CreatePoint(new Vector2(x, y));
-                }*/
-            /*if (oldGraph != null && oldGraph.transform.parent != null)
-            {
-                Object.Destroy(oldGraph.transform.parent.gameObject);
-            }*/
+// Destroy the whole Graph Panel
+//GraphHandler oldGraph = manager.GridSection.GetComponentInChildren<GraphHandler>();
+/*for (float x = -30f; x <= -10f; x += 0.5f)
+    {
+        float y = Mathf.Sin(x);
+        oldGraph.CreatePoint(new Vector2(x, y));
+    }*/
+/*if (oldGraph != null && oldGraph.transform.parent != null)
+{
+    Object.Destroy(oldGraph.transform.parent.gameObject);
+}*/
 
 
 
-            // Create a new graph
-            /*GameObject graphPanel = Object.Instantiate(manager.GraphPanelPrefab, manager.GridSection.transform);
-            GraphHandler graph = graphPanel.GetComponentInChildren<GraphHandler>();
-            if (graph != null)
-            {
-                // Clear previous points
-                //graph.ClearAllPoints(); // NOTE: this can't call graph.UpdateGraph()
+// Create a new graph
+/*GameObject graphPanel = Object.Instantiate(manager.GraphPanelPrefab, manager.GridSection.transform);
+GraphHandler graph = graphPanel.GetComponentInChildren<GraphHandler>();
+if (graph != null)
+{
+    // Clear previous points
+    //graph.ClearAllPoints(); // NOTE: this can't call graph.UpdateGraph()
 
-                // Optionally resize the graph
-                //graph.SetGraphSize(new Vector2(1000f, 600f));
+    // Optionally resize the graph
+    //graph.SetGraphSize(new Vector2(1000f, 600f));
 
-                // Example curve
-                for (float x = -10f; x <= 10f; x += 0.5f)
-                {
-                    float y = Mathf.Sin(x);
-                    graph.CreatePoint(new Vector2(x, y));
-                }
-                graph.UpdateGraph();
-            } else {
-                Debug.Log("graph handler not found");
-            }*/
+    // Example curve
+    for (float x = -10f; x <= 10f; x += 0.5f)
+    {
+        float y = Mathf.Sin(x);
+        graph.CreatePoint(new Vector2(x, y));
+    }
+    graph.UpdateGraph();
+} else {
+    Debug.Log("graph handler not found");
+}*/
 
 
 

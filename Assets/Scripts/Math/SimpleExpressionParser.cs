@@ -20,6 +20,7 @@ public class SimpleExpressionParser : MonoBehaviour
             replaced = Regex.Replace(replaced, @"exp\(([^()]+)\)", match =>
             {
                 float inner = Evaluate(match.Groups[1].Value, x);
+                Debug.Log($"Evaluating exp({match.Groups[1].Value}) = {inner}");
                 return Mathf.Exp(inner).ToString(CultureInfo.InvariantCulture);
             });
 

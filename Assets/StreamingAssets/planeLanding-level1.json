@@ -57,34 +57,33 @@
       "description": "Apply the first transformation.",
       "transformation": {
         "type": "rotation",
-        "parameter":
-          {
-            "parameter_type": "angle",
-            "question": "What angle should you ↶rotate?",
-            "options": [
-              {
-                "id": "angle_30",
-                "text": "30°",
-                "angle": 30,
-                "correct": true,
-                "feedback": "Correct, 30 degrees rotation is needed."
-              },
-              {
-                "id": "angle_45",
-                "text": "45°",
-                "angle": 45,
-                "correct": false,
-                "feedback": "Too much rotation, try again."
-              },
-              {
-                "id": "angle_60",
-                "text": "60°",
-                "angle": 60,
-                "correct": false,
-                "feedback": "Too much rotation, try again."
-              }
-            ]
-          }
+        "parameter": {
+          "parameter_type": "angle",
+          "question": "What angle should you rotate?",
+          "options": [
+            {
+              "id": "angle_30",
+              "text": "30°",
+              "angle": 30,
+              "correct": true,
+              "feedback": "Correct, 30 degrees rotation is needed."
+            },
+            {
+              "id": "angle_45",
+              "text": "45°",
+              "angle": 45,
+              "correct": false,
+              "feedback": "Too much rotation, try again."
+            },
+            {
+              "id": "angle_60",
+              "text": "60°",
+              "angle": 60,
+              "correct": false,
+              "feedback": "Too much rotation, try again."
+            }
+          ]
+        }
       }
     },
     {
@@ -92,44 +91,42 @@
       "description": "Apply the second transformation.",
       "transformation": {
         "type": "translation",
-        "parameter":
-          {
-            "parameter_type": "vector",
-            "question": "What vector should you translate by?",
-            "options": [
-              {
-                "id": "vector_4_5",
-                "text": "(4, 5)",
-                "vector2D": [
-                  4,
-                  5
-                ],
-                "correct": true,
-                "feedback": "Correct, you should translate by (4,5)."
-              },
-              {
-                "id": "vector_5_5",
-                "text": "(5, 5)",
-                "vector2D": [
-                  5,
-                  5
-                ],
-                "correct": false,
-                "feedback": "Too far to the right, try again."
-              },
-              {
-                "id": "vector_3_4",
-                "text": "(3, 4)",
-                "vector2D": [
-                  3,
-                  4
-                ],
-                "correct": false,
-                "feedback": "Not far enough, try again."
-              }
-            ]
-          }
-        
+        "parameter": {
+          "parameter_type": "vector",
+          "question": "What vector should you translate by?",
+          "options": [
+            {
+              "id": "vector_4_5",
+              "text": "(4, 5)",
+              "vector2D": [
+                4,
+                5
+              ],
+              "correct": true,
+              "feedback": "Correct, you should translate by (4,5)."
+            },
+            {
+              "id": "vector_5_5",
+              "text": "(5, 5)",
+              "vector2D": [
+                5,
+                5
+              ],
+              "correct": false,
+              "feedback": "Too far to the right, try again."
+            },
+            {
+              "id": "vector_3_4",
+              "text": "(3, 4)",
+              "vector2D": [
+                3,
+                4
+              ],
+              "correct": false,
+              "feedback": "Not far enough, try again."
+            }
+          ]
+        }
       }
     },
     {

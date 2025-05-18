@@ -186,7 +186,7 @@ public class MathGuideManager : MonoBehaviour
         }
 
         // Instantiate buttons as children of the horizontal layout object
-        for(int i = 0; i < buttonsCount; i++)
+        for (int i = 0; i < buttonsCount; i++)
         {
             var button = Instantiate(answerButtonPrefab, multipleChoicePanel.transform);
             /*var text = button.GetComponentInChildren<TMP_Text>();
@@ -205,7 +205,7 @@ public class MathGuideManager : MonoBehaviour
 
         GameObject panel = Instantiate(matchPairsPrefab, messageContainer);
         var matchUI = panel.GetComponentInChildren<MatchPairManager>();
-        matchUI.Setup(step, () =>
+        matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
             AddMessage("All pairs matched!", "assistant");
             awaitingResponse = false;
@@ -228,7 +228,8 @@ public class MathGuideManager : MonoBehaviour
 
         var panel = Instantiate(flashcardPrefab, messageContainer); // Or wherever you place it
         var flashcardUI = panel.GetComponentInChildren<FlashCardsManager>();
-        flashcardUI.Setup(step, () => {
+        flashcardUI.Setup(step, () =>
+        {
             Debug.Log("Flashcard completed");
             //NextStep();
             awaitingResponse = false;
@@ -241,7 +242,8 @@ public class MathGuideManager : MonoBehaviour
     void InstantiateContinue()
     {
         var button = Instantiate(continueButtonPrefab, messageContainer);
-        button.GetComponentInChildren<Button>().onClick.AddListener(() => {
+        button.GetComponentInChildren<Button>().onClick.AddListener(() =>
+        {
             //AddMessage("Continue", "student");
             Destroy(button);
             awaitingResponse = false;
@@ -290,7 +292,7 @@ public class MathGuideManager : MonoBehaviour
         if (step.interaction == "multiple_choice")
         {
             Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
-            if(isCorrect)
+            if (isCorrect)
             {
                 //clickedButton.GetComponentInChildren<TextMeshProUGUI>().text = step.correctAnswer;
                 //clickedButton.interactable = false;
@@ -305,12 +307,16 @@ public class MathGuideManager : MonoBehaviour
             }
         }
 
-        if (step.interaction == "yesno"){
+        if (step.interaction == "yesno")
+        {
             Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
             clickedButton.interactable = false;
-            if(isCorrect){
+            if (isCorrect)
+            {
                 clickedButton.GetComponent<Image>().color = Color.green;
-            } else {
+            }
+            else
+            {
                 clickedButton.GetComponent<Image>().color = Color.red;
             }
 

@@ -20,8 +20,8 @@ public class Step
     // Optional fields
     public List<SelectOption> options; // only for interaction "select"
     public bool hasGridData; // only for sectiong grid
-    public GridData gridData; // only for some instnces of section "grid"
-    public TableData tableData; // only for section "table"
+    public GridData gridData; // only for some instnces of section of type "grid"
+    public TableData tableData; // only for section of type "table"
 }
 
 [Serializable]
@@ -30,6 +30,7 @@ public class SelectOption
     public int id;
     public string type; // e.g. plain_text, show_curve, curve_and_error
     public string text;
+    public string error_type;
     public bool correct;
     public string feedback;
     public string curve_def; // only for show_curve and curve_and_error

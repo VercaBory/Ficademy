@@ -14,7 +14,7 @@ public class CatchThemAllManager : MonoBehaviour
     public GameObject GridSection;
     public GameObject TableSection;
     public GameObject MatrixSection;
-    
+
     [Header("Prefabs")]
     public GameObject rocketPrefab;
     public GameObject starPrefab;
@@ -35,6 +35,7 @@ public class CatchThemAllManager : MonoBehaviour
 
     private GameObject rocketInstance;
     private List<GameObject> starInstances = new List<GameObject>();
+    private List<Vector3> starPositions = new List<Vector3>(); // positions of stars in the grid
 
 
     void Start()
@@ -78,7 +79,7 @@ public class CatchThemAllManager : MonoBehaviour
                 TableSection.SetActive(false);
                 MatrixSection.SetActive(false);
                 break;
-            case "table":                
+            case "table":
                 Debug.Log("table");
                 DialogSection.SetActive(false);
                 GridSection.SetActive(false);
@@ -103,12 +104,34 @@ public class CatchThemAllManager : MonoBehaviour
         prevStepSection = step.section;
     }
 
-    public void setRocketInstance(GameObject rocket){
+    public void setRocketInstance(GameObject rocket)
+    {
         rocketInstance = rocket;
     }
 
-    public void addStarInstance(GameObject star){
+    public GameObject getRocketInstance()
+    {
+        return rocketInstance;
+    }
+
+    public void addStarInstance(GameObject star)
+    {
         starInstances.Add(star);
+    }
+
+    public List<GameObject> getStarInstances()
+    {
+        return starInstances;
+    }
+
+    public void addStarPosition(Vector3 starPos)
+    {
+        starPositions.Add(starPos);
+    }
+
+    public List<Vector3> getStarPositions()
+    {
+        return starPositions;
     }
 
 }

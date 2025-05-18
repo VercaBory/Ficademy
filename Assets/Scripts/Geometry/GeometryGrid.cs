@@ -15,6 +15,12 @@ public class GeometryGrid : MonoBehaviour
     public float defaultMinY = -5f;
     public float defaultMaxX = 5f;
     public float defaultMaxY = 5f;
+
+    private float minX;
+    private float maxX;
+
+    private float minY;
+    private float maxY;
     public float margin = 2f;
     private float cellSize; // TODO maybe make this public later when the graph interaction is implemented
 
@@ -29,11 +35,11 @@ public class GeometryGrid : MonoBehaviour
         // TODO
 
         // 1. Determine grid bounds
-        float minX = defaultMinX - margin;
-        float maxX = defaultMaxX + margin;
+        minX = defaultMinX - margin;
+        maxX = defaultMaxX + margin;
 
-        float minY = defaultMinY - margin;
-        float maxY = defaultMaxY + margin;
+        minY = defaultMinY - margin;
+        maxY = defaultMaxY + margin;
 
         // 2. Compute cell size
         float gridWidth = maxX - minX; // number of cells in x direction
@@ -47,7 +53,7 @@ public class GeometryGrid : MonoBehaviour
         cellSize = Mathf.Min(cellSizeX, cellSizeY); // uniform scaling
 
         // 3. Define shifted origin
-        gridShiftedOrigin = gridRect.position + new Vector3(shiftX * cellSize, shiftY * cellSize, 0); 
+        gridShiftedOrigin = gridRect.position + new Vector3(shiftX * cellSize, shiftY * cellSize, 0);
 
         // 4. Draw grid
         DrawGrid(gridShiftedOrigin, minX, maxX, minY, maxY, cellSize);
@@ -62,11 +68,11 @@ public class GeometryGrid : MonoBehaviour
         // 1. Determine grid bounds
         var (minCorner, maxCorner) = ComputeMinMax(objectsPos);
 
-        float minX = Mathf.Min(defaultMinX, minCorner.x) - margin;
-        float maxX = Mathf.Max(defaultMaxX, maxCorner.x) + margin;
+        minX = Mathf.Min(defaultMinX, minCorner.x) - margin;
+        maxX = Mathf.Max(defaultMaxX, maxCorner.x) + margin;
 
-        float minY = Mathf.Min(defaultMinY, minCorner.y) - margin;
-        float maxY = Mathf.Max(defaultMaxY, maxCorner.y) + margin;
+        minY = Mathf.Min(defaultMinY, minCorner.y) - margin;
+        maxY = Mathf.Max(defaultMaxY, maxCorner.y) + margin;
 
         // 2. Compute cell size
         float gridWidth = maxX - minX; // number of cells in x direction
@@ -74,20 +80,21 @@ public class GeometryGrid : MonoBehaviour
 
         float shiftX = -(gridWidth / 2 + minX);
         float shiftY = -(gridHeight / 2 + minY);
-        
+
         float cellSizeX = gridRect.rect.width / gridWidth;
         float cellSizeY = gridRect.rect.height / gridHeight;
         cellSize = Mathf.Min(cellSizeX, cellSizeY); // uniform scaling
 
         // 3. Define shifted origin
-        gridShiftedOrigin = gridRect.position + new Vector3(shiftX * cellSize, shiftY * cellSize, 0); 
+        gridShiftedOrigin = gridRect.position + new Vector3(shiftX * cellSize, shiftY * cellSize, 0);
 
         // 4. Draw grid
         DrawGrid(gridShiftedOrigin, minX, maxX, minY, maxY, cellSize);
 
     }
 
-    public GameObject GenerateObject(GameObject parent, Vector3 pos, GameObject objectPrefab, float angle = 0f){
+    public GameObject GenerateObject(GameObject parent, Vector3 pos, GameObject objectPrefab, float angle = 0f)
+    {
         GameObject instance = Instantiate(objectPrefab);
         instance.transform.SetParent(parent.transform);
         instance.transform.position = pos * cellSize + gridShiftedOrigin;
@@ -100,7 +107,8 @@ public class GeometryGrid : MonoBehaviour
         return instance;
     }
 
-    public GameObject Point(GameObject parent, Vector3 pos, Color color = default(Color)){
+    public GameObject Point(GameObject parent, Vector3 pos, Color color = default(Color))
+    {
         GameObject point = Instantiate(pointPrefab);
         point.transform.SetParent(parent.transform);
         point.transform.position = pos * cellSize + gridShiftedOrigin;
@@ -109,19 +117,20 @@ public class GeometryGrid : MonoBehaviour
         return point;
     }
 
-    public GameObject Line(GameObject parent, Vector3 beg, Vector3 end, Color color = default(Color)){
+    public GameObject Line(GameObject parent, Vector3 beg, Vector3 end, Color color = default(Color), float thickness = 4f)
+    {
         GameObject line = Instantiate(linePrefab);
         line.transform.SetParent(parent.transform);
         line.transform.position = (beg + end) / 2 * cellSize + gridShiftedOrigin;
         line.transform.rotation = Quaternion.Euler(0, 0, Vector3.SignedAngle(Vector3.right, end - beg, Vector3.forward));
         RectTransform rt = line.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(Vector3.Distance(beg, end) * cellSize, 4); // TODO make this a parameter
+        rt.sizeDelta = new Vector2(Vector3.Distance(beg, end) * cellSize, thickness); // TODO make this a parameter
         setColor(line, color);
-        // TODO set thickness
         return line;
     }
 
-    void setColor(GameObject gameObject, Color color){
+    void setColor(GameObject gameObject, Color color)
+    {
         // Access the child object with the FigmaImage component
         FigmaImage figmaImage = gameObject.GetComponentInChildren<FigmaImage>();
         if (figmaImage != null)
@@ -130,9 +139,11 @@ public class GeometryGrid : MonoBehaviour
         }
     }
 
-    public GameObject GenerateCurve(GameObject parent, string curveDef, Color color = default(Color)){
-        GameObject container = new GameObject("Curve");
-        container.transform.SetParent(parent.transform);
+    public GameObject GenerateCurve(GameObject parent, string curveDef, Color color = default(Color))
+    {
+        GameObject curve = new GameObject("Curve");
+        curve.transform.SetParent(parent.transform);
+        curve.transform.localPosition = new Vector3(0, 0, 0);
 
         float step = 0.1f;
         float minX = defaultMinX - margin;
@@ -147,15 +158,32 @@ public class GeometryGrid : MonoBehaviour
 
             if (lastPoint.HasValue)
             {
-                GameObject seg = Line(container, lastPoint.Value, currentPoint, color);
+                //GameObject seg = Line(curve, lastPoint.Value, currentPoint, color);
+                Line(curve, lastPoint.Value, currentPoint, color);
                 // TODO try with point instead of line
-                //GameObject seg = Point(container, lastPoint.Value, color);
+                //GameObject seg = Point(curve, lastPoint.Value, color);
             }
 
             lastPoint = currentPoint;
         }
 
-        return container;
+        return curve;
+    }
+
+    public GameObject GenerateTotalError(GameObject parent, string curveDef, Vector2 starPos, Color color = default(Color), float thickness = 8f)
+    {
+        GameObject line;
+        var point = SimpleFunctionParser.FindClosestPointOnCurve(curveDef, starPos, 5f);
+        line = Line(parent, point, starPos, color, thickness);
+        return line;
+    }
+
+    public GameObject GenerateVerticalError(GameObject parent, string curveDef, Vector2 starPos, Color color = default(Color), float thickness = 8f)
+    {
+        GameObject line;
+        var point = new Vector3(starPos.x, SimpleFunctionParser.Evaluate(curveDef, starPos.x), 1);
+        line = Line(parent, point, starPos, color, thickness);
+        return line;
     }
 
     void GridLine(Vector3 pos, Quaternion rotation, Vector2 size, Color color)
@@ -168,7 +196,7 @@ public class GeometryGrid : MonoBehaviour
         setColor(line, color);
     }
 
-    
+
 
     void DrawGrid(Vector3 gridShiftedOrigin, float minX, float maxX, float minY, float maxY, float cellSize)
     {
@@ -218,7 +246,23 @@ public class GeometryGrid : MonoBehaviour
         return (min, max);
     }
 
-    public float getCellSize(){
+    public float getCellSize()
+    {
         return cellSize;
+    }
+
+    public Vector3 getGridShiftedOrigin()
+    {
+        return gridShiftedOrigin;
+    }
+
+    public Vector3 placeInGrid(Vector3 pos)
+    {
+        return pos * cellSize + gridShiftedOrigin;
+    }
+
+    public Vector4 GetBounds()
+    {
+        return new Vector4(minX, maxX, minY, maxY);
     }
 }

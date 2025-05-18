@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public static class SimpleFunctionParser
@@ -55,5 +56,25 @@ public static class SimpleFunctionParser
         }
 
         return result;
+    }
+
+    public static Vector2 FindClosestPointOnCurve(string function, Vector2 objectPosition, float searchRange = 5f)
+    {
+        float minDist = float.MaxValue;
+        Vector2 closest = Vector2.zero;
+
+        for (float x = objectPosition.x - searchRange; x <= objectPosition.x + searchRange; x += 0.05f)
+        {
+            float y = Evaluate(function, x);
+            Vector2 candidate = new Vector2(x, y);
+            float dist = Vector2.Distance(candidate, objectPosition);
+            if (dist < minDist)
+            {
+                minDist = dist;
+                closest = candidate;
+            }
+        }
+
+        return closest;
     }
 }
