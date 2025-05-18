@@ -20,7 +20,7 @@ public class Step
     // Optional fields
     public List<SelectOption> options; // only for interaction "select"
     public bool hasGridData; // only for sectiong grid
-    public bool hasTableData; // only for section table
+    public bool hasTableData; // only for section table // TODO might not be necessary
     public GridData gridData; // only for some instnces of section of type "grid"
     public TableData tableData; // only for section of type "table"
 }
@@ -57,9 +57,11 @@ public class Star
 [Serializable]
 public class TableData
 {
+    public string table_type; // e.g., "table", "matrix", "augmented_matrix"
     public List<string> header;
     public List<Rows> rows;
     public List<int> highlight_cell; // [row, col] of the cell to highlight, counting from 0 // TODO does the header count?
+    public int augmented_columns_count; // only for augmented_matrix
 }
 
 [Serializable]

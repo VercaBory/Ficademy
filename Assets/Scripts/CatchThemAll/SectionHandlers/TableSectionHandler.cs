@@ -27,13 +27,12 @@ public static class TableSectionHandler
         if (step.interaction == "continue")
         {
             manager.continueButton.SetActive(true);
+            manager.optionsPanel.SetActive(false);
         }
         else if (step.interaction == "multiple_choice")
         {
-            // TODO radsi to udelat tak, ze vytahnu option panel mimo GridSection a budu ho prepouzivat
 
-
-            /*manager.continueButton.SetActive(false);
+            manager.continueButton.SetActive(false);
             manager.optionsPanel.SetActive(true);
 
             // Clear previous options
@@ -43,13 +42,14 @@ public static class TableSectionHandler
             // Add options
             foreach (var option in step.options)
             {
-                GameObject optionGO = Object.Instantiate(manager.optionPrefab, manager.optionsPanel.transform);
+                GameObject optionGO = Object.Instantiate(manager.optionButtonPrefab, manager.optionsPanel.transform);
                 TMP_Text text = optionGO.GetComponentInChildren<TMP_Text>();
                 text.text = option.text;
 
                 Button button = optionGO.GetComponent<Button>();
-                button.onClick.AddListener(() => HandleOptionClick(option, manager));
-            }*/
+                button.onClick.AddListener(() => HandleOptionSelected(option, manager));
+            }
+
         }
     }
 
@@ -92,6 +92,13 @@ public static class TableSectionHandler
             {
                 string cell = row.cells[j];
 
+                // Add openning bracket
+                if (j == 0 && (step.tableData.table_type == "matrix" || step.tableData.table_type == "augmented_matrix"))
+                {
+                    Object.Instantiate(manager.matrixDelimiterPrefab, rowGO.transform);
+                }
+
+                // Add cell
                 GameObject cellGO = Object.Instantiate(manager.tableCellPrefab, rowGO.transform);
                 cellGO.GetComponentInChildren<TMP_Text>().text = cell;
 
@@ -108,6 +115,27 @@ public static class TableSectionHandler
                     }
                 }
 
+                // Remove stroke
+                if (step.tableData.table_type == "matrix" || step.tableData.table_type == "augmented_matrix")
+                {
+                    FigmaImage figmaImage = cellGO.GetComponentInChildren<FigmaImage>();
+                    if (figmaImage != null)
+                    {
+                        figmaImage.StrokeWidth = 0;
+                    }
+                }
+
+                // Add matrix delimiter for augmented matrix
+                if (step.tableData.table_type == "augmented_matrix" && j == step.tableData.rows[0].cells.Count - 1 - step.tableData.augmented_columns_count)
+                {
+                    Object.Instantiate(manager.matrixDelimiterPrefab, rowGO.transform);
+                }
+
+                // Add closing bracket
+                if (j == row.cells.Count - 1 && (step.tableData.table_type == "matrix" || step.tableData.table_type == "augmented_matrix"))
+                {
+                    Object.Instantiate(manager.matrixDelimiterPrefab, rowGO.transform);
+                }
             }
         }
 
@@ -139,4 +167,31 @@ public static class TableSectionHandler
             }
         }*/
     }
+
+    public static void HandleOptionSelected(SelectOption option, CatchThemAllManager manager)
+    {
+        Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
+        Transform teacherMessage = manager.TableSection.transform.Find("TeacherMessage");
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = option.feedback;
+        Debug.Log("Option selected: " + option.text);
+        Debug.Log("Feedback: " + option.feedback);
+
+
+        if (option.correct)
+        {
+            clickedButton.GetComponent<Image>().color = Color.green;
+            foreach (Transform btn in manager.optionsPanel.transform)
+            {
+                btn.GetComponent<Button>().interactable = false;
+            }
+            manager.continueButton.SetActive(true);
+        }
+        else
+        {
+            clickedButton.GetComponent<Image>().color = Color.red;
+            clickedButton.interactable = false;
+        }
+    }
+
+
 }

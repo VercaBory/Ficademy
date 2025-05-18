@@ -24,6 +24,7 @@ public class CatchThemAllManager : MonoBehaviour
     //public GameObject GraphPanelPrefab; // The other libary
     public GameObject tableRowPrefab;
     public GameObject tableCellPrefab;
+    public GameObject matrixDelimiterPrefab;
     public Color tableHighlightColor;
 
     [Header("Other")] // TODO tyhle schovat do Sections a tahat v kodu primo

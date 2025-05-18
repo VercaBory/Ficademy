@@ -205,36 +205,62 @@
             "interaction": "continue",
             "hasTableData": true,
             "tableData": {
-                "highlight_cell": null,
+                "table_type": "table",
+                "highlight_cell": [],
                 "header": [
                     "x",
                     "y",
                     "x^2",
                     "x^3",
-                    "xy"
+                    "x^4",
+                    "xy",
+                    "x^2 y"
                 ],
-                "data": [
-                    [
-                        -1,
-                        -3,
-                        1,
-                        -1,
-                        1
-                    ],
-                    [
-                        0,
-                        -2,
-                        0,
-                        0,
-                        1
-                    ],
-                    [
-                        1,
-                        0,
-                        1,
-                        1,
-                        1
-                    ]
+                "rows": [
+                    {
+                        "cells": [
+                            "3",
+                            "-2",
+                            "9",
+                            "",
+                            "81",
+                            "-6",
+                            "-18"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "5",
+                            "0",
+                            "25",
+                            "125",
+                            "625",
+                            "",
+                            "0"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "7",
+                            "5",
+                            "",
+                            "343",
+                            "2401",
+                            "35",
+                            "245"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "9",
+                            "17",
+                            "81",
+                            "729",
+                            "6561",
+                            "153",
+                            "1377"
+                        ]
+                    }
                 ]
             }
         },
@@ -245,39 +271,65 @@
             "text": "Which number goes here?",
             "hasTableData": true,
             "tableData": {
+                "table_type": "table",
                 "highlight_cell": [
-                    1,
-                    2
+                    0,
+                    3
                 ],
                 "header": [
                     "x",
                     "y",
                     "x^2",
                     "x^3",
-                    "xy"
+                    "x^4",
+                    "xy",
+                    "x^2 y"
                 ],
-                "data": [
-                    [
-                        -1,
-                        -3,
-                        1,
-                        -1,
-                        1
-                    ],
-                    [
-                        0,
-                        -2,
-                        0,
-                        0,
-                        1
-                    ],
-                    [
-                        1,
-                        0,
-                        1,
-                        1,
-                        1
-                    ]
+                "rows": [
+                    {
+                        "cells": [
+                            "3",
+                            "-2",
+                            "9",
+                            "",
+                            "81",
+                            "-6",
+                            "-18"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "5",
+                            "0",
+                            "25",
+                            "125",
+                            "625",
+                            "",
+                            "0"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "7",
+                            "5",
+                            "",
+                            "343",
+                            "2401",
+                            "35",
+                            "245"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "9",
+                            "17",
+                            "81",
+                            "729",
+                            "6561",
+                            "153",
+                            "1377"
+                        ]
+                    }
                 ]
             },
             "interaction": "multiple_choice",
@@ -285,7 +337,7 @@
                 {
                     "id": 0,
                     "type": "plain_text",
-                    "text": "16",
+                    "text": "27",
                     "correct": true,
                     "feedback": "Well Done!"
                 },
@@ -295,8 +347,268 @@
                     "text": "25",
                     "correct": false,
                     "feedback": "Try again."
+                },
+                {
+                    "id": 2,
+                    "type": "plain_text",
+                    "text": "30",
+                    "correct": false,
+                    "feedback": "Try again."
                 }
             ]
+        },
+        {
+            "id": 16,
+            "section": "table",
+            "speaker": "teacher",
+            "text": "Which number goes here?",
+            "hasTableData": true,
+            "tableData": {
+                "table_type": "table",
+                "highlight_cell": [
+                    1,
+                    5
+                ],
+                "header": [
+                    "x",
+                    "y",
+                    "x^2",
+                    "x^3",
+                    "x^4",
+                    "xy",
+                    "x^2 y"
+                ],
+                "rows": [
+                    {
+                        "cells": [
+                            "3",
+                            "-2",
+                            "9",
+                            "27",
+                            "81",
+                            "-6",
+                            "-18"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "5",
+                            "0",
+                            "25",
+                            "125",
+                            "625",
+                            "",
+                            "0"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "7",
+                            "5",
+                            "",
+                            "343",
+                            "2401",
+                            "35",
+                            "245"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "9",
+                            "17",
+                            "81",
+                            "729",
+                            "6561",
+                            "153",
+                            "1377"
+                        ]
+                    }
+                ]
+            },
+            "interaction": "multiple_choice",
+            "options": [
+                {
+                    "id": 0,
+                    "type": "plain_text",
+                    "text": "25",
+                    "correct": false,
+                    "feedback": "Well Done!"
+                },
+                {
+                    "id": 1,
+                    "type": "plain_text",
+                    "text": "125",
+                    "correct": false,
+                    "feedback": "Try again."
+                },
+                {
+                    "id": 2,
+                    "type": "plain_text",
+                    "text": "0",
+                    "correct": true,
+                    "feedback": "Try again."
+                }
+            ]
+        },
+        {
+            "id": 17,
+            "section": "table",
+            "speaker": "teacher",
+            "text": "Which number goes here?",
+            "hasTableData": true,
+            "tableData": {
+                "table_type": "table",
+                "highlight_cell": [
+                    2,
+                    2
+                ],
+                "header": [
+                    "x",
+                    "y",
+                    "x^2",
+                    "x^3",
+                    "x^4",
+                    "xy",
+                    "x^2 y"
+                ],
+                "rows": [
+                    {
+                        "cells": [
+                            "3",
+                            "-2",
+                            "9",
+                            "27",
+                            "81",
+                            "-6",
+                            "-18"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "5",
+                            "0",
+                            "25",
+                            "125",
+                            "625",
+                            "0",
+                            "0"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "7",
+                            "5",
+                            "",
+                            "343",
+                            "2401",
+                            "35",
+                            "245"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "9",
+                            "17",
+                            "81",
+                            "729",
+                            "6561",
+                            "153",
+                            "1377"
+                        ]
+                    }
+                ]
+            },
+            "interaction": "multiple_choice",
+            "options": [
+                {
+                    "id": 0,
+                    "type": "plain_text",
+                    "text": "49",
+                    "correct": true,
+                    "feedback": "Well Done!"
+                },
+                {
+                    "id": 1,
+                    "type": "plain_text",
+                    "text": "81",
+                    "correct": false,
+                    "feedback": "Try again."
+                },
+                {
+                    "id": 2,
+                    "type": "plain_text",
+                    "text": "100",
+                    "correct": false,
+                    "feedback": "Try again."
+                }
+            ]
+        },
+        {
+            "id": 18,
+            "section": "table",
+            "speaker": "teacher",
+            "text": "Well done! Now we have all the values we need to compute the coefficients of the polynomial.",
+            "hasTableData": true,
+            "tableData": {
+                "table_type": "table",
+                "highlight_cell": [],
+                "header": [
+                    "x",
+                    "y",
+                    "x^2",
+                    "x^3",
+                    "x^4",
+                    "xy",
+                    "x^2 y"
+                ],
+                "rows": [
+                    {
+                        "cells": [
+                            "3",
+                            "-2",
+                            "9",
+                            "27",
+                            "81",
+                            "-6",
+                            "-18"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "5",
+                            "0",
+                            "25",
+                            "125",
+                            "625",
+                            "0",
+                            "0"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "7",
+                            "5",
+                            "49",
+                            "343",
+                            "2401",
+                            "35",
+                            "245"
+                        ]
+                    },
+                    {
+                        "cells": [
+                            "9",
+                            "17",
+                            "81",
+                            "729",
+                            "6561",
+                            "153",
+                            "1377"
+                        ]
+                    }
+                ]
+            },
+            "interaction": "continue"
         },
         {
             "id": 23,
