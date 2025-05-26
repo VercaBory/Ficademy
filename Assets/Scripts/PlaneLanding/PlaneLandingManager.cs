@@ -100,7 +100,7 @@ public class FinalFeedback
 // Main Manager Script
 public class PlaneLandingManager : MonoBehaviour
 {
-    public string jsonFileName = "planeLanding-level2.json"; // Make sure it's inside Resources folder
+    private string jsonFileName = "Courses/MathForComputerGraphics/Linear and Affine Spaces/Affine Spaces/planeLanding-level2.json";
     private GameData gameData;
 
     [Header("Prefabs")]
@@ -142,6 +142,12 @@ public class PlaneLandingManager : MonoBehaviour
 
     void Start()
     {
+        if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
+        {
+            jsonFileName = LectureSessionManager.jsonToLoad;
+        }
+        Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
+
         LoadJson();
 
         // TODO maybe here add description or intro or sth

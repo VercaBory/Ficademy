@@ -25,8 +25,7 @@ public class MathGuideManager : MonoBehaviour
     public Transform messageContainer;
     public ScrollRect scrollRect;
 
-    [Header("JSON File")]
-    public string fileName = "MathGuide-level1.json";
+    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
 
     private List<Step> steps;
     private int currentStep = 0;
@@ -63,13 +62,18 @@ public class MathGuideManager : MonoBehaviour
 
     void Start()
     {
+        if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
+        {
+            jsonFileName = LectureSessionManager.jsonToLoad;
+        }
+        Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
         LoadJson();
         StartCoroutine(PlaySteps());
     }
 
     void LoadJson()
     {
-        string path = Path.Combine(Application.streamingAssetsPath, fileName);
+        string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
@@ -205,7 +209,7 @@ public class MathGuideManager : MonoBehaviour
         awaitingResponse = false;*/
 
         GameObject panel = Instantiate(matchPairsPrefab, messageContainer);
-        var matchUI = panel.GetComponentInChildren<MatchPairManager>();
+        var matchUI = panel.GetComponentInChildren<PairMatching>();
         matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
             AddMessage("All pairs matched!", "assistant");

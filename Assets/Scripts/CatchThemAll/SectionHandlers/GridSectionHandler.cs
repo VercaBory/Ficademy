@@ -25,6 +25,7 @@ public static class GridSectionHandler
         {
             case "multiple_choice":
                 manager.continueButton.SetActive(false);
+                manager.optionsPanel.SetActive(true);
                 InstantiateMultipleChoice(step, manager);
                 break;
             case "continue":
@@ -34,7 +35,7 @@ public static class GridSectionHandler
             case "launch":
                 manager.continueButton.SetActive(false);
                 manager.launchRocketButton.SetActive(true);
-                manager.setFlightTrajectory(step.curve_def);
+                HandleLaunch(step, manager);
                 break;
             default:
                 Debug.LogWarning("Unknown type of interaction");
@@ -261,6 +262,25 @@ public static class GridSectionHandler
         }
 
         return curve;
+    }
+
+    static void HandleLaunch(Step step, CatchThemAllManager manager)
+    {
+        manager.setFlightTrajectory(step.curve_def);
+
+        // Clear all previous curves
+        foreach (Transform child in manager.gridPanel.transform)
+        {
+            if (child.name == "Curve" || child.name == "Error")
+            {
+                Object.Destroy(child.gameObject);
+            }
+        }
+
+        // Generate the curve
+        SelectOption option = new SelectOption();
+        option.curve_def = step.curve_def;
+        generateCurve(option, manager, Color.blue, showLabel: false, showError: false);
     }
 
 }

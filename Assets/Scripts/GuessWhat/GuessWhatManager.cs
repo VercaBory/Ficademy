@@ -31,8 +31,7 @@ public class GuessWhatManager : MonoBehaviour
     //[Header("Term Display")]
     //public TextMeshProUGUI termText;
 
-    [Header("JSON")]
-    public string jsonFileName = "guess-what-questions.json";
+    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 2/GuessWhat-dummy.json";
     private List<GuessTermData> terms;
     private GuessTermData currentTerm;
     private int currentQuestionIndex = 0;
@@ -49,11 +48,17 @@ public class GuessWhatManager : MonoBehaviour
 
     void Start()
     {
+        if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
+        {
+            jsonFileName = LectureSessionManager.jsonToLoad;
+        }
+        Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
+
         yesNoPanel.SetActive(false);
         changeAnswerPanel.SetActive(false);
         finishPanel.SetActive(false);
-        LoadQuestions();     
-        termSelector.ShowTerms(terms);   
+        LoadQuestions();
+        termSelector.ShowTerms(terms);
     }
 
     void LoadQuestions()
@@ -149,11 +154,16 @@ public class GuessWhatManager : MonoBehaviour
     void AddMessage(string text, string speaker)
     {
         GameObject msg;
-        if(speaker == "student"){
+        if (speaker == "student")
+        {
             msg = Instantiate(userMessagePrefab, messageContainer);
-        } else if(speaker == "assistant"){
+        }
+        else if (speaker == "assistant")
+        {
             msg = Instantiate(asistentMessagePrefab, messageContainer);
-        } else {
+        }
+        else
+        {
             msg = Instantiate(teacherMessagePrefab, messageContainer);
         }
         var tmp = msg.GetComponentInChildren<TextMeshProUGUI>();

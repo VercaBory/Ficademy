@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+// DELETE THIS FILE
 public class MatchPairManager : MonoBehaviour
 {
     [SerializeField] private Transform leftColumn;

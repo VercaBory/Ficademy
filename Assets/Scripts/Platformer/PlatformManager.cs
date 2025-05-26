@@ -22,7 +22,7 @@ public class PlatformManager : MonoBehaviour
     //private int currentTopVisible = 0;
 
     public QuestionManager questionManager;
-    public string fileName = "platformer-dummy.json";
+    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/platformer-dummy.json";
     private string filePath;
     private List<QuestionManager.QuestionData> questions = new();
     private int currentQuestionIndex = 0;
@@ -35,6 +35,11 @@ public class PlatformManager : MonoBehaviour
 
     void Start()
     {
+        if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
+        {
+            jsonFileName = LectureSessionManager.jsonToLoad;
+        }
+        Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
         LoadQuestionsFromJson();
         GeneratePlatforms(questions.Count);
         DisplayCurrentQuestion();
@@ -66,7 +71,7 @@ public class PlatformManager : MonoBehaviour
 
     void LoadQuestionsFromJson()
     {
-        string path = Path.Combine(Application.streamingAssetsPath, fileName);
+        string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
 
         if (File.Exists(path))
         {
@@ -93,7 +98,7 @@ public class PlatformManager : MonoBehaviour
             questionManager.CreateQuestion(questions[currentQuestionIndex]);
         }
 
-        if(currentQuestionIndex == questions.Count)
+        if (currentQuestionIndex == questions.Count)
         {
             // Celebration animation
             StartCoroutine(OnExerciseFinished());
@@ -138,7 +143,9 @@ public class PlatformManager : MonoBehaviour
             character.JumpUp(-verticalSpacing);
             //currentTopVisible++;
             StartCoroutine(ScrollWorld(verticalSpacing));
-        } else {
+        }
+        else
+        {
             character.JumpUp();
         }
     }
@@ -167,10 +174,12 @@ public class PlatformManager : MonoBehaviour
         world.localPosition = end;
     }
 
-    private IEnumerator RestartWorld(){
+    private IEnumerator RestartWorld()
+    {
         Vector3 start = world.localPosition;
         int movedPlatformsCount = 0;
-        if (currentQuestionIndex > maxVisiblePlatforms){
+        if (currentQuestionIndex > maxVisiblePlatforms)
+        {
             movedPlatformsCount = currentQuestionIndex - maxVisiblePlatforms + 1;
         }
         Vector3 end = start + Vector3.up * verticalSpacing * movedPlatformsCount;
@@ -186,7 +195,7 @@ public class PlatformManager : MonoBehaviour
         }
 
         world.localPosition = end;
-         
+
     }
 
     private IEnumerator DelayBeforeNextQuestion()
@@ -201,7 +210,7 @@ public class PlatformManager : MonoBehaviour
         yield return new WaitForSeconds(character.getJumpDuration());
         StartCoroutine(celebrationEffect.CelebrationAnimation());
         yield return new WaitForSeconds(2f);
-        
+
         // Finish screen
         finishScreen.SetActive(true);
         // TODO later maybe loading screen or something

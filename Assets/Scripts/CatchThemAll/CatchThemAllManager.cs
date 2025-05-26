@@ -8,7 +8,7 @@ using System.Numerics;
 
 public class CatchThemAllManager : MonoBehaviour
 {
-    public string jsonFileName = "catchThemAll-level1.json";
+    private string jsonFileName = "Courses/MathForComputerGraphics/Curve Fitting/Block 1/catchThemAll-level1.json";
 
     [Header("Sections")]
     public GameObject DialogSection;
@@ -52,6 +52,12 @@ public class CatchThemAllManager : MonoBehaviour
 
     void Start()
     {
+        if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
+        {
+            jsonFileName = LectureSessionManager.jsonToLoad;
+        }
+        Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
+
         gameData = JsonLoader.LoadGameData(jsonFileName);
         if (gameData == null || gameData.steps == null)
         {

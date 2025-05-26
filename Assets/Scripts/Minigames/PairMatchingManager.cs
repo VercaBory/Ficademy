@@ -5,6 +5,8 @@ using UnityEngine.UI;
 using TMPro;
 using System.IO;
 
+
+// DELETE THIS FILE
 public class PairMatchingManager : MonoBehaviour
 {
     [System.Serializable]
@@ -106,53 +108,53 @@ public class PairMatchingManager : MonoBehaviour
         return btn;
     }
 
-void OnButtonClick(MatchButton clicked)
-{
-    if (clicked.isMatched) return;
-
-    bool isLeft = leftButtons.Contains(clicked);
-
-    // FIRST selection — accept anything
-    if (selectedButton == null)
+    void OnButtonClick(MatchButton clicked)
     {
-        ReplaceWithPrefab(clicked, selectedPrefab);
-        selectedButton = clicked;
-        selectingLeft = !isLeft; // flip to opposite side
-        return;
-    }
+        if (clicked.isMatched) return;
 
-    // SECOND selection — only accept if from opposite column
-    if (isLeft == leftButtons.Contains(selectedButton))
-    {
-        Debug.Log("Must select from opposite column!");
-        return;
-    }
+        bool isLeft = leftButtons.Contains(clicked);
 
-    // Check if matched
-    if (clicked.pairId == selectedButton.pairId)
-    {
-        ReplaceWithPrefab(clicked, donePrefab);
-        ReplaceWithPrefab(selectedButton, donePrefab);
-        clicked.isMatched = true;
-        selectedButton.isMatched = true;
-        matchedCount++;
+        // FIRST selection — accept anything
+        if (selectedButton == null)
+        {
+            ReplaceWithPrefab(clicked, selectedPrefab);
+            selectedButton = clicked;
+            selectingLeft = !isLeft; // flip to opposite side
+            return;
+        }
 
-        if (AllButtonsMatched())
+        // SECOND selection — only accept if from opposite column
+        if (isLeft == leftButtons.Contains(selectedButton))
+        {
+            Debug.Log("Must select from opposite column!");
+            return;
+        }
+
+        // Check if matched
+        if (clicked.pairId == selectedButton.pairId)
+        {
+            ReplaceWithPrefab(clicked, donePrefab);
+            ReplaceWithPrefab(selectedButton, donePrefab);
+            clicked.isMatched = true;
+            selectedButton.isMatched = true;
+            matchedCount++;
+
+            if (AllButtonsMatched())
             {
                 Debug.Log("All pairs matched!");
                 OnMatchingCompleted?.Invoke();
             }
-    }
-    else
-    {
-        /*ResetButton(clicked);
-        ResetButton(selectedButton);*/
-        StartCoroutine(ShowMismatchFeedback(clicked, selectedButton));
-    }
+        }
+        else
+        {
+            /*ResetButton(clicked);
+            ResetButton(selectedButton);*/
+            StartCoroutine(ShowMismatchFeedback(clicked, selectedButton));
+        }
 
-    // Reset selection
-    selectedButton = null;
-}
+        // Reset selection
+        selectedButton = null;
+    }
 
 
     void ReplaceWithPrefab(MatchButton btn, GameObject prefab)

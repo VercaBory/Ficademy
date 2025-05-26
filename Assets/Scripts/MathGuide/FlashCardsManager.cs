@@ -96,11 +96,11 @@ public class FlashCardsManager : MonoBehaviour
         Debug.Log("Initializing top card with index: " + currentCardIndex + currentDeck[0].frontText);
         frontTextUI.text = currentDeck[0].frontText;
         backTextUI.text = currentDeck[0].backText;
-        if(currentDeck.Count > 1)
+        if (currentDeck.Count > 1)
         {
             nextCardFrontTextUI.text = currentDeck[1].frontText;
         }
-        
+
 
         frontTextUI.gameObject.SetActive(true);
         backTextUI.gameObject.SetActive(false);
@@ -213,7 +213,7 @@ public class FlashCardsManager : MonoBehaviour
         {
             nextCardFrontTextUI.text = "This has to be the current question";
         }
-        
+
 
 
         // Animate the card sliding out to the right (or left if you prefer)
@@ -316,7 +316,7 @@ public class FlashCardsManager : MonoBehaviour
             onCompleteCallback?.Invoke();
             return;
         }
-        
+
         ResetTopCard();
     }
 
@@ -329,7 +329,9 @@ public class FlashCardsManager : MonoBehaviour
             var nextCard = activeDeck[(currentCardIndex)];
             nextCardFrontTextUI.text = nextCard.frontText;
             nextCardFrontTextUI.gameObject.SetActive(true);
-        } else {
+        }
+        else
+        {
             nextCardFrontTextUI.text = "Well Done!";
         }
     }
