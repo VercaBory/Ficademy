@@ -1193,10 +1193,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e7f12b9abaf1ceb28f2f95221842eef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  jsonFileName: planeLanding-level1.json
   airplanePrefab: {fileID: 6531875275648041921, guid: ccd60e0f53b9fad90a5a94e5817a54e2, type: 3}
   runwayPrefab: {fileID: 7059697656699455490, guid: 097366b874037e25ebfd80947c9fd7ae, type: 3}
-  linePrefab: {fileID: 3929238004323726988, guid: 5f85e18c78d86f426aec01eb85018947, type: 3}
   gridPanel: {fileID: 353079403}
   teacherMessage: {fileID: 759003489}
   optionsPanel: {fileID: 720564786}
@@ -1257,6 +1255,30 @@ PrefabInstance:
     - target: {fileID: 623702145408311644, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 2007875329657206356, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2058143545859481148, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2058143545859481148, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2058143545859481148, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 2058143545859481148, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2317854863858458163, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2444960069441077385, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
       propertyPath: m_Pivot.x
@@ -1350,12 +1372,29 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -1001
       objectReference: {fileID: 0}
+    - target: {fileID: 5477684931413342037, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7017332931525972215, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8460223723360046501, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8460223723360046501, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8460223723360046501, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 2347216886654999929, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 2795934359835345878, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
       insertIndex: -1
