@@ -5,6 +5,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+//https://github.com/PingSharpCode/Graph/blob/main/GraphSettings.cs
+
 public class GraphSettings : MonoBehaviour
 {
     [Header("Graph Settings")]
@@ -144,7 +146,7 @@ public class GraphSettings : MonoBehaviour
         get { return fixedPointOutlineColor; }
         set { fixedPointOutlineColor = value; GH.UpdateGraphInternal(GraphHandler.UpdateMethod.UpdatePointVisuals); }
     }
-    
+
     [Space]
     [Header("Grid Settings")]
     [Space]
@@ -249,7 +251,7 @@ public class GraphSettings : MonoBehaviour
         get { return yGridColor; }
         set { yGridColor = value; GH.UpdateGraphInternal(GraphHandler.UpdateMethod.UpdateGridLines); }
     }
-    
+
     [Space]
     [SerializeField] private Color zoomSelectionColor = new Color(0, 0.8f, 1f, 0.2f);
     public Color ZoomSelectionColor

@@ -17,6 +17,7 @@ public class MathGuideManager : MonoBehaviour
     public GameObject matchPairsPrefab;
     public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
     public GameObject continueButtonPrefab;
+    public GameObject functionGraphPrefab;
 
     //public FlashCardsManager flashcardPrefab; // TODO tohle asi udelat jako object ve flashcardPrefab (identicky tomu jak je to u matchPairdPrefab)
 
@@ -37,12 +38,13 @@ public class MathGuideManager : MonoBehaviour
         public string type;
         public string speaker;
         public string message;
-        public string interaction;
+        public string interaction; // options: yesno, multiple_choice, match_pairs, flashcard, continue, function
         public string correctAnswer;
         public string[] options;
         public int correctIndex;
-        public Pair[] pairs;
-        public Flashcard[] flashcards;
+        public Pair[] pairs; // only interaction=="match_pairs"
+        public Flashcard[] flashcards; // only interaction=="flashcard"
+        public string functionDefinition; // only for interaction=="function".  i.e. x^2 + 3x + 2
     }
 
     [System.Serializable]
@@ -147,9 +149,14 @@ public class MathGuideManager : MonoBehaviour
                 InstantiateFlashcard(step);
                 break;
 
+            case "function":
+                InstaniateFunction(step);
+                break;
+
             case "continue":
                 InstantiateContinue();
                 break;
+
             default:
                 Debug.LogWarning("Unknown type of interaction");
                 break;
@@ -257,6 +264,20 @@ public class MathGuideManager : MonoBehaviour
         StartCoroutine(ScrollToBottom());
     }
 
+    void InstaniateFunction(Step step)
+    {
+
+        Debug.Log("Function interaction: " + step.type);
+        //AddMessage("Function interaction not implemented yet.", "assistant");
+        var graph = Instantiate(functionGraphPrefab, messageContainer);
+        var graphHandler = graph.GetComponentInChildren<GraphHandler>();
+        graphHandler.Initialize();
+        graphHandler.AddFunction(step.functionDefinition);
+        awaitingResponse = false;
+
+        // TODO InstantiateContinue();
+    }
+
     void HandleAnswer(bool isCorrect, Step step)
     {
         //AddMessage(answer, "student"); // NOTE: tohle mozna ani nechceme a misto toho bychom tam mohli nechat ta tlacitka s oznacenou spravnou odpovedi
@@ -339,6 +360,12 @@ public class MathGuideManager : MonoBehaviour
         }
         */
 
+    }
+
+
+    private IEnumerator Delay(float seconds = 5f)
+    {
+        yield return new WaitForSeconds(seconds);
     }
 
     IEnumerator ScrollToBottom()

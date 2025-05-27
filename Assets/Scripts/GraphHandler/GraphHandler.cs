@@ -8,10 +8,50 @@ using UnityEngine.EventSystems;
 using Unity.Mathematics;
 using TMPro;
 
+//https://github.com/PingSharpCode/Graph/blob/main/GraphSettings.cs
+
 public class GraphHandler : MonoBehaviour
-{   
+{
     #region accessible methods
 
+    public void Initialize()
+    {
+        values = new List<Vector2>();
+        sortedIndices = new List<int>();
+        points = new List<GameObject>();
+        pointRects = new List<RectTransform>();
+        pointImages = new List<Image>();
+        pointOutlines = new List<GameObject>();
+        pointOutlineRects = new List<RectTransform>();
+        pointOutlineImages = new List<Image>();
+        lines = new List<GameObject>();
+        lineRects = new List<RectTransform>();
+        lineImages = new List<Image>();
+        xGridRects = new List<RectTransform>();
+        xGridImages = new List<Image>();
+        yGridRects = new List<RectTransform>();
+        yGridImages = new List<Image>();
+        xAxisTexts = new List<TextMeshProUGUI>();
+        yAxisTexts = new List<TextMeshProUGUI>();
+        xAxisTextRects = new List<RectTransform>();
+        yAxisTextRects = new List<RectTransform>();
+        zoomSelectionOutlines = new List<RectTransform>();
+        zoomSelectionOutlineImages = new List<Image>();
+        pointSelectionOutlines = new List<RectTransform>();
+        pointSelectionOutlineImages = new List<Image>();
+        outlines = new List<RectTransform>();
+        outlineImages = new List<Image>();
+        lockedHoveredPoints = new List<int>();
+        lockedPoints = new List<int>();
+        initialLockedPoints = new List<int>();
+        recentlyLockedPoints = new List<int>();
+        fixedHoveredPoints = new List<int>();
+
+        if (CheckForErrors())
+            return;
+        GS = GetComponent<GraphSettings>();
+        PrepareGraph();
+    }
     public void CreatePoint(Vector2 newValue)
     {
         CreatePointInternal(newValue);
@@ -29,8 +69,9 @@ public class GraphHandler : MonoBehaviour
 
     public void UpdateGraph()
     {
-        if (points.Count > 0){
-        UpdateGraphInternal(UpdateMethod.All);
+        if (points.Count > 0)
+        {
+            UpdateGraphInternal(UpdateMethod.All);
         }
     }
 
@@ -89,7 +130,8 @@ public class GraphHandler : MonoBehaviour
         return zoom;
     }
 
-    public Vector2 GetCellSize(){
+    public Vector2 GetCellSize()
+    {
         return GS.GraphScale * zoom;
     }
 
@@ -107,20 +149,22 @@ public class GraphHandler : MonoBehaviour
         float a1 = -8.9f;
         float a0 = 17.4f;
 
-        for (float i = -10; i < 50; i += 0.2f){
+        for (float i = -10; i < 50; i += 0.2f)
+        {
             CreatePoint(new Vector2(i, a2 * i * i + a1 * i + a0));
         }
         UpdateGraph();
     }
 
-    public void MyQuadraticFunction()
-    {        
-        string functionExpr = "x^2 - 8.9*x + 17.4";
+    public void AddFunction(string functionExpr = "x^2 - 8.9*x + 17.4", float minX = -10, float maxX = 50)
+    {
+        Debug.Log("Adding function: " + functionExpr);
         //string functionExpr = "x^2 +x ^ 3";
-        for (float i = -10; i <= 50; i += 0.2f)
+        for (float i = minX; i <= maxX; i += 0.2f)
         {
             //float y = SimpleExpressionParser.Evaluate(functionExpr, i);
-            float y = PolynomialEvaluator.Evaluate(functionExpr, i);
+            //float y = PolynomialEvaluator.Evaluate(functionExpr, i);
+            float y = SimpleFunctionParser.Evaluate(functionExpr, i);
             if (!float.IsNaN(y))
                 CreatePoint(new Vector2(i, y));
         }
@@ -134,6 +178,7 @@ public class GraphHandler : MonoBehaviour
         //SetCornerValues(Vector2.zero, new Vector2(3f, 3f));
 
     }
+
     #endregion
 
     #region references
@@ -148,16 +193,16 @@ public class GraphHandler : MonoBehaviour
 
     private Vector2 contentScale = Vector2.zero;
     private List<Vector2> values;
-    public List<Vector2> Values{ get {return values; } }
+    public List<Vector2> Values { get { return values; } }
     private List<int> sortedIndices;
     private Vector2Int xAxisRange = new Vector2Int(-1, -1);
-    public Vector2Int XAxisRange{ get {return xAxisRange; } }
+    public Vector2Int XAxisRange { get { return xAxisRange; } }
     private Vector2Int prevXAxisRange = new Vector2Int(-1, -1);
     public int activePointIndex = -1;
     private Vector2 activePointValue = Vector2.zero;
-    public Vector2 ActivePointValue{ get {return activePointValue; } }
+    public Vector2 ActivePointValue { get { return activePointValue; } }
     private bool pointIsActive = false;
- 
+
     private List<GameObject> points;
     private List<Image> pointImages;
     private List<RectTransform> pointRects;
@@ -202,9 +247,9 @@ public class GraphHandler : MonoBehaviour
     private Vector2 contentOffset = Vector2.zero;
 
     private Vector2 bottomLeft, topRight, center;
-    public Vector2 BottomLeft{ get {return bottomLeft; } }
-    public Vector2 TopRight{ get {return topRight; } }
-    public Vector2 Center{ get {return center; } }
+    public Vector2 BottomLeft { get { return bottomLeft; } }
+    public Vector2 TopRight { get { return topRight; } }
+    public Vector2 Center { get { return center; } }
     public enum MouseActionType
     {
         Move,
@@ -240,7 +285,7 @@ public class GraphHandler : MonoBehaviour
     public PointSelectionType pointSelectionType;
     private List<int> initialLockedPoints;
     private List<int> recentlyLockedPoints;
-    
+
     private bool mouseInsideBounds = false;
     private Vector2 mousePos;
     private Vector2 previousMousePos;
@@ -251,7 +296,7 @@ public class GraphHandler : MonoBehaviour
 
     public Vector2 targetZoom = new Vector2(1f, 1f);
     private Vector2 zoom = new Vector2(1f, 1f);
-    
+
     private Vector2 moveOffset;
     public Vector2 targetMoveOffset;
     private Vector2 initialMoveOffset = Vector2.zero;
@@ -261,7 +306,7 @@ public class GraphHandler : MonoBehaviour
     private float timeToUpdateScroll = 0;
     private bool error;
 
-    private void Awake()
+    /*private void Awake()
     {
         values = new List<Vector2>();
         sortedIndices = new List<int>();
@@ -293,37 +338,42 @@ public class GraphHandler : MonoBehaviour
         initialLockedPoints = new List<int>();
         recentlyLockedPoints = new List<int>();
         fixedHoveredPoints = new List<int>();
-    }
+    }*/
 
     #endregion
 
     #region private methods
 
-    private void Start()
+    /*private void Start()
     {
-        if(CheckForErrors())
+        if (CheckForErrors())
             return;
-        GS = GetComponent<GraphSettings>(); 
+        GS = GetComponent<GraphSettings>();
         PrepareGraph();
+        //AddFunction();
         //ExampleFunction();
         //MyQuadraticFunction();
-    }
+
+    }*/
     private void Update()
     {
-        if(!interactable){
+        if (!interactable)
+        {
             mouseActionType = MouseActionType.NoInteraction;
-        } else {
-            if(Input.GetKey(KeyCode.LeftShift))
+        }
+        else
+        {
+            if (Input.GetKey(KeyCode.LeftShift))
                 mouseActionType = MouseActionType.SelectAreaToZoom;
-            else if(Input.GetKey(KeyCode.LeftControl))
+            else if (Input.GetKey(KeyCode.LeftControl))
                 mouseActionType = MouseActionType.SelectPoints;
             else
                 mouseActionType = MouseActionType.Move;
         }
 
 
-        if(error)
-            return; 
+        if (error)
+            return;
         CheckIfUpdateGraph();
         /*
         for(int i = 0; i <= xAxisRange.y + 1; i += 2)
@@ -344,27 +394,27 @@ public class GraphHandler : MonoBehaviour
                 lineImages[index].color = new Color(1f, Mathf.Sin(Time.time * 2f + values[index].x) / 2f + 0.35f, 0, 1f);
             }
         }*/
-        if(updateGraph)
+        if (updateGraph)
             UpdateGraphInternal(UpdateMethod.All);
-        
-        if(lockedHoveredPoints.Count > 0)
+
+        if (lockedHoveredPoints.Count > 0)
             UpdatePoints();
-        if(fixedHoveredPoints.Count > 0)
+        if (fixedHoveredPoints.Count > 0)
             UpdatePointOutlines();
         zoom = Vector2.Lerp(zoom, targetZoom, GS.SmoothZoomSpeed * Time.deltaTime);
         moveOffset = Vector2.Lerp(moveOffset, targetMoveOffset, GS.SmoothMoveSpeed * Time.deltaTime);
     }
     private void PrepareGraph()
     {
-        if(canvas == null)
+        if (canvas == null)
         {
             canvas = new GameObject("GraphCanvas").AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.gameObject.AddComponent<GraphicRaycaster>();
-            canvas.transform.SetParent(graphParent.transform); 
+            canvas.transform.SetParent(graphParent.transform);
         }
 
-        if(GetComponent<RectTransform>() == null)
+        if (GetComponent<RectTransform>() == null)
             this.gameObject.AddComponent<RectTransform>();
         graph = this.gameObject.GetComponent<RectTransform>();
         graph.SetParent(graphParent.transform);
@@ -414,7 +464,7 @@ public class GraphHandler : MonoBehaviour
 
     private void CreateOutlines()
     {
-        for(int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++)
         {
             Image outlineImage = new GameObject("Outline").AddComponent<Image>();
             RectTransform outline = outlineImage.GetComponent<RectTransform>();
@@ -428,7 +478,7 @@ public class GraphHandler : MonoBehaviour
 
     private void CreatePointInternal(Vector2 value)
     {
-        
+
         int i = points.Count;
         GameObject outline = CreatePointOutline(i);
         GameObject point = new GameObject("Point" + i);
@@ -467,12 +517,12 @@ public class GraphHandler : MonoBehaviour
             line.GetComponent<Image>().color = GS.LineColor;
             lineRects.Add(line.GetComponent<RectTransform>());
             lines.Add(line);
-            if(value.x < bottomLeft.x || value.x > topRight.x)
+            if (value.x < bottomLeft.x || value.x > topRight.x)
                 line.SetActive(false);
         }
         lockedHoveredPoints.Add(i);
         SortIndices();
-        if(value.x < bottomLeft.x || value.x > topRight.x)
+        if (value.x < bottomLeft.x || value.x > topRight.x)
             outline.SetActive(false);
     }
 
@@ -517,7 +567,7 @@ public class GraphHandler : MonoBehaviour
 
     private void CreateGridLines(bool createX)
     {
-        if(createX)
+        if (createX)
         {
             GameObject xGrid = new GameObject("xGrid" + xGridRects.Count);
             xGrid.transform.SetParent(gridParent.transform);
@@ -525,7 +575,7 @@ public class GraphHandler : MonoBehaviour
             xGridImage.raycastTarget = false;
             xGridRects.Add(xGrid.GetComponent<RectTransform>());
             xGridImages.Add(xGridImage);
-            if(xGridRects.Count > 1)
+            if (xGridRects.Count > 1)
             {
                 TextMeshProUGUI xText = new GameObject("xText" + xGridRects.Count).AddComponent<TextMeshProUGUI>();
                 RectTransform textRect = xText.gameObject.GetComponent<RectTransform>();
@@ -551,7 +601,7 @@ public class GraphHandler : MonoBehaviour
             yGridImage.raycastTarget = false;
             yGridRects.Add(yGrid.GetComponent<RectTransform>());
             yGridImages.Add(yGridImage);
-            if(yGridRects.Count > 1)
+            if (yGridRects.Count > 1)
             {
                 TextMeshProUGUI yText = new GameObject("yText" + yGridRects.Count).AddComponent<TextMeshProUGUI>();
                 RectTransform textRect = yText.gameObject.GetComponent<RectTransform>();
@@ -567,7 +617,7 @@ public class GraphHandler : MonoBehaviour
                 yAxisTexts.Add(yText);
                 yAxisTextRects.Add(textRect);
             }
-            
+
         }
     }
 
@@ -579,7 +629,7 @@ public class GraphHandler : MonoBehaviour
         zoomSelectionImage = new GameObject("ZoomSelection").AddComponent<Image>();
         zoomSelectionRectTransform = zoomSelectionImage.GetComponent<RectTransform>();
         zoomSelectionRectTransform.SetParent(selectionParent.transform);
-        for(int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++)
         {
             Image image = new GameObject("Outline").AddComponent<Image>();
             RectTransform rect = image.GetComponent<RectTransform>();
@@ -591,7 +641,7 @@ public class GraphHandler : MonoBehaviour
         pointSelectionImage = new GameObject("PointSelection").AddComponent<Image>();
         pointSelectionRectTransform = pointSelectionImage.GetComponent<RectTransform>();
         pointSelectionRectTransform.SetParent(selectionParent.transform);
-        for(int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++)
         {
             Image image = new GameObject("Outline").AddComponent<Image>();
             RectTransform rect = image.GetComponent<RectTransform>();
@@ -603,29 +653,29 @@ public class GraphHandler : MonoBehaviour
     }
 
     private void CheckIfUpdateGraph()
-    {   
+    {
         CalculateMousePosition();
-        if(mouseInsideBounds)
+        if (mouseInsideBounds)
         {
-            if(Input.GetMouseButtonDown(0) || Input.GetMouseButton(0) || Input.GetMouseButtonUp(0))
+            if (Input.GetMouseButtonDown(0) || Input.GetMouseButton(0) || Input.GetMouseButtonUp(0))
             {
                 timeToUpdateMouse = GS.updatePeriod;
             }
-            if(Input.touchCount > 0)
+            if (Input.touchCount > 0)
             {
                 timeToUpdateTouch = GS.updatePeriod;
-                
+
             }
-            if(Input.mouseScrollDelta.y != 0)
+            if (Input.mouseScrollDelta.y != 0)
             {
                 timeToUpdateScroll = GS.updatePeriod;
             }
         }
-        if(timeToUpdateMouse > 0)
+        if (timeToUpdateMouse > 0)
             UpdateGraphInternal(UpdateMethod.UpdatePositionAndScale | UpdateMethod.UpdatePointVisuals | UpdateMethod.UpdateContent | UpdateMethod.MouseAction | UpdateMethod.UpdateGridLines);
-        if(timeToUpdateTouch > 0)
+        if (timeToUpdateTouch > 0)
             UpdateGraphInternal(UpdateMethod.UpdatePositionAndScale | UpdateMethod.UpdatePointVisuals | UpdateMethod.UpdateContent | UpdateMethod.MouseZoom | UpdateMethod.MouseAction | UpdateMethod.UpdateGridLines);
-        if(timeToUpdateScroll > 0)
+        if (timeToUpdateScroll > 0)
             UpdateGraphInternal(UpdateMethod.UpdatePositionAndScale | UpdateMethod.UpdatePointVisuals | UpdateMethod.UpdateContent | UpdateMethod.MouseZoom | UpdateMethod.UpdateGridLines);
         timeToUpdateMouse -= Time.deltaTime;
         timeToUpdateTouch -= Time.deltaTime;
@@ -724,47 +774,47 @@ public class GraphHandler : MonoBehaviour
     }
     private void HandleActiveObjects()
     {
-        if(prevXAxisRange.x < xAxisRange.x)
+        if (prevXAxisRange.x < xAxisRange.x)
         {
-            for(int i = prevXAxisRange.x - 1; i < xAxisRange.x - 1; i++)
+            for (int i = prevXAxisRange.x - 1; i < xAxisRange.x - 1; i++)
             {
-                if(i < 0)
+                if (i < 0)
                     continue;
                 pointOutlines[sortedIndices[i]].SetActive(false);
-                if(i < lines.Count)
+                if (i < lines.Count)
                     lines[sortedIndices[i]].SetActive(false);
             }
         }
-        else if(prevXAxisRange.x > xAxisRange.x && xAxisRange.x >= 0)
+        else if (prevXAxisRange.x > xAxisRange.x && xAxisRange.x >= 0)
         {
-            for(int i = xAxisRange.x - 1; i < prevXAxisRange.x; i++)
+            for (int i = xAxisRange.x - 1; i < prevXAxisRange.x; i++)
             {
-                if(i < 0)
+                if (i < 0)
                     continue;
                 pointOutlines[sortedIndices[i]].SetActive(true);
-                if(i < lines.Count)
+                if (i < lines.Count)
                     lines[sortedIndices[i]].SetActive(true);
             }
         }
-        if(prevXAxisRange.y > xAxisRange.y)
+        if (prevXAxisRange.y > xAxisRange.y)
         {
-            for(int i = xAxisRange.y + 2; i <= prevXAxisRange.y + 2; i++)
+            for (int i = xAxisRange.y + 2; i <= prevXAxisRange.y + 2; i++)
             {
-                if(i > pointOutlines.Count - 1 || i < 0)
+                if (i > pointOutlines.Count - 1 || i < 0)
                     continue;
                 pointOutlines[sortedIndices[i]].SetActive(false);
-                if(i < lines.Count)
+                if (i < lines.Count)
                     lines[sortedIndices[i]].SetActive(false);
             }
         }
-        else if(xAxisRange.y > prevXAxisRange.y)
+        else if (xAxisRange.y > prevXAxisRange.y)
         {
-            for(int i = prevXAxisRange.y + 2; i <= xAxisRange.y + 1; i++)
+            for (int i = prevXAxisRange.y + 2; i <= xAxisRange.y + 1; i++)
             {
-                if(i > pointOutlines.Count - 1 || i < 0)
+                if (i > pointOutlines.Count - 1 || i < 0)
                     continue;
                 pointOutlines[sortedIndices[i]].SetActive(true);
-                if(i < lines.Count)
+                if (i < lines.Count)
                     lines[sortedIndices[i]].SetActive(true);
             }
         }
@@ -814,9 +864,9 @@ public class GraphHandler : MonoBehaviour
                 ChangeZoomPoint(values[pointIndex]);
                 fixedHoveredPoints.Add(fixedPointIndex);
             }
-    
+
             fixedHoveredPoints = fixedHoveredPoints.Distinct().ToList();
-    
+
             fixedPointIndex = (fixedPointIndex == pointIndex) ? -1 : pointIndex;
             ChangeZoomPoint((fixedPointIndex == -1) ? center : values[pointIndex]);
         }
@@ -834,11 +884,11 @@ public class GraphHandler : MonoBehaviour
     }
     private void UpdatePointVisuals()
     {
-        if(xAxisRange.x == -1 || xAxisRange.y == -1)
+        if (xAxisRange.x == -1 || xAxisRange.y == -1)
             return;
-        for(int i = xAxisRange.x; i <= xAxisRange.y; i++)
+        for (int i = xAxisRange.x; i <= xAxisRange.y; i++)
         {
-            if(activePointIndex == sortedIndices[i])
+            if (activePointIndex == sortedIndices[i])
                 continue;
             lockedHoveredPoints.Add(sortedIndices[i]);
             fixedHoveredPoints.Add(sortedIndices[i]);
@@ -882,7 +932,7 @@ public class GraphHandler : MonoBehaviour
                 pointRects[numToUpdate].sizeDelta = targetSize;
                 lockedHoveredPoints.RemoveAt(i);
             }
-            else if(!fixedHoveredPoints.Contains(numToUpdate) && numToUpdate != fixedPointIndex)
+            else if (!fixedHoveredPoints.Contains(numToUpdate) && numToUpdate != fixedPointIndex)
             {
                 pointOutlineRects[numToUpdate].sizeDelta = pointRects[numToUpdate].sizeDelta + Vector2.one * GS.UnfixedPointOutlineWidth;
             }
@@ -943,11 +993,11 @@ public class GraphHandler : MonoBehaviour
         int2 eventualOverlay = new int2(-1, -1);
         int requiredYGridlines = Mathf.CeilToInt((topRight.y - bottomLeft.y) * spacing.y) + 1;
         int requiredXGridlines = Mathf.CeilToInt((topRight.x - bottomLeft.x) * spacing.x) + 1;
-        while(xGridRects.Count <= requiredXGridlines)
+        while (xGridRects.Count <= requiredXGridlines)
         {
             CreateGridLines(true);
         }
-        while(yGridRects.Count <= requiredYGridlines)
+        while (yGridRects.Count <= requiredYGridlines)
         {
             CreateGridLines(false);
         }
@@ -956,7 +1006,7 @@ public class GraphHandler : MonoBehaviour
         {
             RectTransform rect = xGridRects[i];
             Image rectImage = xGridImages[i];
-            if(!rect.gameObject.activeSelf)
+            if (!rect.gameObject.activeSelf)
                 rect.gameObject.SetActive(true);
             if (i == 0)
             {
@@ -983,7 +1033,7 @@ public class GraphHandler : MonoBehaviour
         {
             RectTransform rect = yGridRects[i];
             Image rectImage = yGridImages[i];
-            if(!rect.gameObject.activeSelf)
+            if (!rect.gameObject.activeSelf)
                 rect.gameObject.SetActive(true);
             if (i == 0)
             {
@@ -1005,14 +1055,14 @@ public class GraphHandler : MonoBehaviour
                 yAxisTexts[i - 1].text = Mathf.Floor(1f / spacing.y) > 0 ? Mathf.RoundToInt(GridStartPoint.y / contentScale.y + (i + eventualOverlay.y) / spacing.y).ToString() : (GridStartPoint.y / contentScale.y + (i + eventualOverlay.y) / spacing.y).ToString("R");
             }
         }
-        for(int i = requiredXGridlines; i < xGridRects.Count; i++)
+        for (int i = requiredXGridlines; i < xGridRects.Count; i++)
         {
-            if(xGridRects[i].gameObject.activeSelf)
+            if (xGridRects[i].gameObject.activeSelf)
                 xGridRects[i].gameObject.SetActive(false);
         }
-        for(int i = requiredYGridlines; i < yGridRects.Count; i++)
+        for (int i = requiredYGridlines; i < yGridRects.Count; i++)
         {
-            if(yGridRects[i].gameObject.activeSelf)
+            if (yGridRects[i].gameObject.activeSelf)
                 yGridRects[i].gameObject.SetActive(false);
         }
     }
@@ -1040,119 +1090,119 @@ public class GraphHandler : MonoBehaviour
     }
     private void MouseZoom()
     {
-        if(!mouseInsideBounds)
+        if (!mouseInsideBounds)
             return;
-        if(Input.mouseScrollDelta.y == 0)
+        if (Input.mouseScrollDelta.y == 0)
             return;
-        if(fixedPointIndex == -1)
+        if (fixedPointIndex == -1)
             ChangeZoomPoint(mousePos);
         targetZoom = zoom + Input.mouseScrollDelta.y * zoom * GS.ZoomSpeed / 100f;
     }
     private void ChangeZoomPoint(Vector2 newZoomPoint)
     {
-        absoluteZoomPoint = (newZoomPoint -zoomPoint) * contentScale + absoluteZoomPoint;
+        absoluteZoomPoint = (newZoomPoint - zoomPoint) * contentScale + absoluteZoomPoint;
         zoomPoint = newZoomPoint;
     }
 
     private void MouseAction()
     {
-        if(Input.GetMouseButtonDown(0))
+        if (Input.GetMouseButtonDown(0))
         {
             initialMouseInsideBounds = mouseInsideBounds;
-            if(!mouseInsideBounds)
+            if (!mouseInsideBounds)
                 return;
-            
+
             initialMousePos = Input.mousePosition;
-            if(mouseActionType == MouseActionType.Move)
+            if (mouseActionType == MouseActionType.Move)
                 initialMoveOffset = moveOffset;
-            else if(mouseActionType == MouseActionType.SelectPoints)
+            else if (mouseActionType == MouseActionType.SelectPoints)
             {
                 initialLockedPoints.Clear();
-                for(int i = 0; i < lockedPoints.Count; i++)
+                for (int i = 0; i < lockedPoints.Count; i++)
                     initialLockedPoints.Add(lockedPoints[i]);
             }
             return;
         }
-        if(Input.GetMouseButton(0) && initialMouseInsideBounds)
+        if (Input.GetMouseButton(0) && initialMouseInsideBounds)
         {
-            if(Input.GetMouseButtonDown(1))
+            if (Input.GetMouseButtonDown(1))
             {
                 initialMouseInsideBounds = false;
                 zoomSelectionRectTransform.gameObject.SetActive(false);
                 pointSelectionRectTransform.gameObject.SetActive(false);
             }
-            if(previousMousePos != mousePos)
+            if (previousMousePos != mousePos)
             {
                 Vector2 currentMousePos = Input.mousePosition;
-                if(mouseActionType == MouseActionType.Move)
+                if (mouseActionType == MouseActionType.Move)
                     targetMoveOffset = (initialMousePos - currentMousePos) + initialMoveOffset;
-                else if(mouseActionType == MouseActionType.SelectAreaToZoom)
+                else if (mouseActionType == MouseActionType.SelectAreaToZoom)
                 {
-                    if(!zoomSelectionRectTransform.gameObject.activeSelf)
+                    if (!zoomSelectionRectTransform.gameObject.activeSelf)
                         zoomSelectionRectTransform.gameObject.SetActive(true);
                     SelectAreaToZoom(false);
                 }
                 else if (mouseActionType == MouseActionType.SelectPoints)
                 {
-                    if(!pointSelectionRectTransform.gameObject.activeSelf)
+                    if (!pointSelectionRectTransform.gameObject.activeSelf)
                         pointSelectionRectTransform.gameObject.SetActive(true);
                     SelectPoints(false);
                 }
             }
             previousMousePos = mousePos;
         }
-        else if(Input.GetMouseButtonUp(0) && initialMouseInsideBounds)
+        else if (Input.GetMouseButtonUp(0) && initialMouseInsideBounds)
         {
-            if(mouseActionType == MouseActionType.SelectAreaToZoom)
+            if (mouseActionType == MouseActionType.SelectAreaToZoom)
                 SelectAreaToZoom(true);
-            else if(mouseActionType == MouseActionType.SelectPoints)
+            else if (mouseActionType == MouseActionType.SelectPoints)
                 SelectPoints(true);
             recentlyLockedPoints.Clear();
         }
-        
+
         if (Input.touchCount == 1)
         {
             Touch touch = Input.GetTouch(0);
-            if(touch.phase == TouchPhase.Began)
+            if (touch.phase == TouchPhase.Began)
             {
                 initialMousePos = touch.position;
                 mousePos = (new Vector2(touch.position.x, touch.position.y) - new Vector2(graphContent.transform.position.x, graphContent.transform.position.y)) / contentScale;
                 initialMouseInsideBounds = mousePos.x > bottomLeft.x && mousePos.y > bottomLeft.y && mousePos.x < topRight.x && mousePos.y < topRight.y;
-                if(mouseActionType == MouseActionType.Move)
+                if (mouseActionType == MouseActionType.Move)
                     initialMoveOffset = moveOffset;
-                else if(mouseActionType == MouseActionType.SelectPoints)
+                else if (mouseActionType == MouseActionType.SelectPoints)
                 {
                     initialLockedPoints.Clear();
-                    for(int i = 0; i < lockedPoints.Count; i++)
+                    for (int i = 0; i < lockedPoints.Count; i++)
                         initialLockedPoints.Add(lockedPoints[i]);
                 }
-                    
+
             }
-            else if(touch.phase == TouchPhase.Moved && initialMouseInsideBounds)
+            else if (touch.phase == TouchPhase.Moved && initialMouseInsideBounds)
             {
-                if(mouseActionType == MouseActionType.Move)
+                if (mouseActionType == MouseActionType.Move)
                 {
                     Vector2 currentTouchPos = touch.position;
                     targetMoveOffset = (initialMousePos - currentTouchPos) + initialMoveOffset;
                 }
-                else if(mouseActionType == MouseActionType.SelectAreaToZoom)
+                else if (mouseActionType == MouseActionType.SelectAreaToZoom)
                 {
-                    if(!zoomSelectionRectTransform.gameObject.activeSelf)
+                    if (!zoomSelectionRectTransform.gameObject.activeSelf)
                         zoomSelectionRectTransform.gameObject.SetActive(true);
                     SelectAreaToZoom(false);
                 }
-                else if(mouseActionType == MouseActionType.SelectPoints)
+                else if (mouseActionType == MouseActionType.SelectPoints)
                 {
-                    if(!pointSelectionRectTransform.gameObject.activeSelf)
+                    if (!pointSelectionRectTransform.gameObject.activeSelf)
                         pointSelectionRectTransform.gameObject.SetActive(true);
                     SelectPoints(false);
                 }
             }
-            else if(touch.phase == TouchPhase.Ended && initialMouseInsideBounds)
+            else if (touch.phase == TouchPhase.Ended && initialMouseInsideBounds)
             {
-                if(mouseActionType == MouseActionType.SelectAreaToZoom)
+                if (mouseActionType == MouseActionType.SelectAreaToZoom)
                     SelectAreaToZoom(true);
-                else if(mouseActionType == MouseActionType.SelectPoints)
+                else if (mouseActionType == MouseActionType.SelectPoints)
                     SelectPoints(true);
                 recentlyLockedPoints.Clear();
             }
@@ -1164,15 +1214,15 @@ public class GraphHandler : MonoBehaviour
 
         Vector2 preserveAspectRatioCorner = new Vector2(mousePos.x, relativeInitialMousePos.y + (mousePos.x - relativeInitialMousePos.x) / GS.GraphSize.x * GS.GraphSize.y * contentScale.x / contentScale.y);
         Vector2 originalAspectRatioCorner = new Vector2(mousePos.x, relativeInitialMousePos.y + (mousePos.x - relativeInitialMousePos.x));
-        
+
         Vector2 newCorner = rectangleType == RectangleType.Free ? mousePos : (rectangleType == RectangleType.PreserveAspectRatio ? preserveAspectRatioCorner : originalAspectRatioCorner);
-        if(!release)
+        if (!release)
         {
             zoomSelectionRectTransform.anchoredPosition = (relativeInitialMousePos + (newCorner - relativeInitialMousePos) / 2f) * contentScale;
             Vector2 areaSize = new Vector2(Mathf.Abs(newCorner.x - relativeInitialMousePos.x), Mathf.Abs(newCorner.y - relativeInitialMousePos.y)) * contentScale;
             zoomSelectionRectTransform.sizeDelta = areaSize;
             zoomSelectionImage.color = GS.ZoomSelectionColor;
-            for(int i = 0; i < zoomSelectionOutlines.Count; i++)
+            for (int i = 0; i < zoomSelectionOutlines.Count; i++)
             {
                 if (i % 2 == 0) // Left and Right outlines
                 {
@@ -1192,10 +1242,10 @@ public class GraphHandler : MonoBehaviour
             zoomSelectionRectTransform.gameObject.SetActive(false);
             Vector2 newBottomLeft = new Vector2(Mathf.Min(relativeInitialMousePos.x, newCorner.x), Mathf.Min(relativeInitialMousePos.y, newCorner.y));
             Vector2 newTopRight = new Vector2(Mathf.Max(relativeInitialMousePos.x, newCorner.x), Mathf.Max(relativeInitialMousePos.y, newCorner.y));
-            if((newTopRight - newBottomLeft).magnitude > (topRight - bottomLeft).magnitude / 16f)
+            if ((newTopRight - newBottomLeft).magnitude > (topRight - bottomLeft).magnitude / 16f)
                 SetCornerValues(newBottomLeft, newTopRight);
         }
-        
+
     }
     private void SelectPoints(bool release)
     {
@@ -1224,7 +1274,7 @@ public class GraphHandler : MonoBehaviour
                 }
                 pointSelectionOutlineImages[i].color = GS.PointSelectionOutlineColor;
             }
-            if(rectangleSelectionPhase == RectangleSelectionPhase.Moving)
+            if (rectangleSelectionPhase == RectangleSelectionPhase.Moving)
             {
                 Vector2 newBottomLeft = new Vector2(Mathf.Min(relativeInitialMousePos.x, mousePos.x), Mathf.Min(relativeInitialMousePos.y, mousePos.y));
                 Vector2 newTopRight = new Vector2(Mathf.Max(relativeInitialMousePos.x, mousePos.x), Mathf.Max(relativeInitialMousePos.y, mousePos.y));
@@ -1236,7 +1286,7 @@ public class GraphHandler : MonoBehaviour
             pointSelectionRectTransform.gameObject.SetActive(false);
             Vector2 newBottomLeft = new Vector2(Mathf.Min(relativeInitialMousePos.x, mousePos.x), Mathf.Min(relativeInitialMousePos.y, mousePos.y));
             Vector2 newTopRight = new Vector2(Mathf.Max(relativeInitialMousePos.x, mousePos.x), Mathf.Max(relativeInitialMousePos.y, mousePos.y));
-            if(rectangleSelectionPhase == RectangleSelectionPhase.Release)
+            if (rectangleSelectionPhase == RectangleSelectionPhase.Release)
             {
                 PointSelect(false, newBottomLeft, newTopRight);
             }
@@ -1249,43 +1299,43 @@ public class GraphHandler : MonoBehaviour
             Vector2 pointValue = values[index];
             if (pointValue.x >= newBottomLeft.x && pointValue.x <= newTopRight.x && pointValue.y >= newBottomLeft.y && pointValue.y <= newTopRight.y)
             {
-                if(rectangleSelectionType == RectangleSelectionType.SelectUnselect)
+                if (rectangleSelectionType == RectangleSelectionType.SelectUnselect)
                 {
-                    if(moving)
+                    if (moving)
                     {
                         if (initialLockedPoints.Contains(index) && lockedPoints.Contains(index))
                         {
                             lockedPoints.Remove(index);
                             recentlyLockedPoints.Add(index);
                         }
-                        else if(!initialLockedPoints.Contains(index) && !lockedPoints.Contains(index))
+                        else if (!initialLockedPoints.Contains(index) && !lockedPoints.Contains(index))
                         {
                             lockedPoints.Add(index);
                             recentlyLockedPoints.Add(index);
                         }
-                            
+
                     }
                     else
                     {
-                        if(lockedPoints.Contains(index))
+                        if (lockedPoints.Contains(index))
                             lockedPoints.Remove(index);
                         else
                             lockedPoints.Add(index);
-                    } 
+                    }
                 }
                 else
                 {
-                    if(moving)
+                    if (moving)
                     {
-                        if(!initialLockedPoints.Contains(index) && !lockedPoints.Contains(index))
+                        if (!initialLockedPoints.Contains(index) && !lockedPoints.Contains(index))
                         {
                             lockedPoints.Add(index);
                             recentlyLockedPoints.Add(index);
-                        }    
+                        }
                     }
                     else
                     {
-                        if(!lockedPoints.Contains(index))
+                        if (!lockedPoints.Contains(index))
                             lockedPoints.Add(index);
                     }
                 }
@@ -1294,21 +1344,21 @@ public class GraphHandler : MonoBehaviour
                 lockedPoints = lockedPoints.Distinct().ToList();
             }
         }
-        for(int i = 0; i < recentlyLockedPoints.Count; i++)
+        for (int i = 0; i < recentlyLockedPoints.Count; i++)
         {
             int index = recentlyLockedPoints[i];
             Vector2 pointValue = values[index];
-            
-            if(!(pointValue.x >= newBottomLeft.x && pointValue.x <= newTopRight.x && pointValue.y >= newBottomLeft.y && pointValue.y <= newTopRight.y))
+
+            if (!(pointValue.x >= newBottomLeft.x && pointValue.x <= newTopRight.x && pointValue.y >= newBottomLeft.y && pointValue.y <= newTopRight.y))
             {
-                if(initialLockedPoints.Contains(index))
+                if (initialLockedPoints.Contains(index))
                 {
-                    if(!lockedPoints.Contains(index))
+                    if (!lockedPoints.Contains(index))
                         lockedPoints.Add(index);
                 }
                 else
                 {
-                    if(lockedPoints.Contains(index))
+                    if (lockedPoints.Contains(index))
                         lockedPoints.Remove(index);
                 }
             }
@@ -1354,12 +1404,12 @@ public class GraphHandler : MonoBehaviour
     }
     private void UpdateSizeDelta(RectTransform rect, Vector2 size)
     {
-        if(Mathf.Abs(rect.sizeDelta.x - size.x) > 0.1f || Mathf.Abs(rect.sizeDelta.y - size.y) > 0.1f)
+        if (Mathf.Abs(rect.sizeDelta.x - size.x) > 0.1f || Mathf.Abs(rect.sizeDelta.y - size.y) > 0.1f)
             rect.sizeDelta = size;
     }
     private void UpdateAnchoredPosition(RectTransform rect, Vector2 position)
     {
-        if(Mathf.Abs(rect.sizeDelta.x - position.x) > 0.1f || Mathf.Abs(rect.sizeDelta.y - position.y) > 0.1f)
+        if (Mathf.Abs(rect.sizeDelta.x - position.x) > 0.1f || Mathf.Abs(rect.sizeDelta.y - position.y) > 0.1f)
             rect.anchoredPosition = position;
     }
     [Flags]
@@ -1376,23 +1426,23 @@ public class GraphHandler : MonoBehaviour
     }
     private bool CheckForErrors()
     {
-        if(GetComponent<GraphSettings>() == null)
+        if (GetComponent<GraphSettings>() == null)
         {
             Debug.LogError("This GameObject has no GraphSettings script attached. Attach GraphSettings and restart");
             error = true;
             return true;
         }
-        if(GetComponent<GraphSettings>().GridTextFont == null)
+        if (GetComponent<GraphSettings>().GridTextFont == null)
         {
             Debug.LogError("No font was found. Assign a font for GraphSettings.GridTextFont and restart");
             error = true;
         }
-        if(GetComponent<GraphSettings>().PointSprite == null)
+        if (GetComponent<GraphSettings>().PointSprite == null)
         {
             Debug.LogError("No point sprite was found. Assign a sprite for GraphSettings.PointSprite and restart");
             error = true;
         }
-        if(error)
+        if (error)
             return true;
         return false;
     }
