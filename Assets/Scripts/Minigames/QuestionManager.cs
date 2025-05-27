@@ -21,6 +21,8 @@ public class QuestionManager : MonoBehaviour
         public string layout;
         public int gridRows;
         public int gridColumns;
+        public string imagePath = ""; // Optional: path to the image
+
         // TODO public bool randomizeAnswers; // TODO implement this feature
     }
 
@@ -30,8 +32,8 @@ public class QuestionManager : MonoBehaviour
     public Transform answersParent;        // Parent for the answer buttons
     public GameObject questionPanel;
     public GameObject gridLayoutObject; // The GameObject that has the GridLayoutGroup component
-    public GameObject verticalLayoutObject; 
-    public GameObject horizontalLayoutObject; 
+    public GameObject verticalLayoutObject;
+    public GameObject horizontalLayoutObject;
 
     private List<Answer> answers;
 
@@ -45,7 +47,7 @@ public class QuestionManager : MonoBehaviour
 
     public void CreateQuestion(QuestionData data)
     {
-        if(data == null)
+        if (data == null)
         {
             Debug.LogError("Question data is empty. Loading dummy data file.");
             //string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-vertical.json");
@@ -207,9 +209,11 @@ public class QuestionManager : MonoBehaviour
         if (selectedAnswer.isCorrect)
         {
             DisableAllButtons();
-            ReplaceWithPrefab(clickedButton, correctAnswerPrefab);
+            ReplaceWithPrefab(clickedButton, correctAnswerPrefab); // TODO tohle predelat 
             OnAnsweringCompleted?.Invoke();
-        } else {
+        }
+        else
+        {
             clickedButton.interactable = false; // Disable the button if the answer is wrong
             OnWrongAnswerSelected?.Invoke();
         }

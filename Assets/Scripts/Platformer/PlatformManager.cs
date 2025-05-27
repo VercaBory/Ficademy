@@ -8,10 +8,12 @@ using TMPro;
 
 public class PlatformManager : MonoBehaviour
 {
+
     public GameObject platformPrefab;
     public Transform platformsParent;
     public Transform world;
     public JumpCharacter character;
+    public GameObject imagePanel;
 
     [Header("Platform Settings")]
     public float verticalSpacing = 25f;
@@ -21,9 +23,10 @@ public class PlatformManager : MonoBehaviour
     private List<Transform> platformPositions = new();
     //private int currentTopVisible = 0;
 
+    [Header("Other")]
+
     public QuestionManager questionManager;
-    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/platformer-dummy.json";
-    private string filePath;
+    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 2/platformer-dummy.json";
     private List<QuestionManager.QuestionData> questions = new();
     private int currentQuestionIndex = 0;
 
@@ -95,7 +98,32 @@ public class PlatformManager : MonoBehaviour
     {
         if (currentQuestionIndex >= 0 && currentQuestionIndex < questions.Count)
         {
-            questionManager.CreateQuestion(questions[currentQuestionIndex]);
+            var q = questions[currentQuestionIndex];
+            questionManager.CreateQuestion(q);
+
+            // Handle image display
+            var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
+            if (!string.IsNullOrEmpty(q.imagePath))
+            {
+                string imgPath = Path.Combine(Application.streamingAssetsPath, q.imagePath);
+                Debug.Log(imgPath);
+                if (File.Exists(imgPath))
+                {
+                    byte[] imgData = File.ReadAllBytes(imgPath);
+                    Texture2D tex = new Texture2D(2, 2);
+                    tex.LoadImage(imgData);
+                    imageComponent.texture = tex;
+                    imagePanel.SetActive(true);
+                }
+                else
+                {
+                    imagePanel.SetActive(false);
+                }
+            }
+            else
+            {
+                imagePanel.SetActive(false);
+            }
         }
 
         if (currentQuestionIndex == questions.Count)
