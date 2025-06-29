@@ -7,7 +7,7 @@ using TMPro;
 
 public class FlashCardsManager : MonoBehaviour
 {
-    public List<MathGuideManager.Flashcard> currentDeck;
+    public List<Flashcard> currentDeck;
     public GameObject flipButton;
     public GameObject backButtonsGroup;
 
@@ -24,7 +24,7 @@ public class FlashCardsManager : MonoBehaviour
 
     private int currentCardIndex = 0;
 
-    private List<MathGuideManager.Flashcard> activeDeck = new List<MathGuideManager.Flashcard>();
+    private List<Flashcard> activeDeck = new List<Flashcard>();
     //public CardAnimator cardAnimator;
     public float slideDuration = 0.5f;  // Duration of the card slide animation
 
@@ -39,10 +39,10 @@ public class FlashCardsManager : MonoBehaviour
         Populate(step.flashcards);
     }
 
-    private void Populate(MathGuideManager.Flashcard[] flashcards)
+    private void Populate(Flashcard[] flashcards)
     {
-        currentDeck = new List<MathGuideManager.Flashcard>(flashcards);
-        activeDeck = new List<MathGuideManager.Flashcard>(currentDeck);
+        currentDeck = new List<Flashcard>(flashcards);
+        activeDeck = new List<Flashcard>(currentDeck);
         currentCardIndex = 0;
         Debug.Log("deck size: " + currentDeck.Count);
         InitializeTopCard();

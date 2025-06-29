@@ -47,21 +47,6 @@ public class MathGuideManager : MonoBehaviour
         public string functionDefinition; // only for interaction=="function".  i.e. x^2 + 3x + 2
     }
 
-    [System.Serializable]
-    public class Pair
-    {
-        public string left;
-        public string right;
-    }
-
-    [System.Serializable]
-    public class Flashcard
-    {
-        public string frontText;
-        public string backText;
-    }
-    // TODO jdou tyhle typy dat do trid jednotlivych manageru??
-
     void Start()
     {
         if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")

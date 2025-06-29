@@ -28,10 +28,10 @@ public class PairMatching : MonoBehaviour
         Populate(step.pairs);
     }
 
-    private void Populate(MathGuideManager.Pair[] pairs)
+    private void Populate(Pair[] pairs)
     {
-        var left = new List<MathGuideManager.Pair>(pairs);
-        var right = new List<MathGuideManager.Pair>(pairs);
+        var left = new List<Pair>(pairs);
+        var right = new List<Pair>(pairs);
         Shuffle(left);
         Shuffle(right);
 

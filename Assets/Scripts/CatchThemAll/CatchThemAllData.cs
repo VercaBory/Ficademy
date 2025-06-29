@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[Serializable]
+[System.Serializable]
 public class CatchThemAllData
 {
     public List<Step> steps;
 }
 
-[Serializable]
+[System.Serializable]
 public class Step
 {
     public string id;
@@ -26,7 +26,7 @@ public class Step
     public string curve_def; // only for section of type "grid" and interaction "launch"
 }
 
-[Serializable]
+[System.Serializable]
 public class SelectOption
 {
     public int id;
@@ -42,20 +42,20 @@ public class SelectOption
     // curve_and_error means that the curve is shown only after the user selects an option
 }
 
-[Serializable]
+[System.Serializable]
 public class GridData
 {
     public List<Star> stars;
     public List<float> rocket;
 }
 
-[Serializable]
+[System.Serializable]
 public class Star
 {
     public List<float> position;
 }
 
-[Serializable]
+[System.Serializable]
 public class TableData
 {
     public string table_type; // e.g., "table", "matrix", "augmented_matrix"
@@ -65,7 +65,7 @@ public class TableData
     public int augmented_columns_count; // only for augmented_matrix
 }
 
-[Serializable]
+[System.Serializable]
 public class Rows
 {
     public List<string> cells; // Use string so you can mark empty cells as ""

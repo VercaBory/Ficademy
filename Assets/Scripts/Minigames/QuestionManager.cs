@@ -9,8 +9,20 @@ public class QuestionManager : MonoBehaviour
     [System.Serializable]
     public class Answer
     {
+        public int id; // Unique identifier for the answer
+        public AnswerType answerType;
         public string answerText;
         public bool isCorrect;
+    }
+
+    public enum AnswerType
+    {
+        PlainText, // Simple text answer, no action
+        Geometric, // Add or remove geometric object (e.g., point, vector, function) in the current GeometryScene.
+        Transformation, // Applying transformation (e.g., translation, rotation) to an existing geometric object
+                        // TODO? Image? Daval by taky smysl? // Image answer (optional)
+
+        // NOTE: Geometric and Transformation types can be only used if the question is asked already in the GeometryScene. Otherwise add step before the question that will load the GeometryScene.
     }
 
     [System.Serializable]

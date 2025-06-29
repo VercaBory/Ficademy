@@ -1,0 +1,84 @@
+using System.Collections.Generic;
+
+[System.Serializable]
+public enum ActivityTypes
+{
+    Continue, // Continue to the next step, no interaction, optional animation
+    MultipleChoice, // Multiple choice questions with answers
+    YesNo, // Use with multipleChoiceQuestions with two answers: 0/1, yes/no, ano/ne, true/false
+    Pairing, // Pairing items (left and right columns)
+    Flashcards // Flashcards with front and back text
+}
+// TODO rozmyslet jestli chci ty typy a jestli chci udelat classu public static class ActivityTypes ktera by drzela uvnitr ty Pair, Flashcards...
+
+
+
+[System.Serializable]
+public class ActivityData
+{
+    public ActionData continueAction; // only for ActivityTypes.Continue
+    public List<Flashcard> flashcards;
+    public List<Pair> pairs;
+    public List<MultipleChoiceQuestion> multipleChoiceQuestions;
+}
+
+
+[System.Serializable]
+public class Flashcard
+{
+    public string frontText;
+    public string backText;
+}
+
+[System.Serializable]
+public class Pair
+{
+    public string left;
+    public string right;
+}
+
+[System.Serializable]
+public class MultipleChoiceQuestion
+{
+    public string question;
+    public List<Answer> answers;
+    //public string layout;
+    //public int gridRows;
+    //public int gridColumns;
+    public string imagePath = ""; // Optional: path to the image (part of the question)
+    public bool randomizeAnswers = false; // TODO implement this feature
+}
+
+[System.Serializable]
+public class Answer
+{
+    public int id;
+    public string answerText;
+    public string imagePath = ""; // Optional: path to the image (part of the answer)
+    public bool isCorrect;
+    public ActionData action; // action to perform when this answer is selected
+}
+
+[System.Serializable]
+public class ActionData
+{
+    public ActionType actionType = ActionType.None; // Type of action to perform when this answer is selected
+    public GeometryData geometricData; // Optional: data for ActionType.Geometric
+    public TransformationData transformationData; // Optional: data for ActionType.Transformation
+}
+
+[System.Serializable]
+public enum ActionType
+{
+    None,
+    Geometric, // Add or remove geometric object (e.g., point, vector, function) in the current GeometryScene.
+    Transformation, // Applying transformation (e.g., translation, rotation) to an existing geometric object
+
+    // NOTE: Geometric and Transformation types can be only used if the interaction is happening in the GeometryScene. 
+    // Otherwise add step before the question that will load the GeometryScene.
+
+
+    // TODO:
+    // Animation,        // Fade, slide, winning confetti, etc.
+    // Reset,            // Reset to previous state
+}

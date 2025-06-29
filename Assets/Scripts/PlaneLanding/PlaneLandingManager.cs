@@ -10,7 +10,7 @@ using TMPro;
 public class GameData
 {
     public GameInfo game;
-    public GeometryData geometry;
+    public IconsData geometry;
     public List<Phase> phases;
     public FinalFeedback final_feedback;
 }
@@ -25,7 +25,7 @@ public class GameInfo
 }
 
 [System.Serializable]
-public class GeometryData
+public class IconsData
 {
     public AirplaneData airplane;
     public RunwayData runway;
