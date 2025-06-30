@@ -38,7 +38,7 @@ public class CatchThemAllManager : MonoBehaviour
     public float rocketSpeed = 100f; // Adjust for faster/slower animation
 
 
-    private CatchThemAllData gameData;
+    private CatchThemAllData.StepsWrapper stepsWrapper;
     private int currentStepIndex = 0;
     private string prevStepSection = "";
 
@@ -58,8 +58,8 @@ public class CatchThemAllManager : MonoBehaviour
         }
         Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
 
-        gameData = JsonLoader.LoadGameData(jsonFileName);
-        if (gameData == null || gameData.steps == null)
+        stepsWrapper = JsonLoader.LoadGameData(jsonFileName);
+        if (stepsWrapper == null || stepsWrapper.steps == null)
         {
             Debug.LogError("Failed to load steps from JSON.");
             return;
@@ -70,14 +70,14 @@ public class CatchThemAllManager : MonoBehaviour
 
     public void ProceedToNextStep()
     {
-        if (currentStepIndex >= gameData.steps.Count)
+        if (currentStepIndex >= stepsWrapper.steps.Count)
         {
             Debug.Log("Game complete!");
             continueButton.GetComponentInChildren<TMP_Text>().text = "Finish";
             return;
         }
 
-        Step step = gameData.steps[currentStepIndex];
+        CatchThemAllData.Step step = stepsWrapper.steps[currentStepIndex];
 
         switch (step.section)
         {

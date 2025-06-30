@@ -5,103 +5,10 @@ using System.IO;
 using UnityEngine.UI;
 using TMPro;
 
-// Data Models
-[System.Serializable]
-public class GameData
-{
-    public GameInfo game;
-    public IconsData geometry;
-    public List<Phase> phases;
-    public FinalFeedback final_feedback;
-}
-
-[System.Serializable]
-public class GameInfo
-{
-    public int level;
-    public string title;
-    public string description;
-    public string instructions;
-}
-
-[System.Serializable]
-public class IconsData
-{
-    public AirplaneData airplane;
-    public RunwayData runway;
-}
-
-[System.Serializable]
-public class AirplaneData
-{
-    public List<float> initial_position;
-    public float rotation;
-}
-
-[System.Serializable]
-public class RunwayData
-{
-    public List<float> initial_position;
-    public float rotation;
-}
-
-[System.Serializable]
-public class Phase
-{
-    public string phase_type; // "select_transformations" or "apply_transformation"
-    public string description;
-    public List<Option> options; // only for "select_transformations"
-    public Transformation transformation; // only for "apply_transformation"
-    public string selection_type; // "single" or "multiple" (only for selection phase)
-}
-
-[System.Serializable]
-public class Option
-{
-    public string id;
-    public string text;
-    public bool correct;
-    public string feedback;
-}
-
-[System.Serializable]
-public class Transformation
-{
-    public string type; // "rotation", "translation", etc.
-    public Parameter parameter; // NOTE: We want only one degree of freedom per question, if there is more parameters for some operation, two questions should be created
-}
-
-[System.Serializable]
-public class Parameter
-{
-    public string parameter_type; // "angle", "vector", etc.
-    public string question;
-    public List<ParameterOption> options;
-}
-
-[System.Serializable]
-public class ParameterOption
-{
-    public string id;
-    public string text;
-    public float angle; // for angle
-    public List<float> vector2D; // for vector (nullable if not used) // TODO change type to Vector2D and also add option for Vector3D
-    public bool correct;
-    public string feedback;
-}
-
-[System.Serializable]
-public class FinalFeedback
-{
-    public string success;
-    public string failure;
-}
-
-// Main Manager Script
 public class PlaneLandingManager : MonoBehaviour
 {
     private string jsonFileName = "Courses/MathForComputerGraphics/Linear and Affine Spaces/Affine Spaces/planeLanding-level2.json";
-    private GameData gameData;
+    private PlaneLandingData.GameData gameData;
 
     [Header("Prefabs")]
     public GameObject airplanePrefab;
@@ -175,7 +82,7 @@ public class PlaneLandingManager : MonoBehaviour
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            gameData = JsonUtility.FromJson<GameData>(json);
+            gameData = JsonUtility.FromJson<PlaneLandingData.GameData>(json);
             // TODO maybe later add wrapper for json and FromJsonArray
         }
         else
@@ -211,7 +118,7 @@ public class PlaneLandingManager : MonoBehaviour
             return;
         }
 
-        Phase phase = gameData.phases[phaseIndex];
+        PlaneLandingData.Phase phase = gameData.phases[phaseIndex];
 
         // TODO tohle tady chci mit nebo ne? Mozna do jsonu ke kazde fazi dat showMatrix = true/false
         // MatrixPanel.SetActive(false);
@@ -272,7 +179,7 @@ public class PlaneLandingManager : MonoBehaviour
 
     /////////////////////////////// SELECT TRANSFORM PHASE ///////////////////////////////
 
-    void SelectTransformationPhase(Phase phase)
+    void SelectTransformationPhase(PlaneLandingData.Phase phase)
     {
         // Edit Teacher Message 
         teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
@@ -290,7 +197,7 @@ public class PlaneLandingManager : MonoBehaviour
         }
 
         // Add option buttons
-        foreach (Option option in phase.options)
+        foreach (PlaneLandingData.Option option in phase.options)
         {
             GameObject button = Instantiate(optionButtonPrefab, optionsPanel.transform);
             var buttonText = button.GetComponentInChildren<TMP_Text>();
@@ -309,8 +216,8 @@ public class PlaneLandingManager : MonoBehaviour
     public void HandleOptionSelected(string optionId)
     {
         // Find the selected option
-        Phase currentPhase = gameData.phases[currentPhaseIndex];
-        Option selectedOption = currentPhase.options.Find(o => o.id == optionId);
+        PlaneLandingData.Phase currentPhase = gameData.phases[currentPhaseIndex];
+        PlaneLandingData.Option selectedOption = currentPhase.options.Find(o => o.id == optionId);
         if (selectedOption == null) return;
 
         // Show feedback
@@ -397,7 +304,7 @@ public class PlaneLandingManager : MonoBehaviour
     }
 
     /////////////////////////////// APPLY TRANSFORM PHASE ///////////////////////////////
-    void ApplyTransformationPhase(Phase phase)
+    void ApplyTransformationPhase(PlaneLandingData.Phase phase)
     {
         ConfirmButton.SetActive(false);
         ContinueButton.SetActive(false);
@@ -466,7 +373,7 @@ public class PlaneLandingManager : MonoBehaviour
     }
 
 
-    void ApplyTransformationToAirplane(string transformationType, string parameterType, ParameterOption parameterOption = null, bool correct = true, bool inverse = false) // TODO pripaadne zmenit na ApplyTransformation a brat argument GameObjectu
+    void ApplyTransformationToAirplane(string transformationType, string parameterType, PlaneLandingData.ParameterOption parameterOption = null, bool correct = true, bool inverse = false) // TODO pripaadne zmenit na ApplyTransformation a brat argument GameObjectu
     { // TODO refactor so that the matrix is in separate function
         if (airplaneInstance == null) return;
 
@@ -550,7 +457,7 @@ public class PlaneLandingManager : MonoBehaviour
 
     }
 
-    private IEnumerator WrongAnswerAnimation(string transformationType, string parameterType, ParameterOption parameterOption = null, float seconds = 2f)
+    private IEnumerator WrongAnswerAnimation(string transformationType, string parameterType, PlaneLandingData.ParameterOption parameterOption = null, float seconds = 2f)
     {
         bool correctness = false;
         bool inverse = true;
@@ -562,7 +469,7 @@ public class PlaneLandingManager : MonoBehaviour
 
     /////////////////////////////// FINAL PHASE ///////////////////////////////
 
-    private void FinalFeedbackPhase(Phase phase)
+    private void FinalFeedbackPhase(PlaneLandingData.Phase phase)
     {
         teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
         ConfirmButton.SetActive(false);

@@ -5,12 +5,13 @@ using UnityEngine.UI;
 using TMPro;
 using System.Numerics;
 
+// TODO maybe refactor this to use GeometryDataModel and to be reusable in other games
+
 public static class GridSectionHandler
 {
-
     private static GameObject lastGeneratedCurve;
 
-    public static void Handle(Step step, CatchThemAllManager manager)
+    public static void Handle(CatchThemAllData.Step step, CatchThemAllManager manager)
     {
 
         // Generate teacher message
@@ -63,7 +64,7 @@ public static class GridSectionHandler
 
     }
 
-    static void InstantiateMultipleChoice(Step step, CatchThemAllManager manager)
+    static void InstantiateMultipleChoice(CatchThemAllData.Step step, CatchThemAllManager manager)
     {
         // Clean optionPanel
         foreach (Transform child in manager.optionsPanel.transform)
@@ -103,7 +104,7 @@ public static class GridSectionHandler
         StartCoroutine(ScrollToBottom());*/
     }
 
-    public static void HandleOptionSelected(SelectOption option, CatchThemAllManager manager)
+    public static void HandleOptionSelected(CatchThemAllData.SelectOption option, CatchThemAllManager manager)
     {
 
         Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
@@ -142,7 +143,7 @@ public static class GridSectionHandler
 
     }
 
-    static void GenerateObjects(Step step, CatchThemAllManager manager)
+    static void GenerateObjects(CatchThemAllData.Step step, CatchThemAllManager manager)
     {
         var gridComponent = manager.gridPanel.GetComponent<GeometryGrid>();
 
@@ -183,7 +184,7 @@ public static class GridSectionHandler
         }
     }
 
-    static GameObject generateCurve(SelectOption option, CatchThemAllManager manager, Color curveColor, bool showLabel = false, bool showError = false)
+    static GameObject generateCurve(CatchThemAllData.SelectOption option, CatchThemAllManager manager, Color curveColor, bool showLabel = false, bool showError = false)
     {
         GameObject curve;
 
@@ -264,7 +265,7 @@ public static class GridSectionHandler
         return curve;
     }
 
-    static void HandleLaunch(Step step, CatchThemAllManager manager)
+    static void HandleLaunch(CatchThemAllData.Step step, CatchThemAllManager manager)
     {
         manager.setFlightTrajectory(step.curve_def);
 
@@ -278,7 +279,7 @@ public static class GridSectionHandler
         }
 
         // Generate the curve
-        SelectOption option = new SelectOption();
+        CatchThemAllData.SelectOption option = new CatchThemAllData.SelectOption();
         option.curve_def = step.curve_def;
         generateCurve(option, manager, Color.blue, showLabel: false, showError: false);
     }

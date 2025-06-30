@@ -5,10 +5,11 @@ using UnityFigmaBridge.Runtime.UI;
 
 
 // TODO
+// Refactor this so that it is reusable in math guide and other games
 // Implement the table so that it saves the data until specified otherwise
 public static class TableSectionHandler
 {
-    public static void Handle(Step step, CatchThemAllManager manager)
+    public static void Handle(CatchThemAllData.Step step, CatchThemAllManager manager)
     {
         Debug.Log("[Table Section] Step ID: " + step.id);
 
@@ -50,7 +51,7 @@ public static class TableSectionHandler
         }
     }
 
-    static void CreateTable(Step step, CatchThemAllManager manager)
+    static void CreateTable(CatchThemAllData.Step step, CatchThemAllManager manager)
     {
         Debug.Log("Creating table...");
         Transform tablePanel = manager.TableSection.transform.Find("TablePanel");
@@ -81,7 +82,7 @@ public static class TableSectionHandler
         // Add data rows
         for (int i = 0; i < step.tableData.rows.Count; i++) //foreach (var row in step.tableData.rows)
         {
-            Rows row = step.tableData.rows[i];
+            TableRow row = step.tableData.rows[i];
             //Debug.Log("Row ");
             GameObject rowGO = Object.Instantiate(manager.tableRowPrefab, tablePanel.transform);
 
@@ -165,7 +166,7 @@ public static class TableSectionHandler
         }*/
     }
 
-    public static void HandleOptionSelected(SelectOption option, CatchThemAllManager manager)
+    public static void HandleOptionSelected(CatchThemAllData.SelectOption option, CatchThemAllManager manager)
     {
         Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
         Transform teacherMessage = manager.TableSection.transform.Find("TeacherMessage");

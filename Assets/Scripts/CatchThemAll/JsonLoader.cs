@@ -3,7 +3,7 @@ using System.IO;
 
 public static class JsonLoader
 {
-    public static CatchThemAllData LoadGameData(string fileName)
+    public static CatchThemAllData.StepsWrapper LoadGameData(string fileName)
     {
         string path = Path.Combine(Application.streamingAssetsPath, fileName);
         if (!File.Exists(path))
@@ -13,6 +13,6 @@ public static class JsonLoader
         }
 
         string json = File.ReadAllText(path);
-        return JsonUtility.FromJson<CatchThemAllData>(json);
+        return JsonUtility.FromJson<CatchThemAllData.StepsWrapper>(json);
     }
 }

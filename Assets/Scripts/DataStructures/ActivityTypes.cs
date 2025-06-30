@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 
+// Represents different types of activities that the student can perform
+
 [System.Serializable]
 public enum ActivityTypes
 {
@@ -38,6 +40,14 @@ public class Pair
 }
 
 [System.Serializable]
+public class SimpleQuestion // TODO nahradit SimpleQuestion za MultipleChoiceQuestion?
+{
+    public string questionText;
+    public string correctAnswer; // NOTE: for now used only in GuessWhat so only supports yes/no
+    public string correctiveFeedback;
+}
+
+[System.Serializable]
 public class MultipleChoiceQuestion
 {
     public string question;
@@ -47,6 +57,8 @@ public class MultipleChoiceQuestion
     //public int gridColumns;
     public string imagePath = ""; // Optional: path to the image (part of the question)
     public bool randomizeAnswers = false; // TODO implement this feature
+
+    // TODO? correctiveFeedback; 
 }
 
 [System.Serializable]

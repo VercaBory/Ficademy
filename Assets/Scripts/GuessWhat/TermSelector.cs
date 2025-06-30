@@ -13,9 +13,9 @@ public class TermSelector : MonoBehaviour
 
     public GuessWhatManager guessWhatManager;
 
-    private List<GuessWhatManager.GuessTermData> terms;
+    private List<GuessWhatData.TermData> terms;
 
-    public void ShowTerms(List<GuessWhatManager.GuessTermData> termList)
+    public void ShowTerms(List<GuessWhatData.TermData> termList)
     {
         terms = termList;
         termSelectionPanel.SetActive(true);
@@ -33,7 +33,8 @@ public class TermSelector : MonoBehaviour
             buttonObj.GetComponentInChildren<TMP_Text>().text = term.term;
 
             int index = i; // Capture the current index
-            buttonObj.GetComponent<Button>().onClick.AddListener(() => {
+            buttonObj.GetComponent<Button>().onClick.AddListener(() =>
+            {
                 SelectTerm(index);
             });
         }

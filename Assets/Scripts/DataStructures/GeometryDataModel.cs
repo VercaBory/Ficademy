@@ -146,14 +146,6 @@ public class IconData
     public float rotation = 0f; // Rotation angle in degrees
 }
 
-[System.Serializable]
-public class ImageData
-{
-    public string imagePath;
-    public float width = 1f;
-    public float height = 1f;
-}
-
 
 [System.Serializable]
 public class FunctionData

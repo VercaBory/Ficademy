@@ -28,24 +28,9 @@ public class MathGuideManager : MonoBehaviour
 
     private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
 
-    private List<Step> steps;
+    private List<MathGuideData.Step> steps;
     private int currentStep = 0;
     private bool awaitingResponse = false;
-
-    [System.Serializable]
-    public class Step
-    {
-        public string type;
-        public string speaker;
-        public string message;
-        public string interaction; // options: yesno, multiple_choice, match_pairs, flashcard, continue, function
-        public string correctAnswer;
-        public string[] options;
-        public int correctIndex;
-        public Pair[] pairs; // only interaction=="match_pairs"
-        public Flashcard[] flashcards; // only interaction=="flashcard"
-        public string functionDefinition; // only for interaction=="function".  i.e. x^2 + 3x + 2
-    }
 
     void Start()
     {
@@ -64,7 +49,7 @@ public class MathGuideManager : MonoBehaviour
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            steps = JsonUtilityWrapper.FromJsonArray<Step>(json);
+            steps = JsonUtilityWrapper.FromJsonArray<MathGuideData.Step>(json);
             // TODO use Newtonsoft.Json instead of JsonUtilityWrapper to support more complex JSON structures like nested objects
         }
         else
@@ -77,7 +62,7 @@ public class MathGuideManager : MonoBehaviour
     {
         while (currentStep < steps.Count)
         {
-            Step step = steps[currentStep];
+            MathGuideData.Step step = steps[currentStep];
 
             AddMessage(step.message, step.speaker);
             yield return new WaitForSeconds(0.5f);
@@ -111,7 +96,7 @@ public class MathGuideManager : MonoBehaviour
         StartCoroutine(ScrollToBottom());
     }
 
-    void SpawnInteraction(Step step)
+    void SpawnInteraction(MathGuideData.Step step)
     {
         Debug.Log("Spawning interaction: " + step.interaction);
         awaitingResponse = true;
@@ -150,7 +135,7 @@ public class MathGuideManager : MonoBehaviour
         Debug.Log("Interaction spawned");
     }
 
-    void InstantiateYesNo(Step step)
+    void InstantiateYesNo(MathGuideData.Step step)
     {
         var buttons = Instantiate(yesNoButtonsPrefab, messageContainer);
         buttons.transform.Find("YesButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("yes" == step.correctAnswer ? true : false, step));
@@ -158,7 +143,7 @@ public class MathGuideManager : MonoBehaviour
         StartCoroutine(ScrollToBottom());
     }
 
-    void InstantiateMultipleChoice(Step step)
+    void InstantiateMultipleChoice(MathGuideData.Step step)
     {
         //var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
         var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
@@ -193,7 +178,7 @@ public class MathGuideManager : MonoBehaviour
         return multipleChoicePanel;
     }
 
-    void InstantiateMatchPairs(Step step)
+    void InstantiateMatchPairs(MathGuideData.Step step)
     {
 
         Debug.Log("MatchPairs");
@@ -211,7 +196,7 @@ public class MathGuideManager : MonoBehaviour
         StartCoroutine(ScrollToBottom());
     }
 
-    void InstantiateFlashcard(Step step)
+    void InstantiateFlashcard(MathGuideData.Step step) // TODO 
     {
         /*var flashcard = Instantiate(flashcardPrefab, messageContainer);
         var tmp = flashcard.GetComponentInChildren<TextMeshProUGUI>();
@@ -249,7 +234,7 @@ public class MathGuideManager : MonoBehaviour
         StartCoroutine(ScrollToBottom());
     }
 
-    void InstaniateFunction(Step step)
+    void InstaniateFunction(MathGuideData.Step step)
     {
 
         Debug.Log("Function interaction: " + step.type);
@@ -263,7 +248,7 @@ public class MathGuideManager : MonoBehaviour
         // TODO InstantiateContinue();
     }
 
-    void HandleAnswer(bool isCorrect, Step step)
+    void HandleAnswer(bool isCorrect, MathGuideData.Step step)
     {
         //AddMessage(answer, "student"); // NOTE: tohle mozna ani nechceme a misto toho bychom tam mohli nechat ta tlacitka s oznacenou spravnou odpovedi
         if (isCorrect)

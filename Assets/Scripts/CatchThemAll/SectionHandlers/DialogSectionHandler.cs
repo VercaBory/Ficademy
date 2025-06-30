@@ -2,9 +2,11 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+// TODO maybe implement this same as in Math Guide
+
 public static class DialogSectionHandler
 {
-    public static void Handle(Step step, CatchThemAllManager manager, bool destroyMessages = false)
+    public static void Handle(CatchThemAllData.Step step, CatchThemAllManager manager, bool destroyMessages = false)
     {
         Debug.Log($"[Dialog] {step.speaker}: {step.text}");
 

@@ -6,6 +6,8 @@ using UnityEngine.UI;
 using TMPro;
 
 // NOTE: this is the right script to use for the Math Guide Pair Matching game.
+// TODO move to folder Activities
+
 public class PairMatching : MonoBehaviour
 {
     [SerializeField] private Transform leftColumn;
@@ -22,7 +24,7 @@ public class PairMatching : MonoBehaviour
     private int matches = 0;
     private bool selectingLeft = true;
 
-    public void Setup(MathGuideManager.Step step, Action onComplete)
+    public void Setup(MathGuideData.Step step, Action onComplete)
     {
         onCompleteCallback = onComplete;
         Populate(step.pairs);

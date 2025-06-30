@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 
+// TODO is this used? if yes, move and unify with ActivityTypes.cs
 [Serializable]
 public class FlashcardData
 {

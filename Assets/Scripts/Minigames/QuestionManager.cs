@@ -6,37 +6,6 @@ using System.IO;
 
 public class QuestionManager : MonoBehaviour
 {
-    [System.Serializable]
-    public class Answer
-    {
-        public int id; // Unique identifier for the answer
-        public AnswerType answerType;
-        public string answerText;
-        public bool isCorrect;
-    }
-
-    public enum AnswerType
-    {
-        PlainText, // Simple text answer, no action
-        Geometric, // Add or remove geometric object (e.g., point, vector, function) in the current GeometryScene.
-        Transformation, // Applying transformation (e.g., translation, rotation) to an existing geometric object
-                        // TODO? Image? Daval by taky smysl? // Image answer (optional)
-
-        // NOTE: Geometric and Transformation types can be only used if the question is asked already in the GeometryScene. Otherwise add step before the question that will load the GeometryScene.
-    }
-
-    [System.Serializable]
-    public class QuestionData
-    {
-        public string question;
-        public List<Answer> answers;
-        public string layout;
-        public int gridRows;
-        public int gridColumns;
-        public string imagePath = ""; // Optional: path to the image
-
-        // TODO public bool randomizeAnswers; // TODO implement this feature
-    }
 
     public GameObject answerButtonPrefab;  // Prefab for the answer button
     public GameObject correctAnswerPrefab;
@@ -57,7 +26,7 @@ public class QuestionManager : MonoBehaviour
         //LoadAndCreateQuestion();
     }
 
-    public void CreateQuestion(QuestionData data)
+    public void CreateQuestion(MultipleChoiceQuestion data)
     {
         if (data == null)
         {
@@ -66,7 +35,7 @@ public class QuestionManager : MonoBehaviour
             //string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-horizontal.json");
             string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-grid.json");
             string json = File.ReadAllText(path);
-            data = JsonUtility.FromJson<QuestionData>(json);
+            data = JsonUtility.FromJson<MultipleChoiceQuestion>(json);
         }
 
 
@@ -76,11 +45,13 @@ public class QuestionManager : MonoBehaviour
         questionText.text = data.question;
         answers = data.answers;
 
+        CreateButtonsInGrid(2, 2);
+
         // Dynamically set layout group based on the layout type from the JSON
         // SetLayoutGroup(data.layout, data.gridRows, data.gridColumns);
 
         // Create buttons based on the layout type
-        if (data.layout == "vertical")
+        /*if (data.layout == "vertical")
         {
             CreateButtonsVertically();
         }
@@ -91,7 +62,7 @@ public class QuestionManager : MonoBehaviour
         else if (data.layout == "grid")
         {
             CreateButtonsInGrid(data.gridRows, data.gridColumns);
-        }
+        }*/
     }
 
     /*void SetLayoutGroup(string layoutType, int rows = 0, int columns = 0)

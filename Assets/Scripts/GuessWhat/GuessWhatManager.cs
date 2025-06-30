@@ -32,8 +32,8 @@ public class GuessWhatManager : MonoBehaviour
     //public TextMeshProUGUI termText;
 
     private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 2/GuessWhat-dummy.json";
-    private List<GuessTermData> terms;
-    private GuessTermData currentTerm;
+    private List<GuessWhatData.TermData> terms;
+    private GuessWhatData.TermData currentTerm;
     private int currentQuestionIndex = 0;
 
     [Header("Term Selector")]
@@ -67,7 +67,7 @@ public class GuessWhatManager : MonoBehaviour
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            terms = JsonUtilityWrapper.FromJson<GuessTermDataList>("{\"terms\":" + json + "}").terms;
+            terms = JsonUtilityWrapper.FromJson<GuessWhatData.GuessTermDataList>("{\"terms\":" + json + "}").terms;
         }
         else
         {
@@ -215,25 +215,6 @@ public class GuessWhatManager : MonoBehaviour
         }
 
         scrollRect.verticalNormalizedPosition = end;
-    }
-
-    // JSON classes
-    [System.Serializable]
-    public class GuessTermDataList { public List<GuessTermData> terms; }
-
-    [System.Serializable]
-    public class GuessTermData
-    {
-        public string term;
-        public List<Question> questions;
-    }
-
-    [System.Serializable]
-    public class Question
-    {
-        public string questionText;
-        public string correctAnswer;
-        public string correctiveFeedback;
     }
 
     public static class JsonUtilityWrapper

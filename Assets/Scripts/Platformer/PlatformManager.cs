@@ -27,7 +27,7 @@ public class PlatformManager : MonoBehaviour
 
     public QuestionManager questionManager;
     private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 2/platformer-dummy.json";
-    private List<QuestionManager.QuestionData> questions = new();
+    private List<MultipleChoiceQuestion> questions = new();
     private int currentQuestionIndex = 0;
 
     public static event System.Action OnAnsweringCompleted;
@@ -79,19 +79,13 @@ public class PlatformManager : MonoBehaviour
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            QuestionListWrapper wrapper = JsonUtility.FromJson<QuestionListWrapper>("{\"questions\":" + json + "}");
+            PlatformerData.QuestionListWrapper wrapper = JsonUtility.FromJson<PlatformerData.QuestionListWrapper>("{\"questions\":" + json + "}");
             questions = wrapper.questions;
         }
         else
         {
             Debug.LogError("JSON file not found at: " + path);
         }
-    }
-
-    [System.Serializable]
-    private class QuestionListWrapper
-    {
-        public List<QuestionManager.QuestionData> questions;
     }
 
     void DisplayCurrentQuestion()
