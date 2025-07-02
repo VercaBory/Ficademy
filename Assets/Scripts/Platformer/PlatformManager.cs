@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections;
 using System.IO;
 using TMPro;
+using Newtonsoft.Json;
 
 
 public class PlatformManager : MonoBehaviour
@@ -43,7 +44,7 @@ public class PlatformManager : MonoBehaviour
             jsonFileName = LectureSessionManager.jsonToLoad;
         }
         Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
-        LoadQuestionsFromJson();
+        LoadJson();
         GeneratePlatforms(questions.Count);
         DisplayCurrentQuestion();
         finishScreen.SetActive(false);
@@ -72,14 +73,14 @@ public class PlatformManager : MonoBehaviour
         character.SetJumpTargets(platformPositions.ToArray());
     }
 
-    void LoadQuestionsFromJson()
+    void LoadJson()
     {
         string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
 
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            PlatformerData.QuestionListWrapper wrapper = JsonUtility.FromJson<PlatformerData.QuestionListWrapper>("{\"questions\":" + json + "}");
+            PlatformerData.QuestionListWrapper wrapper = JsonConvert.DeserializeObject<PlatformerData.QuestionListWrapper>("{\"questions\":" + json + "}");
             questions = wrapper.questions;
         }
         else

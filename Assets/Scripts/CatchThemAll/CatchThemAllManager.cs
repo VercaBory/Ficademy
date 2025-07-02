@@ -5,6 +5,8 @@ using System.IO;
 using UnityEngine.UI;
 using TMPro;
 using System.Numerics;
+using Newtonsoft.Json;
+
 
 public class CatchThemAllManager : MonoBehaviour
 {
@@ -58,7 +60,7 @@ public class CatchThemAllManager : MonoBehaviour
         }
         Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
 
-        stepsWrapper = JsonLoader.LoadGameData(jsonFileName);
+        stepsWrapper = LoadGameData(jsonFileName);
         if (stepsWrapper == null || stepsWrapper.steps == null)
         {
             Debug.LogError("Failed to load steps from JSON.");
@@ -240,6 +242,19 @@ public class CatchThemAllManager : MonoBehaviour
         continueButton.SetActive(true);
         launchRocketButton.SetActive(false);
         ProceedToNextStep();
+    }
+
+    public static CatchThemAllData.StepsWrapper LoadGameData(string fileName)
+    {
+        string path = Path.Combine(Application.streamingAssetsPath, fileName);
+        if (!File.Exists(path))
+        {
+            Debug.LogError("Game data file not found at: " + path);
+            return null;
+        }
+
+        string json = File.ReadAllText(path);
+        return JsonConvert.DeserializeObject<CatchThemAllData.StepsWrapper>(json);
     }
 
 }

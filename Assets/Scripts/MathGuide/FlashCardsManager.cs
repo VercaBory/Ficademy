@@ -87,7 +87,7 @@ public class FlashCardsManager : MonoBehaviour
 
     /*public void SaveProgress() // TODO implement this and use
     {
-        string updatedJson = JsonUtility.ToJson(currentDeck, true);
+        string updatedJson = JsonConvert.SerializeObject(currentDeck, true);
         File.WriteAllText(Application.persistentDataPath + "/flashcards_progress.json", updatedJson);
     }*/
 
@@ -99,6 +99,7 @@ public class FlashCardsManager : MonoBehaviour
         Debug.Log("Initializing top card with index: " + currentCardIndex + currentDeck[0].frontText);
         frontTextUI.text = currentDeck[0].frontText;
         backTextUI.text = currentDeck[0].backText;
+        Debug.Log("flashcard status: " + currentDeck[0].status);
         if (currentDeck.Count > 1)
         {
             nextCardFrontTextUI.text = currentDeck[1].frontText;
@@ -269,7 +270,7 @@ public class FlashCardsManager : MonoBehaviour
         button.interactable = true;
     }
 
-    private void ResetTopCard()
+    private void SetTopCard()
     {
         //currentCard.transform.position = initialPosition; // this won't work within scroll view
         currentCard.transform.position = nextCard.transform.position;
@@ -320,7 +321,7 @@ public class FlashCardsManager : MonoBehaviour
             return;
         }
 
-        ResetTopCard();
+        SetTopCard();
     }
 
     // Simulate showing the next card in the deck
@@ -329,9 +330,11 @@ public class FlashCardsManager : MonoBehaviour
         // Get the next card in the deck and update cardB's text
         if (activeDeck.Count >= 1)
         {
-            var nextCard = activeDeck[(currentCardIndex)];
+            var nextCard = activeDeck[currentCardIndex];
             nextCardFrontTextUI.text = nextCard.frontText;
             nextCardFrontTextUI.gameObject.SetActive(true);
+            Debug.Log("flashcard " + currentCardIndex + " status: " + nextCard.status);
+
         }
         else
         {

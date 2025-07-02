@@ -4,6 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.IO;
+using Newtonsoft.Json;
+
 
 public class MathGuideManager : MonoBehaviour
 {
@@ -49,8 +51,7 @@ public class MathGuideManager : MonoBehaviour
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            steps = JsonUtilityWrapper.FromJsonArray<MathGuideData.Step>(json);
-            // TODO use Newtonsoft.Json instead of JsonUtilityWrapper to support more complex JSON structures like nested objects
+            steps = JsonConvert.DeserializeObject<List<MathGuideData.Step>>(json);
         }
         else
         {
@@ -172,7 +173,7 @@ public class MathGuideManager : MonoBehaviour
         {
             var button = Instantiate(answerButtonPrefab, multipleChoicePanel.transform);
             /*var text = button.GetComponentInChildren<TMP_Text>();
-            text.text = answer.answerText;
+            text.text = answer.text;
             button.GetComponent<Button>().onClick.AddListener(() => OnAnswerSelected(answer));*/
         }
         return multipleChoicePanel;
@@ -343,22 +344,5 @@ public class MathGuideManager : MonoBehaviour
         yield return null; // wait one frame
         /*Canvas.ForceUpdateCanvases();
         scrollRect.verticalNormalizedPosition = 0f;*/
-    }
-
-    // Wrapper for JSON arrays with JsonUtility
-    public static class JsonUtilityWrapper
-    {
-        [System.Serializable]
-        private class Wrapper<T>
-        {
-            public List<T> items;
-        }
-
-        public static List<T> FromJsonArray<T>(string json)
-        {
-            string wrapped = "{\"items\":" + json + "}";
-            Wrapper<T> wrapper = JsonUtility.FromJson<Wrapper<T>>(wrapped);
-            return wrapper.items;
-        }
     }
 }

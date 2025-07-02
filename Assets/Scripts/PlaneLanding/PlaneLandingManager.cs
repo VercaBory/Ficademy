@@ -4,6 +4,7 @@ using UnityEngine;
 using System.IO;
 using UnityEngine.UI;
 using TMPro;
+using Newtonsoft.Json;
 
 public class PlaneLandingManager : MonoBehaviour
 {
@@ -29,7 +30,7 @@ public class PlaneLandingManager : MonoBehaviour
     public GameObject ConfirmButton;
     public GameObject LessonFinishedOverlay;
 
-    private int currentPhaseIndex = -1;
+    private int currentStepIndex = -1;
 
     private int correctAnswersSelected = 0;
     private int totalCorrectAnswers = 0;
@@ -82,7 +83,7 @@ public class PlaneLandingManager : MonoBehaviour
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            gameData = JsonUtility.FromJson<PlaneLandingData.GameData>(json);
+            gameData = JsonConvert.DeserializeObject<PlaneLandingData.GameData>(json);
             // TODO maybe later add wrapper for json and FromJsonArray
         }
         else
@@ -96,11 +97,11 @@ public class PlaneLandingManager : MonoBehaviour
 
     public void OnContinueButtonClicked()
     {
-        currentPhaseIndex++;
+        currentStepIndex++;
 
-        if (currentPhaseIndex < gameData.phases.Count)
+        if (currentStepIndex < gameData.steps.Count)
         {
-            GeneratePhase(currentPhaseIndex);
+            GenerateStep(currentStepIndex);
         }
         else
         {
@@ -111,30 +112,30 @@ public class PlaneLandingManager : MonoBehaviour
         }
     }
 
-    void GeneratePhase(int phaseIndex)
+    void GenerateStep(int stepIndex)
     {
-        if (phaseIndex >= gameData.phases.Count)
+        if (stepIndex >= gameData.steps.Count)
         {
             return;
         }
 
-        PlaneLandingData.Phase phase = gameData.phases[phaseIndex];
+        PlaneLandingData.Step step = gameData.steps[stepIndex];
 
         // TODO tohle tady chci mit nebo ne? Mozna do jsonu ke kazde fazi dat showMatrix = true/false
         // MatrixPanel.SetActive(false);
 
-        switch (phase.phase_type)
+        switch (step.type)
         {
             case "select_transformations":
-                Debug.Log("Phase: Selecting transformations.");
-                SelectTransformationPhase(phase);
+                Debug.Log("Step: Selecting transformations.");
+                SelectTransformationStep(step);
                 break;
             case "apply_transformation":
-                Debug.Log("Phase: Applying a transformation.");
-                ApplyTransformationPhase(phase);
+                Debug.Log("Step: Applying a transformation.");
+                ApplyTransformationStep(step);
                 break;
             case "final_feedback":
-                FinalFeedbackPhase(phase);
+                FinalFeedbackStep(step);
                 break;
             default:
                 break;
@@ -145,17 +146,43 @@ public class PlaneLandingManager : MonoBehaviour
 
     void GenerateGeometry()
     {
+        // Find the objects that are to be added to the geometry scene
+        List<GeometryObject> objectsToAdd = gameData.geometry.geometryObjects[ObjectAction.Add];
+
+        if (objectsToAdd == null)
+        {
+            Debug.LogError("No objects to add to the scene.");
+            return;
+        }
+
+        // Find airplane and runway objects by their tag
+        GeometryObject airplaneObj = objectsToAdd.Find(obj => obj.tag == Tag.Airplane);
+        GeometryObject runwayObj = objectsToAdd.Find(obj => obj.tag == Tag.Runway);
+        Debug.Log("airplane position count: " + airplaneObj.iconData.position.Count);
+        Debug.Log("runway postion count: " + runwayObj.iconData.position.Count);
+
+        if (airplaneObj == null || runwayObj == null)
+        {
+            Debug.LogError("Airplane or runway object not found in geometry data.");
+            return;
+        }
+
         Vector3 planePos = new Vector3(
-            gameData.geometry.airplane.initial_position[0],
-            gameData.geometry.airplane.initial_position[1],
+            airplaneObj.iconData.position[0],
+            airplaneObj.iconData.position[1],
             0
         );
 
+        Debug.Log("Airplane position: " + airplaneObj.iconData.position[0] + " " + airplaneObj.iconData.position[1]);
+        float planeRot = airplaneObj.iconData.rotation;
+
         Vector3 runwayPos = new Vector3(
-            gameData.geometry.runway.initial_position[0],
-            gameData.geometry.runway.initial_position[1],
+            runwayObj.iconData.position[0],
+            runwayObj.iconData.position[1],
             0
         );
+        Debug.Log("Runway position: " + runwayObj.iconData.position[0] + " " + runwayObj.iconData.position[1]);
+        float runwayRot = runwayObj.iconData.rotation;
 
         List<Vector3> objectsPos = new List<Vector3> { planePos, runwayPos };
 
@@ -167,8 +194,8 @@ public class PlaneLandingManager : MonoBehaviour
             cellSize = gridComponent.getCellSize();
 
             // Generate Plane and Runway
-            runwayInstance = gridComponent.GenerateObject(this.gameObject, runwayPos, runwayPrefab, gameData.geometry.runway.rotation);
-            airplaneInstance = gridComponent.GenerateObject(this.gameObject, planePos, airplanePrefab, gameData.geometry.airplane.rotation);
+            runwayInstance = gridComponent.GenerateObject(this.gameObject, runwayPos, runwayPrefab, runwayRot);
+            airplaneInstance = gridComponent.GenerateObject(this.gameObject, planePos, airplanePrefab, planeRot);
         }
         else
         {
@@ -177,12 +204,12 @@ public class PlaneLandingManager : MonoBehaviour
     }
 
 
-    /////////////////////////////// SELECT TRANSFORM PHASE ///////////////////////////////
+    /////////////////////////////// SELECT TRANSFORM STEP ///////////////////////////////
 
-    void SelectTransformationPhase(PlaneLandingData.Phase phase)
+    void SelectTransformationStep(PlaneLandingData.Step step)
     {
         // Edit Teacher Message 
-        teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = step.teacherMessage;
 
         ConfirmButton.SetActive(false);
         ContinueButton.SetActive(false);
@@ -196,15 +223,15 @@ public class PlaneLandingManager : MonoBehaviour
             Destroy(child.gameObject);
         }
 
-        // Add option buttons
-        foreach (PlaneLandingData.Option option in phase.options)
+        // Add answer buttons
+        foreach (var option in step.options)
         {
             GameObject button = Instantiate(optionButtonPrefab, optionsPanel.transform);
             var buttonText = button.GetComponentInChildren<TMP_Text>();
-            buttonText.text = option.text;
-            button.GetComponent<Button>().onClick.AddListener(() => HandleOptionSelected(option.id));
+            buttonText.text = option.answer.text;
+            button.GetComponent<Button>().onClick.AddListener(() => HandleOptionSelected(option.answer.id));
 
-            if (option.correct)
+            if (option.answer.isCorrect)
             {
                 totalCorrectAnswers++;
             }
@@ -216,17 +243,17 @@ public class PlaneLandingManager : MonoBehaviour
     public void HandleOptionSelected(string optionId)
     {
         // Find the selected option
-        PlaneLandingData.Phase currentPhase = gameData.phases[currentPhaseIndex];
-        PlaneLandingData.Option selectedOption = currentPhase.options.Find(o => o.id == optionId);
+        PlaneLandingData.Step currentStep = gameData.steps[currentStepIndex];
+        var selectedOption = currentStep.options.Find(option => option.answer.id == optionId);
         if (selectedOption == null) return;
 
         // Show feedback
-        teacherMessage.GetComponentInChildren<TMP_Text>().text = selectedOption.feedback;
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = selectedOption.answer.feedback;
 
         // Find and update the button visually
         Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>(); //rename to clickedButton
 
-        if (selectedOption.correct)
+        if (selectedOption.answer.isCorrect)
         {
             // Set Navigation and Confirmation Buttons
             ConfirmButton.SetActive(true);
@@ -250,7 +277,7 @@ public class PlaneLandingManager : MonoBehaviour
         clickedButton.GetComponent<Button>().interactable = false;
 
         // Disable other buttons if single choice
-        if (currentPhase.selection_type == "single" && selectedOption.correct)
+        if (currentStep.selection_type == "single" && selectedOption.answer.isCorrect)
         {
             foreach (Transform btn in optionsPanel.transform)
             {
@@ -303,8 +330,8 @@ public class PlaneLandingManager : MonoBehaviour
         }
     }
 
-    /////////////////////////////// APPLY TRANSFORM PHASE ///////////////////////////////
-    void ApplyTransformationPhase(PlaneLandingData.Phase phase)
+    /////////////////////////////// APPLY TRANSFORM STEP ///////////////////////////////
+    void ApplyTransformationStep(PlaneLandingData.Step step)
     {
         ConfirmButton.SetActive(false);
         ContinueButton.SetActive(false);
@@ -316,31 +343,28 @@ public class PlaneLandingManager : MonoBehaviour
         }
 
         // Update teacher message
-        teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = step.teacherMessage;
 
 
         // Display the parameter question and options
-        var transformation = phase.transformation;
-        string transformationType = transformation.type;
-        var parameter = transformation.parameter;
+        /*var transformation = step.transformation;
+        TransformationType transformationType = transformation.type;
+        var parameter = transformation.parameters[0]; // TODO extend for transformations with more than one parameter
 
-        // Show the parameter question
-        teacherMessage.GetComponentInChildren<TMP_Text>().text = parameter.question;
-
-        if (parameter.options.Count == 0)
+        if (step.options.Count == 0)
         {
             // This operation does not need any parameter --> execute the transformation directly
-            ApplyTransformationToAirplane(transformationType, parameter.parameter_type);
-        }
+            ApplyTransformationToAirplane(transformation);
+        }*/
 
-        foreach (var option in parameter.options)
+        foreach (var option in step.options)
         {
             GameObject button = Instantiate(optionButtonPrefab, optionsPanel.transform);
             var btnText = button.GetComponentInChildren<TMP_Text>();
-            btnText.text = option.text;
+            btnText.text = option.answer.text;
 
-            bool isCorrect = option.correct;
-            string feedback = option.feedback;
+            bool isCorrect = option.answer.isCorrect;
+            string feedback = option.answer.feedback;
 
             button.GetComponent<Button>().onClick.AddListener(() =>
             {
@@ -353,7 +377,7 @@ public class PlaneLandingManager : MonoBehaviour
 
                 if (isCorrect)
                 {
-                    ApplyTransformationToAirplane(transformationType, parameter.parameter_type, option);
+                    ApplyTransformationToAirplane(option.transformation);
 
                     // Disable all buttons after correct selection
                     foreach (Transform btn in optionsPanel.transform)
@@ -366,22 +390,22 @@ public class PlaneLandingManager : MonoBehaviour
                 else
                 {
                     clickedButton.interactable = false;
-                    StartCoroutine(WrongAnswerAnimation(transformationType, parameter.parameter_type, option, 1.5f));
+                    StartCoroutine(WrongAnswerAnimation(option.transformation, 1.5f));
                 }
             });
         }
     }
 
 
-    void ApplyTransformationToAirplane(string transformationType, string parameterType, PlaneLandingData.ParameterOption parameterOption = null, bool correct = true, bool inverse = false) // TODO pripaadne zmenit na ApplyTransformation a brat argument GameObjectu
+    void ApplyTransformationToAirplane(TransformationData transformation, bool correctAnswer = true, bool inverse = false) // TODO pripaadne zmenit na ApplyTransformation a brat GameObject z transformation.objectId
     { // TODO refactor so that the matrix is in separate function
         if (airplaneInstance == null) return;
 
         float[,] matrix = new float[3, 3];
 
-        switch (transformationType)
+        switch (transformation.type)
         {
-            case "identity":
+            case TransformationType.Identity:
                 Debug.Log("Identity -> no action needed");
 
                 matrix = new float[,] {
@@ -391,31 +415,28 @@ public class PlaneLandingManager : MonoBehaviour
                 };
 
                 break;
-            case "rotation":
-                if (parameterType == "angle")
-                {
-                    float angle = parameterOption.angle;
-                    if (inverse) { angle *= -1; }
-                    airplaneInstance.transform.Rotate(Vector3.forward, angle);
-                    // TODO maybe then some lerp for the rotation to animate it
-                    Debug.Log($"Rotated airplane by {angle} degrees");
+            case TransformationType.Rotation:
+                float angle = transformation.parameters[0];
+                if (inverse) { angle *= -1; }
+                airplaneInstance.transform.Rotate(Vector3.forward, angle);
+                // TODO maybe then some lerp for the rotation to animate it
+                Debug.Log($"Rotated airplane by {angle} degrees");
 
 
-                    float radians = angle * Mathf.Deg2Rad;
-                    float cos = Mathf.Cos(radians);
-                    float sin = Mathf.Sin(radians);
+                float radians = angle * Mathf.Deg2Rad;
+                float cos = Mathf.Cos(radians);
+                float sin = Mathf.Sin(radians);
 
-                    matrix = new float[,] {
+                matrix = new float[,] {
                     { cos, -sin, 0 },
                     { sin,  cos, 0 },
                     {  0 ,   0 , 1 }
                     };
-                }
                 break;
 
-            case "translation":
+            case TransformationType.Translation:
                 // You can add logic to use a predefined direction vector
-                List<float> vector = parameterOption.vector2D; // TODO maybe change type 
+                List<float> vector = transformation.parameters; // TODO maybe change type 
                 Vector3 translation = new Vector3(vector[0], vector[1], 0) * cellSize;
                 if (inverse) { translation *= -1; }
                 Debug.Log($"Translated airplane by {translation.x} {translation.y}.");
@@ -429,17 +450,17 @@ public class PlaneLandingManager : MonoBehaviour
 
                 break;
 
-            case "scale":
+            case TransformationType.Scaling:
                 // Handle uniform or non-uniform scaling
                 // TODO
                 break;
 
             default:
-                Debug.LogWarning("Unhandled transformation type: " + transformationType);
+                Debug.LogWarning("Unhandled transformation type: " + transformation.type);
                 break;
         }
 
-        if (correct)
+        if (correctAnswer)
         {
             // Update the matrices
             matrixDisplayText.text = FormatMatrix3x3(matrix);
@@ -450,28 +471,28 @@ public class PlaneLandingManager : MonoBehaviour
         {
             matrixDisplayText.text = "";
         }
-        transformNameText.text = transformationType;
+        transformNameText.text = transformation.type.ToString();
         cumulativeMatrixDisplayText.text = FormatMatrix3x3(cumulativeMatrix);
 
 
 
     }
 
-    private IEnumerator WrongAnswerAnimation(string transformationType, string parameterType, PlaneLandingData.ParameterOption parameterOption = null, float seconds = 2f)
+    private IEnumerator WrongAnswerAnimation(TransformationData transformation, float seconds = 2f)
     {
         bool correctness = false;
         bool inverse = true;
-        ApplyTransformationToAirplane(transformationType, parameterType, parameterOption, correctness, !inverse);
+        ApplyTransformationToAirplane(transformation, correctness, !inverse);
         yield return new WaitForSeconds(seconds);
-        ApplyTransformationToAirplane(transformationType, parameterType, parameterOption, correctness, inverse); // wrong answer --> inverse operation
+        ApplyTransformationToAirplane(transformation, correctness, inverse); // wrong answer --> inverse operation
 
     }
 
-    /////////////////////////////// FINAL PHASE ///////////////////////////////
+    /////////////////////////////// FINAL STEP ///////////////////////////////
 
-    private void FinalFeedbackPhase(PlaneLandingData.Phase phase)
+    private void FinalFeedbackStep(PlaneLandingData.Step step)
     {
-        teacherMessage.GetComponentInChildren<TMP_Text>().text = phase.description;
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = step.teacherMessage;
         ConfirmButton.SetActive(false);
         ContinueButton.SetActive(true);
     }
@@ -518,5 +539,5 @@ public class PlaneLandingManager : MonoBehaviour
 
 
 // OPTIONAL:
-// After applying transforamtion phase show buttons for "continue" and "restart" or "go back" in case he notices he made a mistake
+// After applying transforamtion step show buttons for "continue" and "restart" or "go back" in case he notices he made a mistake
 // Load airplane and runway from the path in json file

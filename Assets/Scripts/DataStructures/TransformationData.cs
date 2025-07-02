@@ -8,7 +8,7 @@ public class TransformationData
 {
     public string id;
     public string objectId; // The ID of the object this transformation applies to
-    public TransformationType transformationType;
+    public TransformationType type;
     public List<float> parameters; // Parameters for the transformation, e.g., [tx, ty] for translation, [angle] for rotation, [a, b, c, d] for matrix [[a, b], [c, d]], etc.
     public ReflectionData reflectionData; // Optional: for reflection transformations
     public string trajectoryCurveDefinition; // Optional: for trajectory-based transformations
@@ -17,6 +17,7 @@ public class TransformationData
 
 public enum TransformationType
 {
+    Identity,
     Translation, // Need a vector for translation
     Rotation, // Need an angle in degrees for rotation
     Scaling, // Need a vector for scaling (x, y)

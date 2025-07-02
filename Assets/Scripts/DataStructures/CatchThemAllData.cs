@@ -17,7 +17,7 @@ public class CatchThemAllData
         public string section; // e.g., "dialog", "grid", "table", "matrix"
         public string speaker;
         public string text;
-        public string interaction; // "continue", "multiple_choice", "launch"
+        public string interaction; // "continue", "multiple_choice", "launch" // TODO use AcivityTypes
 
         // Optional fields
         public List<SelectOption> options; // only for interaction "select"

@@ -9,22 +9,19 @@ public class GeometrySceneData
     public bool isNewScene = true; // If false, it means we are using the previous scene and just adding new objects to it / removing some objects
                                    // If true, it means we are creating a new scene from scratch according to the properties and actions below
     public GridProperties properties;
-    public List<GeometryData> geometryData; // List of actions to perform on the scene, e.g. add, remove, show, hide objects
+    public Dictionary<ObjectAction, List<GeometryObject>> geometryObjects;
 
 }
 
 
 [System.Serializable]
-public class GridProperties
+public class GridProperties // TODO implement all this
 {
-    public List<float> origin = new List<float> { 0f, 0f };
+    public List<float> origin;
     public bool showGridLines = true;
     public bool showAxes = true;
     public bool showNumbers = true;
-    public List<List<float>> basisVectors = new List<List<float>> {
-        new List<float> { 1f, 0f }, // x-axis
-        new List<float> { 0f, 1f }  // y-axis
-    };
+    public List<List<float>> basisVectors;
     public float cellSize = 1.0f;
     public int gridExtent = 10;
 
@@ -34,16 +31,16 @@ public class GridProperties
     // public int dimensions = 2; // 2D or 3D 
 }
 
-[System.Serializable]
+/*[System.Serializable]
 public class GeometryData
 {
     public GeometryActionType action; // Specifies the type of action to perform on the scene
     public List<GeometryObject> newObjects; // for 'add' action
     public List<string> removeObjectIds; // for 'remove' action. List of IDs of objects that should be permanently removed from the scene (not necessary, but useful for optimization)
     public List<string> showObjectIds; // for 'show' action. List of IDs of objects that should be shown in the scene
-}
+}*/
 
-public enum GeometryActionType
+public enum ObjectAction
 {
     Add,
     Remove,
@@ -55,10 +52,9 @@ public enum GeometryActionType
 public class GeometryObject
 {
     public string id;
+    public Tag tag;
     public GeometryObjectType objectType;
-    public List<float> position = new List<float> { 1f, 1f }; // TODO extendable to 3D, but not implemented yet
-    public float rotation = 0f;
-    public List<float> scale = new List<float> { 1f, 1f };
+
     // TODO public string color = "white";
 
     // Shape-specific data (nullable / optional)
@@ -96,6 +92,7 @@ public enum GeometryObjectType
 [System.Serializable]
 public class PointData
 {
+    public List<float> position; // TODO extendable to 3D, but not implemented yet
     public string label = "";             // Optional label, like "A", "P", etc.
     public bool draggable = false;        // Can the user move this point?
     public bool highlight = false;        // Visually emphasize the point
@@ -114,7 +111,7 @@ public class LineData
 [System.Serializable]
 public class CircleData
 {
-    public List<float> center = new List<float> { 1f, 1f };
+    public List<float> center;
     public float radius = 1f;
     public bool filled = true;
 }
@@ -129,7 +126,9 @@ public class PolygonData
 [System.Serializable]
 public class VectorData
 {
-    public List<float> direction; // e.g., (1, -2)
+    //public List<float> direction; // e.g., (1, -2) // this might be impractical representation
+    public List<float> pointA;
+    public List<float> pointB;
     public bool showComponents = true;
     public bool normalize = false; // show only direction, ignore magnitude
     public string label = "";
@@ -140,12 +139,21 @@ public class VectorData
 public class IconData
 {
     public string iconName; // e.g. "rocket", "star", "meteor"
-    public float size = 1f; // Scale factor for the icon
     public string color = "white"; // Color of the icon, e.g. "red", "blue"
-    public List<float> position = new List<float> { 0f, 0f }; // Position in the grid
+    public List<float> position; // Position in the grid
     public float rotation = 0f; // Rotation angle in degrees
+    public List<float> scale;
 }
 
+[System.Serializable]
+public enum Tag
+{
+    Airplane,
+    Runway,
+    Rocket,
+    Star,
+    Meteor
+}
 
 [System.Serializable]
 public class FunctionData
@@ -170,8 +178,3 @@ public enum FunctionUsage
     // AnimateGraph,     // Animate something like growth, area under curve
     // InteractiveInput  // User has to input or manipulate the function
 }
-
-
-/*
-Now that we have the structure for geometry data models, what about making structure for the 5 games (math guide, platformer, guess what, plane landing and catch them all). Platformer is very simple, because it consist only from questions and answers and optional image or a table, but I'm thinking that it could be beneficial if I could also show functions in the platformer game, so I guess it should be possible to use GeometrySceneData in Platformer game too. The Guess What game should be also very simple, cause it is only a dialog message with yes or no questions and optionally also image/table/geometry. On the other hand in Math guide should be all the components we have (geometry, question, images, links, flashcards, matching pairs...). And now that I'm thinking about Plane Landing and Catch Them All I'm realizing that even though both of them should consist of mainly geometry, it would be beneficial to program the game so that it is in the form of dialog with adding new messages (same as math guide does) and then when we get to the scene with the grid and plane+runway / rocket+stars, all interactions happen within that grid and then when the interactions with the grid are done (e.g. plane landed correctly) it continues as a dialog (scroll view). That way the students will always have the possibility to scroll back up and view the task. So I guess the Plane Landing game is in a sense an extension of the math guide, because there is the extra part about having a task to land on runway (similary the catch them all is extension of math guide, where the extra part is to animate the flight of the rocket and collect the stars on the trajectory)
-*/

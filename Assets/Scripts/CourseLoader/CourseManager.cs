@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine.SceneManagement;
 using System.IO;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 [System.Serializable]
 public class CourseIndex
@@ -81,7 +82,7 @@ public class CourseManager : MonoBehaviour
             if (!File.Exists(indexPath)) continue;
 
             string json = File.ReadAllText(indexPath);
-            CourseIndex course = JsonUtility.FromJson<CourseIndex>(json);
+            CourseIndex course = JsonConvert.DeserializeObject<CourseIndex>(json);
             loadedCourses.Add((courseDir, course));
 
             // Create button
@@ -113,7 +114,7 @@ public class CourseManager : MonoBehaviour
             if (!File.Exists(chapterIndexPath)) continue;
 
             string json = File.ReadAllText(chapterIndexPath);
-            ChapterIndex chapter = JsonUtility.FromJson<ChapterIndex>(json);
+            ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(json);
 
             GameObject btn = Instantiate(chapterButtonPrefab, courseListParent.transform);
             btn.GetComponentInChildren<TMP_Text>().text = chapter.chapterName;
@@ -145,7 +146,7 @@ public class CourseManager : MonoBehaviour
             if (!File.Exists(blockIndexPath)) continue;
 
             string json = File.ReadAllText(blockIndexPath);
-            BlockIndex block = JsonUtility.FromJson<BlockIndex>(json);
+            BlockIndex block = JsonConvert.DeserializeObject<BlockIndex>(json);
 
             foreach (var lecture in block.lectures)
             {

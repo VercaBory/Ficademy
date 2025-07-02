@@ -1,0 +1,137 @@
+{
+  "game": {
+    "level": 1,
+    "title": "Airplane Landing Challenge",
+    "description": "Help the airplane land on the runway by figuring out and applying the right transformations.",
+    "instructions": "Select the necessary transformations and then apply them correctly to land the airplane."
+  },
+  "geometry": {
+    "airplane": {
+      "initial_position": [
+        0,
+        0
+      ]
+    },
+    "runway": {
+      "initial_position": [
+        4,
+        5
+      ],
+      "rotation": 30
+    }
+  },
+  "phases": [
+    {
+      "phase_type": "select_transformations",
+      "description": "Choose all the transformations that you think are necessary to land the airplane.",
+      "options": [
+        {
+          "id": "rotation",
+          "text": "Rotation",
+          "correct": true,
+          "feedback": "Correct, you will need to rotate the airplane."
+        },
+        {
+          "id": "translation",
+          "text": "Translation",
+          "correct": true,
+          "feedback": "Correct, you will need to move the airplane."
+        },
+        {
+          "id": "scaling",
+          "text": "Scaling",
+          "correct": false,
+          "feedback": "Scaling is not needed here."
+        },
+        {
+          "id": "reflection",
+          "text": "Reflection",
+          "correct": false,
+          "feedback": "Reflection is not needed here."
+        }
+      ],
+      "selection_type": "multiple"
+    },
+    {
+      "phase_type": "apply_transformation",
+      "description": "Apply the first transformation.",
+      "transformation": {
+        "type": "rotation",
+        "parameter": {
+          "parameter_type": "angle",
+          "question": "What angle should you rotate?",
+          "options": [
+            {
+              "id": "angle_30",
+              "text": "30°",
+              "angle": 30,
+              "correct": true,
+              "feedback": "Correct, 30 degrees rotation is needed."
+            },
+            {
+              "id": "angle_45",
+              "text": "45°",
+              "angle": 45,
+              "correct": false,
+              "feedback": "Too much rotation, try again."
+            },
+            {
+              "id": "angle_60",
+              "text": "60°",
+              "angle": 60,
+              "correct": false,
+              "feedback": "Too much rotation, try again."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase_type": "apply_transformation",
+      "description": "Apply the second transformation.",
+      "transformation": {
+        "type": "translation",
+        "parameter": {
+          "parameter_type": "vector",
+          "question": "What vector should you translate by?",
+          "options": [
+            {
+              "id": "vector_4_5",
+              "text": "(4, 5)",
+              "vector2D": [
+                4,
+                5
+              ],
+              "correct": true,
+              "feedback": "Correct, you should translate by (4,5)."
+            },
+            {
+              "id": "vector_5_5",
+              "text": "(5, 5)",
+              "vector2D": [
+                5,
+                5
+              ],
+              "correct": false,
+              "feedback": "Too far to the right, try again."
+            },
+            {
+              "id": "vector_3_4",
+              "text": "(3, 4)",
+              "vector2D": [
+                3,
+                4
+              ],
+              "correct": false,
+              "feedback": "Not far enough, try again."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase_type": "final_feedback",
+      "description": "Excellent! You landed the airplane safely."
+    }
+  ]
+}

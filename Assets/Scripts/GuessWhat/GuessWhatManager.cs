@@ -4,6 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.IO;
+using Newtonsoft.Json;
+
 
 public class GuessWhatManager : MonoBehaviour
 {
@@ -221,7 +223,7 @@ public class GuessWhatManager : MonoBehaviour
     {
         public static T FromJson<T>(string json)
         {
-            return JsonUtility.FromJson<T>(json);
+            return JsonConvert.DeserializeObject<T>(json);
         }
     }
 }

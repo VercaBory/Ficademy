@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System.IO;
+
 
 public class QuestionManager : MonoBehaviour
 {
@@ -30,14 +30,9 @@ public class QuestionManager : MonoBehaviour
     {
         if (data == null)
         {
-            Debug.LogError("Question data is empty. Loading dummy data file.");
-            //string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-vertical.json");
-            //string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-horizontal.json");
-            string path = Path.Combine(Application.streamingAssetsPath, "multipleChoice-dummy-grid.json");
-            string json = File.ReadAllText(path);
-            data = JsonUtility.FromJson<MultipleChoiceQuestion>(json);
+            Debug.LogError("Question data is empty.");
+            return;
         }
-
 
         // Set the question text
         //questionText.text = data.question;
@@ -46,58 +41,7 @@ public class QuestionManager : MonoBehaviour
         answers = data.answers;
 
         CreateButtonsInGrid(2, 2);
-
-        // Dynamically set layout group based on the layout type from the JSON
-        // SetLayoutGroup(data.layout, data.gridRows, data.gridColumns);
-
-        // Create buttons based on the layout type
-        /*if (data.layout == "vertical")
-        {
-            CreateButtonsVertically();
-        }
-        else if (data.layout == "horizontal")
-        {
-            CreateButtonsHorizontally();
-        }
-        else if (data.layout == "grid")
-        {
-            CreateButtonsInGrid(data.gridRows, data.gridColumns);
-        }*/
     }
-
-    /*void SetLayoutGroup(string layoutType, int rows = 0, int columns = 0)
-    {
-        // Remove any existing layout group components (if any)
-        var existingLayout = answersParent.GetComponent<LayoutGroup>();
-        if (existingLayout != null)
-        {
-            Destroy(existingLayout);
-        }
-
-        // Add the appropriate layout group based on the layout type
-        if (layoutType == "vertical")
-        {
-            var verticalLayout = answersParent.gameObject.AddComponent<VerticalLayoutGroup>();
-            verticalLayout.spacing = 20;
-            verticalLayout.childForceExpandWidth = true;
-        }
-        else if (layoutType == "horizontal")
-        {
-            var horizontalLayout = answersParent.gameObject.AddComponent<HorizontalLayoutGroup>();
-            horizontalLayout.spacing = 20;
-            horizontalLayout.childForceExpandHeight = false; 
-            horizontalLayout.childAlignment = TextAnchor.UpperCenter; // Center the buttons horizontally
-        }
-        else if (layoutType == "grid")
-        {
-            var gridLayout = answersParent.gameObject.AddComponent<GridLayoutGroup>();
-            gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            gridLayout.constraintCount = columns;  // Use the columns defined in JSON
-            gridLayout.cellSize = new Vector2(300, 69);
-            gridLayout.spacing = new Vector2(10, 10);
-            gridLayout.childAlignment = TextAnchor.UpperCenter;
-        }
-    }*/
 
     void CreateButtonsVertically()
     {
@@ -117,7 +61,7 @@ public class QuestionManager : MonoBehaviour
         {
             var button = Instantiate(answerButtonPrefab, verticalLayoutObject.transform);
             var text = button.GetComponentInChildren<TMP_Text>();
-            text.text = answer.answerText;
+            text.text = answer.text;
             button.GetComponent<Button>().onClick.AddListener(() => OnAnswerSelected(answer));
         }
     }
@@ -140,7 +84,7 @@ public class QuestionManager : MonoBehaviour
         {
             var button = Instantiate(answerButtonPrefab, horizontalLayoutObject.transform);
             var text = button.GetComponentInChildren<TMP_Text>();
-            text.text = answer.answerText;
+            text.text = answer.text;
             button.GetComponent<Button>().onClick.AddListener(() => OnAnswerSelected(answer));
         }
     }
@@ -172,7 +116,7 @@ public class QuestionManager : MonoBehaviour
 
                 var button = Instantiate(answerButtonPrefab, gridLayoutObject.transform);
                 var text = button.GetComponentInChildren<TMP_Text>();
-                text.text = answer.answerText;
+                text.text = answer.text;
                 button.GetComponent<Button>().onClick.AddListener(() => OnAnswerSelected(answer));
 
                 index++;
@@ -184,10 +128,6 @@ public class QuestionManager : MonoBehaviour
     void OnAnswerSelected(Answer selectedAnswer)
     {
         Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
-
-        /*GameObject newPrefab = selectedAnswer.isCorrect ? correctAnswerPrefab : wrongAnswerPrefab;
-
-        ReplaceWithPrefab(clickedButton, newPrefab);*/
 
         if (selectedAnswer.isCorrect)
         {
