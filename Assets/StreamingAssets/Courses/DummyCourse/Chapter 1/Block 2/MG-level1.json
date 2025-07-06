@@ -144,8 +144,19 @@
         "type": "text",
         "speaker": "teacher",
         "message": "True or False: 13 - 6 = 8.",
-        "interaction": "yesno",
-        "correctAnswer": "no"
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "text": "True",
+                    "isCorrect": false
+                },
+                {
+                    "text": "False",
+                    "isCorrect": true
+                }
+            ]
+        }
     },
     {
         "type": "text",
@@ -191,8 +202,19 @@
         "type": "text",
         "speaker": "teacher",
         "message": "Is 18 greater than 15?",
-        "interaction": "YesNo",
-        "correctAnswer": "yes"
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "text": "yes",
+                    "isCorrect": true
+                },
+                {
+                    "text": "no",
+                    "isCorrect": false
+                }
+            ]
+        }
     },
     {
         "type": "text",

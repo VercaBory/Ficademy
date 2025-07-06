@@ -65,24 +65,11 @@ public class Pair
 }
 
 [System.Serializable]
-public class YesNoQuestion
+public class YesNoQuestion // primarili used for GuessWhat, for other complex games use MultipleChoiceOptions with two answers
 {
     public string questionText;
     public YesNoAnswer correctAnswer; // Only Yes, No, 0, or 1 allowed
-    public string correctiveFeedback; // TODO rename to feedback, even though it's always corrective feedback
-
-    // Checks if the provided answer string matches the correct answer, case-insensitive
-    /*public bool IsCorrect(string answer)
-    {
-        if (string.IsNullOrWhiteSpace(answer))
-            return false;
-
-        answer = answer.Trim().ToLowerInvariant();
-        if (correctAnswer == YesNoAnswer.Yes)
-            return answer == "yes" || answer == "1";
-        else
-            return answer == "no" || answer == "0";
-    }*/
+    public string correctiveFeedback;
 }
 
 public enum YesNoAnswer

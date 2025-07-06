@@ -28,10 +28,10 @@ public class MathGuideManager : MonoBehaviour
     public Transform messageContainer;
     public ScrollRect scrollRect;
 
-    [Header("Activities Settings")]
-    public QuestionManager questionManager; // TODO remove this
+    [Header("Activities Managers")]
 
     public MultipleChoiceManager multipleChoiceManager;
+    public YesNoQuestionManager yesNoQuestionManager;
 
     private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
 
@@ -73,7 +73,7 @@ public class MathGuideManager : MonoBehaviour
             AddMessage(step.message, step.speaker);
             yield return new WaitForSeconds(0.5f);
             SpawnInteraction(step);
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(0.5f);
 
             yield return new WaitUntil(() => !awaitingResponse);
             currentStep++;
@@ -103,16 +103,14 @@ public class MathGuideManager : MonoBehaviour
     }
 
     void SpawnInteraction(MathGuideData.Step step)
-    {   // TODO refactor this
-        // probably
-        Debug.Log("Spawning interaction: " + step.interaction.ToString());
+    {
         awaitingResponse = true;
 
         switch (step.interaction)
         {
-            case Interaction.YesNo:
+            /*case Interaction.YesNo:
                 InstantiateYesNo(step);
-                break;
+                break;*/ // NOTE: this is not necessary inside math guide, better to just use multiple choice with two options
 
             case Interaction.MultipleChoice:
                 InstantiateMultipleChoice(step);
@@ -126,33 +124,24 @@ public class MathGuideManager : MonoBehaviour
                 InstantiateFlashcard(step);
                 break;
 
-            /*case "function":
-                InstaniateFunction(step);
-                break;*/
-            // TODO 
-
             case Interaction.Continue:
                 InstantiateContinue();
                 break;
 
+            // TODO geometry, transformation, table, image, link but they are activities not interactions!
+
             default:
                 Debug.LogWarning("Unknown type of interaction");
+                awaitingResponse = false;
                 break;
 
         }
         Debug.Log("Interaction spawned");
     }
 
-    void InstantiateYesNo(MathGuideData.Step step)
-    {
-        var buttons = Instantiate(yesNoButtonsPrefab, messageContainer);
-        buttons.transform.Find("YesButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("yes" == step.yesNoAnswer ? true : false, step));
-        buttons.transform.Find("NoButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("no" == step.yesNoAnswer ? true : false, step));
-        StartCoroutine(ScrollToBottom());
-    }
-
     void InstantiateMultipleChoice(MathGuideData.Step step)
     {
+        // Setup the multiple choice options
         var panel = Instantiate(multipleChoicePrefab, messageContainer);
         multipleChoiceManager.Setup(
             step.multipleChoice,
@@ -174,26 +163,16 @@ public class MathGuideManager : MonoBehaviour
         var matchUI = panel.GetComponentInChildren<PairMatching>();
         matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
-            AddMessage("All pairs matched!", "assistant");
+            AddMessage("All pairs matched!", "assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
             awaitingResponse = false;
         });
 
         StartCoroutine(ScrollToBottom());
     }
 
-    void InstantiateFlashcard(MathGuideData.Step step) // TODO 
+    void InstantiateFlashcard(MathGuideData.Step step)
     {
-        /*var flashcard = Instantiate(flashcardPrefab, messageContainer);
-        var tmp = flashcard.GetComponentInChildren<TextMeshProUGUI>();
-        tmp.text = step.flashcard.front;
-
-        Button flip = flashcard.GetComponentInChildren<Button>();
-        flip.onClick.AddListener(() => tmp.text = tmp.text == step.flashcard.front ? step.flashcard.back : step.flashcard.front);
-
-        StartCoroutine(ScrollToBottom());
-        awaitingResponse = false;*/
-
-        var panel = Instantiate(flashcardPrefab, messageContainer); // Or wherever you place it
+        var panel = Instantiate(flashcardPrefab, messageContainer);
         var flashcardUI = panel.GetComponentInChildren<FlashCardsManager>();
         flashcardUI.Setup(step, () =>
         {
@@ -218,94 +197,6 @@ public class MathGuideManager : MonoBehaviour
 
         StartCoroutine(ScrollToBottom());
     }
-
-    void InstaniateFunction(MathGuideData.Step step)
-    {
-
-        //Debug.Log("Function interaction: " + step.type);
-        //AddMessage("Function interaction not implemented yet.", "assistant");
-        /*var graph = Instantiate(functionGraphPrefab, messageContainer);
-        var graphHandler = graph.GetComponentInChildren<GraphHandler>();
-        graphHandler.Initialize();
-        graphHandler.AddFunction(step.functionDefinition);
-        awaitingResponse = false;*/
-
-        // TODO InstantiateContinue();
-    }
-
-    void HandleAnswer(bool isCorrect, MathGuideData.Step step) // TODO move this into QuestionManager
-    {
-        //AddMessage(answer, "student"); // NOTE: tohle mozna ani nechceme a misto toho bychom tam mohli nechat ta tlacitka s oznacenou spravnou odpovedi
-        /*if (isCorrect)
-        {
-            Debug.Log("Correct answer!");
-            awaitingResponse = false;
-
-        }
-        else
-        {
-            Debug.Log("Wrong answer!");
-            // TODO add here messages with feedback (load correctiveAnswer from json)
-            // if(step.hasCorrectiveFeedback[index])
-            // {AddMessage("Hmm, not quite. Let's try again.", "assistant");}
-
-        }
-
-        if (step.interaction == "multiple_choice")
-        {
-            Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
-            if (isCorrect)
-            {
-                //clickedButton.GetComponentInChildren<TextMeshProUGUI>().text = step.correctAnswer;
-                //clickedButton.interactable = false;
-                // TODO DisableAllButtons();
-                clickedButton.GetComponent<Image>().color = new Color(120f / 255f, 192f / 255f, 145f / 255f);
-                // TODO iterate through all children and set interactable to false
-            }
-            else
-            {
-                clickedButton.interactable = false; // Disable the button if the answer is wrong
-                // TODO maybe set color to red here instead of within the prefab
-            }
-        }
-
-        if (step.interaction == "yesno")
-        {
-            Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
-            clickedButton.interactable = false;
-            if (isCorrect)
-            {
-                clickedButton.GetComponent<Image>().color = Color.green;
-            }
-            else
-            {
-                clickedButton.GetComponent<Image>().color = Color.red;
-            }
-
-        }*/
-
-        /*
-        if (selectedAnswer.isCorrect)
-        {
-            DisableAllButtons();
-            ReplaceWithPrefab(clickedButton, correctAnswerPrefab); // Use unity button options instead
-            OnCorrectAnswerSelected?.Invoke();
-        } else {
-            clickedButton.interactable = false; // Disable the button if the answer is wrong
-            OnWrongAnswerSelected?.Invoke();
-        }
-        */
-
-    }
-
-    /// ////////////////////////////////////////////////////////
-    // TODO 
-
-    //idealne bych v tehle classe chtela jen neco jako: InstantiateMatchPairs(MathGuideData.Step step) jenom pro InstantiateMultipleChoice
-
-    /// ////////////////////////////////////////////////////////
-
-
 
     private IEnumerator Delay(float seconds = 5f)
     {
