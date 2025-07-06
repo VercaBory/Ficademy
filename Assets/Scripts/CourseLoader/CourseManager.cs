@@ -1,61 +1,43 @@
 using UnityEngine;
 using UnityEngine.UI;
-using System.IO;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine.SceneManagement;
+using System.IO;
+using System.Collections.Generic;
+using Newtonsoft.Json;
 
 [System.Serializable]
-public class CoursesListWrapper
-{
-    public List<CourseFolder> courseFolders;
-}
-
-[System.Serializable]
-public class CourseFolder
-{
-    public string name;
-    public string path;
-}
-
-[System.Serializable]
-public class CourseData
+public class CourseIndex
 {
     public string courseName;
-    public List<ChapterData> chapters;
+    public List<string> chapters;
 }
 
 [System.Serializable]
-public class ChapterData
+public class ChapterIndex
 {
     public string chapterName;
-    public string folderName;
-    public List<BlockData> blocks;
+    public List<string> blocks;
 }
 
 [System.Serializable]
-public class BlockData
+public class BlockIndex
 {
     public string blockName;
-    public string folderName;
-
     public List<LectureMetaData> lectures;
 }
 
 [System.Serializable]
 public class LectureMetaData
 {
-    //public string lectureId; // TODO maybe generate unique IDs for lectures
     public string lectureName;
-    public string jsonFileName;
-
-    public string lectureType; // CatchThemAll, MathGuide, PlaneLanding, GuessWhat, Platformer
+    public string jsonFileName;  // just the file name, e.g. "platformer.json"
+    public string lectureType;
 }
 
 public class CourseManager : MonoBehaviour
 {
-
-    public string coursesListPath = "Courses/CoursesList";
+    public string coursesRootPath = "Courses"; // folder under StreamingAssets
 
     public GameObject courseButtonPrefab;
     public GameObject chapterButtonPrefab;
@@ -63,14 +45,12 @@ public class CourseManager : MonoBehaviour
     public GameObject blockDelimiterPrefab;
     public GameObject courseListParent;
     public GameObject lectureListParent;
-    private List<CourseData> loadedCourses = new();
-
     public GameObject backButton;
 
+    private List<(string path, CourseIndex course)> loadedCourses = new();
 
     void Start()
     {
-        Debug.Log("CourseManager started");
         backButton.SetActive(false);
         LoadCourses();
     }
@@ -79,6 +59,7 @@ public class CourseManager : MonoBehaviour
     {
         courseListParent.SetActive(true);
         lectureListParent.SetActive(false);
+        backButton.SetActive(false);
 
         // Clear UI
         foreach (Transform child in courseListParent.transform)
@@ -87,45 +68,31 @@ public class CourseManager : MonoBehaviour
         }
 
         loadedCourses.Clear();
-        backButton.SetActive(false);
 
-        // Load CoursesList.json
-        string path = Path.Combine(Application.streamingAssetsPath, coursesListPath + ".json");
-        string json = File.ReadAllText(path);
-        var list = JsonUtility.FromJson<CoursesListWrapper>(json);
-
-        foreach (var courseFolder in list.courseFolders)
+        string coursesPath = Path.Combine(Application.streamingAssetsPath, coursesRootPath);
+        if (!Directory.Exists(coursesPath))
         {
-            Debug.Log($"Loading course: {courseFolder.name} from {courseFolder.path}");
-            // Load structure.json for each course
-            string structurePath = Path.Combine(Application.streamingAssetsPath, courseFolder.path, "structure.json");
-            if (!File.Exists(structurePath))
-            {
-                Debug.LogError($"Structure file not found: {structurePath}");
-                continue;
-            }
+            Debug.LogError("Courses folder not found: " + coursesPath);
+            return;
+        }
 
-            string structureJson = File.ReadAllText(structurePath);
-            CourseData course = JsonUtility.FromJson<CourseData>(structureJson);
-            loadedCourses.Add(course);
+        foreach (var courseDir in Directory.GetDirectories(coursesPath)) // TODO maybe eventually add index.json for the course ordering and metadata
+        {
+            string indexPath = Path.Combine(courseDir, "index.json");
+            if (!File.Exists(indexPath)) continue;
+
+            string json = File.ReadAllText(indexPath);
+            CourseIndex course = JsonConvert.DeserializeObject<CourseIndex>(json);
+            loadedCourses.Add((courseDir, course));
 
             // Create button
             GameObject btn = Instantiate(courseButtonPrefab, courseListParent.transform);
-            if (btn == null)
-            {
-                Debug.LogError("Failed to instantiate course button prefab.");
-                continue;
-            }
-            else
-            {
-                Debug.Log("Course button prefab instantiated successfully.");
-            }
             btn.GetComponentInChildren<TMP_Text>().text = course.courseName;
-            btn.GetComponent<Button>().onClick.AddListener(() => ShowChapters(course));
+            btn.GetComponent<Button>().onClick.AddListener(() => ShowChapters(courseDir, course));
         }
     }
 
-    void ShowChapters(CourseData course)
+    void ShowChapters(string coursePath, CourseIndex course)
     {
         courseListParent.SetActive(true);
         lectureListParent.SetActive(false);
@@ -140,16 +107,22 @@ public class CourseManager : MonoBehaviour
         backButton.GetComponent<Button>().onClick.RemoveAllListeners();
         backButton.GetComponent<Button>().onClick.AddListener(() => LoadCourses());
 
-
-        foreach (var chapter in course.chapters)
+        foreach (var chapterFolder in course.chapters)
         {
+            string chapterPath = Path.Combine(coursePath, chapterFolder);
+            string chapterIndexPath = Path.Combine(chapterPath, "index.json");
+            if (!File.Exists(chapterIndexPath)) continue;
+
+            string json = File.ReadAllText(chapterIndexPath);
+            ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(json);
+
             GameObject btn = Instantiate(chapterButtonPrefab, courseListParent.transform);
             btn.GetComponentInChildren<TMP_Text>().text = chapter.chapterName;
-            btn.GetComponent<Button>().onClick.AddListener(() => ShowLectures(chapter, course));
+            btn.GetComponent<Button>().onClick.AddListener(() => ShowLectures(chapterPath, chapter, coursePath));
         }
     }
 
-    void ShowLectures(ChapterData chapter, CourseData course)
+    void ShowLectures(string chapterPath, ChapterIndex chapter, string coursePath)
     {
         courseListParent.SetActive(false);
         lectureListParent.SetActive(true);
@@ -162,18 +135,26 @@ public class CourseManager : MonoBehaviour
         // Show back button and assign event
         backButton.SetActive(true);
         backButton.GetComponent<Button>().onClick.RemoveAllListeners();
-        backButton.GetComponent<Button>().onClick.AddListener(() => ShowChapters(course));
-
+        backButton.GetComponent<Button>().onClick.AddListener(() => ShowChapters(coursePath, loadedCourses.Find(c => c.path == coursePath).course));
 
         for (int i = 0; i < chapter.blocks.Count; i++)
         {
-            var block = chapter.blocks[i];
+            string blockFolder = chapter.blocks[i];
+            string blockPath = Path.Combine(chapterPath, blockFolder);
+            string blockIndexPath = Path.Combine(blockPath, "index.json");
+
+            if (!File.Exists(blockIndexPath)) continue;
+
+            string json = File.ReadAllText(blockIndexPath);
+            BlockIndex block = JsonConvert.DeserializeObject<BlockIndex>(json);
+
             foreach (var lecture in block.lectures)
             {
                 GameObject btn = Instantiate(lectureButtonPrefab, lectureListParent.transform);
                 btn.GetComponentInChildren<TMP_Text>().text = lecture.lectureName;
-                // TODO: Add your lecture start logic here, e.g. btn.GetComponent<Button>().onClick.AddListener(() => StartLecture(lecture));
-                btn.GetComponent<Button>().onClick.AddListener(() => StartLecture(lecture));
+
+                string lectureJsonFullPath = Path.Combine(blockPath, lecture.jsonFileName);
+                btn.GetComponent<Button>().onClick.AddListener(() => StartLecture(lecture, lectureJsonFullPath));
             }
             if (i < chapter.blocks.Count - 1)
             {
@@ -182,12 +163,12 @@ public class CourseManager : MonoBehaviour
         }
     }
 
-    void StartLecture(LectureMetaData lecture)
+    void StartLecture(LectureMetaData lecture, string fullJsonPath)
     {
-        Debug.Log($"Starting lecture: {lecture.lectureName} of type {lecture.lectureType} from {lecture.jsonFileName}");
+        Debug.Log($"Starting lecture: {lecture.lectureName} of type {lecture.lectureType} from {fullJsonPath}");
 
         // Save the file to load
-        LectureSessionManager.jsonToLoad = lecture.jsonFileName;
+        LectureSessionManager.jsonToLoad = fullJsonPath;
 
         // Load scene based on type
         switch (lecture.lectureType)
@@ -207,12 +188,9 @@ public class CourseManager : MonoBehaviour
             case "CatchThemAll":
                 SceneManager.LoadScene("CatchThemAllScene");
                 break;
-            // Add other minigame scenes here
             default:
                 Debug.LogError("Unknown lecture type: " + lecture.lectureType);
                 break;
         }
     }
-
-
 }

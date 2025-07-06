@@ -5,9 +5,12 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+// TODO MathGuideData.Step shouldn't be used here anymore, should be passed just generic Flashcard type
+// TODO move to folder Activities
+
 public class FlashCardsManager : MonoBehaviour
 {
-    public List<MathGuideManager.Flashcard> currentDeck;
+    public List<Flashcard> currentDeck;
     public GameObject flipButton;
     public GameObject backButtonsGroup;
 
@@ -24,7 +27,7 @@ public class FlashCardsManager : MonoBehaviour
 
     private int currentCardIndex = 0;
 
-    private List<MathGuideManager.Flashcard> activeDeck = new List<MathGuideManager.Flashcard>();
+    private List<Flashcard> activeDeck = new List<Flashcard>();
     //public CardAnimator cardAnimator;
     public float slideDuration = 0.5f;  // Duration of the card slide animation
 
@@ -33,16 +36,16 @@ public class FlashCardsManager : MonoBehaviour
 
     //private Vector3 initialPosition;
 
-    public void Setup(MathGuideManager.Step step, Action onComplete)
+    public void Setup(MathGuideData.Step step, Action onComplete)
     {
         onCompleteCallback = onComplete;
         Populate(step.flashcards);
     }
 
-    private void Populate(MathGuideManager.Flashcard[] flashcards)
+    private void Populate(Flashcard[] flashcards)
     {
-        currentDeck = new List<MathGuideManager.Flashcard>(flashcards);
-        activeDeck = new List<MathGuideManager.Flashcard>(currentDeck);
+        currentDeck = new List<Flashcard>(flashcards);
+        activeDeck = new List<Flashcard>(currentDeck);
         currentCardIndex = 0;
         Debug.Log("deck size: " + currentDeck.Count);
         InitializeTopCard();
@@ -84,7 +87,7 @@ public class FlashCardsManager : MonoBehaviour
 
     /*public void SaveProgress() // TODO implement this and use
     {
-        string updatedJson = JsonUtility.ToJson(currentDeck, true);
+        string updatedJson = JsonConvert.SerializeObject(currentDeck, true);
         File.WriteAllText(Application.persistentDataPath + "/flashcards_progress.json", updatedJson);
     }*/
 
@@ -96,6 +99,7 @@ public class FlashCardsManager : MonoBehaviour
         Debug.Log("Initializing top card with index: " + currentCardIndex + currentDeck[0].frontText);
         frontTextUI.text = currentDeck[0].frontText;
         backTextUI.text = currentDeck[0].backText;
+        Debug.Log("flashcard status: " + currentDeck[0].status);
         if (currentDeck.Count > 1)
         {
             nextCardFrontTextUI.text = currentDeck[1].frontText;
@@ -266,7 +270,7 @@ public class FlashCardsManager : MonoBehaviour
         button.interactable = true;
     }
 
-    private void ResetTopCard()
+    private void SetTopCard()
     {
         //currentCard.transform.position = initialPosition; // this won't work within scroll view
         currentCard.transform.position = nextCard.transform.position;
@@ -317,7 +321,7 @@ public class FlashCardsManager : MonoBehaviour
             return;
         }
 
-        ResetTopCard();
+        SetTopCard();
     }
 
     // Simulate showing the next card in the deck
@@ -326,9 +330,11 @@ public class FlashCardsManager : MonoBehaviour
         // Get the next card in the deck and update cardB's text
         if (activeDeck.Count >= 1)
         {
-            var nextCard = activeDeck[(currentCardIndex)];
+            var nextCard = activeDeck[currentCardIndex];
             nextCardFrontTextUI.text = nextCard.frontText;
             nextCardFrontTextUI.gameObject.SetActive(true);
+            Debug.Log("flashcard " + currentCardIndex + " status: " + nextCard.status);
+
         }
         else
         {

@@ -4,6 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.IO;
+using Newtonsoft.Json;
+
 
 public class MathGuideManager : MonoBehaviour
 {
@@ -12,7 +14,7 @@ public class MathGuideManager : MonoBehaviour
     public GameObject asistentMessagePrefab;
     public GameObject userMessagePrefab;
     public GameObject answerButtonPrefab;
-    public GameObject yesNoButtonsPrefab;
+    public GameObject yesNoButtonsPrefab; // TODO tohle dat eventuelne taky do QuestionManageru
     public GameObject multipleChoicePrefab;
     public GameObject matchPairsPrefab;
     public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
@@ -26,41 +28,16 @@ public class MathGuideManager : MonoBehaviour
     public Transform messageContainer;
     public ScrollRect scrollRect;
 
+    [Header("Activities Managers")]
+
+    public MultipleChoiceManager multipleChoiceManager;
+    public YesNoQuestionManager yesNoQuestionManager;
+
     private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
 
-    private List<Step> steps;
+    private List<MathGuideData.Step> steps;
     private int currentStep = 0;
     private bool awaitingResponse = false;
-
-    [System.Serializable]
-    public class Step
-    {
-        public string type;
-        public string speaker;
-        public string message;
-        public string interaction; // options: yesno, multiple_choice, match_pairs, flashcard, continue, function
-        public string correctAnswer;
-        public string[] options;
-        public int correctIndex;
-        public Pair[] pairs; // only interaction=="match_pairs"
-        public Flashcard[] flashcards; // only interaction=="flashcard"
-        public string functionDefinition; // only for interaction=="function".  i.e. x^2 + 3x + 2
-    }
-
-    [System.Serializable]
-    public class Pair
-    {
-        public string left;
-        public string right;
-    }
-
-    [System.Serializable]
-    public class Flashcard
-    {
-        public string frontText;
-        public string backText;
-    }
-    // TODO jdou tyhle typy dat do trid jednotlivych manageru??
 
     void Start()
     {
@@ -79,8 +56,7 @@ public class MathGuideManager : MonoBehaviour
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            steps = JsonUtilityWrapper.FromJsonArray<Step>(json);
-            // TODO use Newtonsoft.Json instead of JsonUtilityWrapper to support more complex JSON structures like nested objects
+            steps = JsonConvert.DeserializeObject<List<MathGuideData.Step>>(json);
         }
         else
         {
@@ -92,12 +68,12 @@ public class MathGuideManager : MonoBehaviour
     {
         while (currentStep < steps.Count)
         {
-            Step step = steps[currentStep];
+            MathGuideData.Step step = steps[currentStep];
 
             AddMessage(step.message, step.speaker);
             yield return new WaitForSeconds(0.5f);
             SpawnInteraction(step);
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(0.5f);
 
             yield return new WaitUntil(() => !awaitingResponse);
             currentStep++;
@@ -126,89 +102,57 @@ public class MathGuideManager : MonoBehaviour
         StartCoroutine(ScrollToBottom());
     }
 
-    void SpawnInteraction(Step step)
+    void SpawnInteraction(MathGuideData.Step step)
     {
-        Debug.Log("Spawning interaction: " + step.interaction);
         awaitingResponse = true;
 
         switch (step.interaction)
         {
-            case "yesno":
+            /*case Interaction.YesNo:
                 InstantiateYesNo(step);
-                break;
+                break;*/ // NOTE: this is not necessary inside math guide, better to just use multiple choice with two options
 
-            case "multiple_choice":
+            case Interaction.MultipleChoice:
                 InstantiateMultipleChoice(step);
                 break;
 
-            case "match_pairs":
+            case Interaction.Pairing:
                 InstantiateMatchPairs(step);
                 break;
 
-            case "flashcard":
+            case Interaction.Flashcards:
                 InstantiateFlashcard(step);
                 break;
 
-            case "function":
-                InstaniateFunction(step);
-                break;
-
-            case "continue":
+            case Interaction.Continue:
                 InstantiateContinue();
                 break;
 
+            // TODO geometry, transformation, table, image, link but they are activities not interactions!
+
             default:
                 Debug.LogWarning("Unknown type of interaction");
+                awaitingResponse = false;
                 break;
 
         }
         Debug.Log("Interaction spawned");
     }
 
-    void InstantiateYesNo(Step step)
+    void InstantiateMultipleChoice(MathGuideData.Step step)
     {
-        var buttons = Instantiate(yesNoButtonsPrefab, messageContainer);
-        buttons.transform.Find("YesButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("yes" == step.correctAnswer ? true : false, step));
-        buttons.transform.Find("NoButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("no" == step.correctAnswer ? true : false, step));
-        StartCoroutine(ScrollToBottom());
+        // Setup the multiple choice options
+        var panel = Instantiate(multipleChoicePrefab, messageContainer);
+        multipleChoiceManager.Setup(
+            step.multipleChoice,
+            (isCorrect) => { awaitingResponse = false; },
+            false, // NOTE: we want to invoke only on correct answer
+            panel.transform
+        );
+        StartCoroutine(ScrollToBottom()); // TODO mrknout jak to dela GuessWhat
     }
 
-    void InstantiateMultipleChoice(Step step)
-    {
-        //var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
-        var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
-        var allButtons = CreateButtonsHorizontally(multipleChoicePanel, step.options.Length); // TODO tohle asi muzu dat dovnitr te fce at nemam dva for loopy
-        var options = allButtons.GetComponentsInChildren<Button>();
-        Debug.Log("correctIndex: " + step.correctIndex);
-        for (int i = 0; i < options.Length && i < step.options.Length; i++)
-        {
-            options[i].GetComponentInChildren<TextMeshProUGUI>().text = step.options[i];
-            int index = i; // IMPORTANT: Capture the current value of i
-            options[i].onClick.AddListener(() => HandleAnswer(index == step.correctIndex ? true : false, step));
-        }
-        StartCoroutine(ScrollToBottom());
-    }
-
-    GameObject CreateButtonsHorizontally(GameObject multipleChoicePanel, int buttonsCount)
-    {
-        // Delete the existing buttons
-        foreach (Transform child in multipleChoicePanel.transform)
-        {
-            Destroy(child.gameObject);
-        }
-
-        // Instantiate buttons as children of the horizontal layout object
-        for (int i = 0; i < buttonsCount; i++)
-        {
-            var button = Instantiate(answerButtonPrefab, multipleChoicePanel.transform);
-            /*var text = button.GetComponentInChildren<TMP_Text>();
-            text.text = answer.answerText;
-            button.GetComponent<Button>().onClick.AddListener(() => OnAnswerSelected(answer));*/
-        }
-        return multipleChoicePanel;
-    }
-
-    void InstantiateMatchPairs(Step step)
+    void InstantiateMatchPairs(MathGuideData.Step step)
     {
 
         Debug.Log("MatchPairs");
@@ -219,26 +163,16 @@ public class MathGuideManager : MonoBehaviour
         var matchUI = panel.GetComponentInChildren<PairMatching>();
         matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
-            AddMessage("All pairs matched!", "assistant");
+            AddMessage("All pairs matched!", "assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
             awaitingResponse = false;
         });
 
         StartCoroutine(ScrollToBottom());
     }
 
-    void InstantiateFlashcard(Step step)
+    void InstantiateFlashcard(MathGuideData.Step step)
     {
-        /*var flashcard = Instantiate(flashcardPrefab, messageContainer);
-        var tmp = flashcard.GetComponentInChildren<TextMeshProUGUI>();
-        tmp.text = step.flashcard.front;
-
-        Button flip = flashcard.GetComponentInChildren<Button>();
-        flip.onClick.AddListener(() => tmp.text = tmp.text == step.flashcard.front ? step.flashcard.back : step.flashcard.front);
-
-        StartCoroutine(ScrollToBottom());
-        awaitingResponse = false;*/
-
-        var panel = Instantiate(flashcardPrefab, messageContainer); // Or wherever you place it
+        var panel = Instantiate(flashcardPrefab, messageContainer);
         var flashcardUI = panel.GetComponentInChildren<FlashCardsManager>();
         flashcardUI.Setup(step, () =>
         {
@@ -264,105 +198,6 @@ public class MathGuideManager : MonoBehaviour
         StartCoroutine(ScrollToBottom());
     }
 
-    void InstaniateFunction(Step step)
-    {
-
-        Debug.Log("Function interaction: " + step.type);
-        //AddMessage("Function interaction not implemented yet.", "assistant");
-        var graph = Instantiate(functionGraphPrefab, messageContainer);
-        var graphHandler = graph.GetComponentInChildren<GraphHandler>();
-        graphHandler.Initialize();
-        graphHandler.AddFunction(step.functionDefinition);
-        awaitingResponse = false;
-
-        // TODO InstantiateContinue();
-    }
-
-    void HandleAnswer(bool isCorrect, Step step)
-    {
-        //AddMessage(answer, "student"); // NOTE: tohle mozna ani nechceme a misto toho bychom tam mohli nechat ta tlacitka s oznacenou spravnou odpovedi
-        if (isCorrect)
-        {
-            Debug.Log("Correct answer!");
-            awaitingResponse = false;
-
-        }
-        else
-        {
-            Debug.Log("Wrong answer!");
-            // TODO add here messages with feedback (load correctiveAnswer from json)
-            // if(step.hasCorrectiveFeedback[index])
-            // {AddMessage("Hmm, not quite. Let's try again.", "assistant");}
-
-        }
-
-        /*
-        // TODO maybe
-        if(step.interaction == "yesno")
-        {
-            Destroy(GameObject.Find("YesNoButtons(Clone)"));
-        }
-        else if (step.interaction == "multiple_choice")
-        {
-            Destroy(GameObject.Find("MultipleChoice(Clone)"));
-        }
-        else if (step.interaction == "match_pairs")
-        {
-            Destroy(GameObject.Find("MatchPairs(Clone)"));
-        }
-        else if (step.interaction == "flashcard")
-        {
-            Destroy(GameObject.Find("Flashcard(Clone)"));
-        }*/
-
-        if (step.interaction == "multiple_choice")
-        {
-            Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
-            if (isCorrect)
-            {
-                //clickedButton.GetComponentInChildren<TextMeshProUGUI>().text = step.correctAnswer;
-                //clickedButton.interactable = false;
-                // TODO DisableAllButtons();
-                clickedButton.GetComponent<Image>().color = new Color(120f / 255f, 192f / 255f, 145f / 255f);
-                // TODO iterate through all children and set interactable to false
-            }
-            else
-            {
-                clickedButton.interactable = false; // Disable the button if the answer is wrong
-                // TODO maybe set color to red here instead of within the prefab
-            }
-        }
-
-        if (step.interaction == "yesno")
-        {
-            Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
-            clickedButton.interactable = false;
-            if (isCorrect)
-            {
-                clickedButton.GetComponent<Image>().color = Color.green;
-            }
-            else
-            {
-                clickedButton.GetComponent<Image>().color = Color.red;
-            }
-
-        }
-
-        /*
-        if (selectedAnswer.isCorrect)
-        {
-            DisableAllButtons();
-            ReplaceWithPrefab(clickedButton, correctAnswerPrefab); // Use unity button options instead
-            OnAnsweringCompleted?.Invoke();
-        } else {
-            clickedButton.interactable = false; // Disable the button if the answer is wrong
-            OnWrongAnswerSelected?.Invoke();
-        }
-        */
-
-    }
-
-
     private IEnumerator Delay(float seconds = 5f)
     {
         yield return new WaitForSeconds(seconds);
@@ -373,22 +208,5 @@ public class MathGuideManager : MonoBehaviour
         yield return null; // wait one frame
         /*Canvas.ForceUpdateCanvases();
         scrollRect.verticalNormalizedPosition = 0f;*/
-    }
-
-    // Wrapper for JSON arrays with JsonUtility
-    public static class JsonUtilityWrapper
-    {
-        [System.Serializable]
-        private class Wrapper<T>
-        {
-            public List<T> items;
-        }
-
-        public static List<T> FromJsonArray<T>(string json)
-        {
-            string wrapped = "{\"items\":" + json + "}";
-            Wrapper<T> wrapper = JsonUtility.FromJson<Wrapper<T>>(wrapped);
-            return wrapper.items;
-        }
     }
 }

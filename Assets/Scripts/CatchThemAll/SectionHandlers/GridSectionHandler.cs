@@ -5,12 +5,13 @@ using UnityEngine.UI;
 using TMPro;
 using System.Numerics;
 
+// TODO this needs huge refactoring to use GeometryDataModel and to be reusable in other games
+
 public static class GridSectionHandler
 {
-
     private static GameObject lastGeneratedCurve;
 
-    public static void Handle(Step step, CatchThemAllManager manager)
+    public static void Handle(CatchThemAllData.Step step, CatchThemAllManager manager)
     {
 
         // Generate teacher message
@@ -23,20 +24,22 @@ public static class GridSectionHandler
 
         switch (step.interaction)
         {
-            case "multiple_choice":
+            case Interaction.MultipleChoice:
                 manager.continueButton.SetActive(false);
                 manager.optionsPanel.SetActive(true);
                 InstantiateMultipleChoice(step, manager);
                 break;
-            case "continue":
+            case Interaction.Continue:
                 manager.continueButton.SetActive(true);
                 // if continue button has functionality from CatchThemAllManager, then here we can just set it to active
                 break;
+            /*
+            // TODO this needs to be handled as Activity.Transformation
             case "launch":
                 manager.continueButton.SetActive(false);
                 manager.launchRocketButton.SetActive(true);
                 HandleLaunch(step, manager);
-                break;
+                break;*/
             default:
                 Debug.LogWarning("Unknown type of interaction");
                 break;
@@ -50,7 +53,7 @@ public static class GridSectionHandler
 
 
         // Generate the rocket and the stars
-        if (step.hasGridData)
+        if (step.activity == Activity.Geometry)
         {
             var gridComponent = manager.gridPanel.GetComponent<GeometryGrid>();
             gridComponent.GenerateGrid(); // TODO with objectsPos
@@ -63,54 +66,28 @@ public static class GridSectionHandler
 
     }
 
-    static void InstantiateMultipleChoice(Step step, CatchThemAllManager manager)
+    static void InstantiateMultipleChoice(CatchThemAllData.Step step, CatchThemAllManager manager)
     {
-        // Clean optionPanel
-        foreach (Transform child in manager.optionsPanel.transform)
-        {
-            Object.Destroy(child.gameObject);
-        }
-
-        List<Color> colors = new List<Color> { Color.green, Color.blue, Color.cyan, Color.magenta, Color.yellow, Color.red }; // TODO better colors
-
-        // Add option buttons
-        for (int i = 0; i < step.options.Count; i++)
-        {
-            var option = step.options[i];
-            var color = colors[i % colors.Count];
-            if (option.type == "show_curve")
-            {
-                generateCurve(option, manager, color, showLabel: true, showError: false);
-            }
-            GameObject button = Object.Instantiate(manager.optionButtonPrefab, manager.optionsPanel.transform);
-            var buttonText = button.GetComponentInChildren<TMP_Text>();
-            buttonText.text = option.text;
-            button.GetComponent<Button>().onClick.AddListener(() => HandleOptionSelected(option, manager));
-        }
-
-
-        /*//var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
-        var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
-        var allButtons = CreateButtonsHorizontally(multipleChoicePanel, step.options.Length); // TODO tohle asi muzu dat dovnitr te fce at nemam dva for loopy
-        var options = allButtons.GetComponentsInChildren<Button>();
-        Debug.Log("correctIndex: " + step.correctIndex);
-        for (int i = 0; i < options.Length && i < step.options.Length; i++)
-        {
-            options[i].GetComponentInChildren<TextMeshProUGUI>().text = step.options[i];
-            int index = i; // IMPORTANT: Capture the current value of i
-            options[i].onClick.AddListener(() => HandleAnswer(index == step.correctIndex ? true : false, step));
-        }
-        StartCoroutine(ScrollToBottom());*/
+        // Setup the multiple choice options
+        /*
+        // TODO
+        var panel = Instantiate(multipleChoicePrefab, messageContainer);
+        multipleChoiceManager.Setup(
+            step.multipleChoice,
+            (isCorrect) => { awaitingResponse = false; },
+            false, // NOTE: we want to invoke only on correct answer
+            panel.transform
+        );*/
     }
 
-    public static void HandleOptionSelected(SelectOption option, CatchThemAllManager manager)
+    public static void HandleOptionSelected(Answer option, CatchThemAllManager manager)
     {
 
         Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
         Transform teacherMessage = manager.GridSection.transform.Find("TeacherMessage");
         teacherMessage.GetComponentInChildren<TMP_Text>().text = option.feedback;
 
-        if (option.correct)
+        if (option.isCorrect)
         {
             clickedButton.GetComponent<Image>().color = Color.green;
             foreach (Transform btn in manager.optionsPanel.transform)
@@ -128,7 +105,8 @@ public static class GridSectionHandler
             // TODO show feedback --> show curve and the error
         }
 
-        if (option.type == "curve_with_error")
+        //TODO if (option.type == "curve_with_error")
+        //TODO sth like if(step.geometry.geometryObjects.functionData.objectsErrorType == ErrorType.Total)
         {
             if (lastGeneratedCurve != null)
             {
@@ -136,19 +114,21 @@ public static class GridSectionHandler
             }
 
             // Generate the new curve and store its reference
-            lastGeneratedCurve = generateCurve(option, manager, Color.magenta, showLabel: false, showError: true);
+            //TODO lastGeneratedCurve = generateCurve(option, manager, Color.magenta, showLabel: false, showError: true);
 
         }
 
     }
 
-    static void GenerateObjects(Step step, CatchThemAllManager manager)
+    static void GenerateObjects(CatchThemAllData.Step step, CatchThemAllManager manager)
     {
         var gridComponent = manager.gridPanel.GetComponent<GeometryGrid>();
 
         if (gridComponent != null)
         {
             // Stars
+            /*
+            // TODO
             if (step.gridData.stars != null && step.gridData.stars.Count > 0)
             {
                 foreach (var star in step.gridData.stars)
@@ -175,7 +155,7 @@ public static class GridSectionHandler
             manager.setRocketPosition(rocketPos);
             GameObject rocketInstance = gridComponent.GenerateObject(manager.GridSection, rocketPos, manager.rocketPrefab);
             rocketInstance.transform.localScale = new UnityEngine.Vector3(0.25f, 0.25f, 1);
-            manager.setRocketInstance(rocketInstance);
+            manager.setRocketInstance(rocketInstance);*/
         }
         else
         {
@@ -183,10 +163,12 @@ public static class GridSectionHandler
         }
     }
 
-    static GameObject generateCurve(SelectOption option, CatchThemAllManager manager, Color curveColor, bool showLabel = false, bool showError = false)
+    static GameObject generateCurve(CatchThemAllData.Step step, CatchThemAllManager manager, Color curveColor, bool showLabel = false, bool showError = false)
     {
-        GameObject curve;
+        GameObject curve = new GameObject("Curve");
 
+        /*
+        // TODO
         if (lastGeneratedCurve != null)
         {
             Object.Destroy(lastGeneratedCurve);
@@ -233,10 +215,10 @@ public static class GridSectionHandler
             textMesh.fontSize = 40;
             textMesh.color = curveColor;
             textMesh.alignment = TextAlignmentOptions.Center;
-            /*textMesh.transform.position = new Vector3(0, 0, 0); // TODO set the position
-            textMesh.transform.localPosition = new Vector3(0, 0, 0); // TODO set the position
-            textMesh.transform.localScale = new Vector3(1, 1, 1); // TODO set the scale
-            //textMesh.transform.localRotation = Quaternion.Euler(0, 0, 0); // TODO set the rotation*/
+            //textMesh.transform.position = new Vector3(0, 0, 0); // TODO set the position
+            //textMesh.transform.localPosition = new Vector3(0, 0, 0); // TODO set the position
+            //textMesh.transform.localScale = new Vector3(1, 1, 1); // TODO set the scale
+            //textMesh.transform.localRotation = Quaternion.Euler(0, 0, 0); // TODO set the rotation
         }
         //if (showError) TODO
         if (showError && option.correct == false) // keep this for now
@@ -259,13 +241,15 @@ public static class GridSectionHandler
             }
             // TODO fix the order of the objects, so the error is on top of the curve
 
-        }
+        }*/
 
         return curve;
     }
 
-    static void HandleLaunch(Step step, CatchThemAllManager manager)
+    static void HandleLaunch(CatchThemAllData.Step step, CatchThemAllManager manager)
     {
+        /* 
+        // TODO
         manager.setFlightTrajectory(step.curve_def);
 
         // Clear all previous curves
@@ -278,80 +262,9 @@ public static class GridSectionHandler
         }
 
         // Generate the curve
-        SelectOption option = new SelectOption();
+        CatchThemAllData.SelectOption option = new CatchThemAllData.SelectOption();
         option.curve_def = step.curve_def;
-        generateCurve(option, manager, Color.blue, showLabel: false, showError: false);
+        generateCurve(option, manager, Color.blue, showLabel: false, showError: false);*/
     }
 
 }
-
-
-
-// Destroy the graph
-/*GraphHandler oldGraph = manager.GridSection.GetComponentInChildren<GraphHandler>();
-Object.Destroy(oldGraph.gameObject);*/
-
-// Destroy the whole Graph Panel
-//GraphHandler oldGraph = manager.GridSection.GetComponentInChildren<GraphHandler>();
-/*for (float x = -30f; x <= -10f; x += 0.5f)
-    {
-        float y = Mathf.Sin(x);
-        oldGraph.CreatePoint(new Vector2(x, y));
-    }*/
-/*if (oldGraph != null && oldGraph.transform.parent != null)
-{
-    Object.Destroy(oldGraph.transform.parent.gameObject);
-}*/
-
-
-
-// Create a new graph
-/*GameObject graphPanel = Object.Instantiate(manager.GraphPanelPrefab, manager.GridSection.transform);
-GraphHandler graph = graphPanel.GetComponentInChildren<GraphHandler>();
-if (graph != null)
-{
-    // Clear previous points
-    //graph.ClearAllPoints(); // NOTE: this can't call graph.UpdateGraph()
-
-    // Optionally resize the graph
-    //graph.SetGraphSize(new Vector2(1000f, 600f));
-
-    // Example curve
-    for (float x = -10f; x <= 10f; x += 0.5f)
-    {
-        float y = Mathf.Sin(x);
-        graph.CreatePoint(new Vector2(x, y));
-    }
-    graph.UpdateGraph();
-} else {
-    Debug.Log("graph handler not found");
-}*/
-
-
-
-/*
-// Temer funkcni:
-
-     GraphHandler graph = manager.GridSection.GetComponentInChildren<GraphHandler>();
-            //graph.SetCornerValues(new Vector2(-5f, -5f), new Vector2(15f, 15f));
-
-
-            // Rocket
-            Debug.Log($"Rocket at: {step.gridData.rocket}");
-            // Instantiate rocket
-            GameObject rocketInstance = Object.Instantiate(manager.rocketPrefab, graph.transform);
-            Vector2 graphCenter = graph.GetGraphSize() / 2;
-            Debug.Log("graph size: " + graphCenter.x * 2 + " " + graphCenter.y * 2);
-            Vector2 cellSize = graph.GetCellSize();
-            rocketInstance.transform.position += new Vector3(graphCenter.x + 1.0f * cellSize.x, graphCenter.y + 1.0f * cellSize.y, 0);
-            //rocketInstance.transform.position = new Vector3(graphCenter.x, -graphCenter.y, 0);
-            //rocketInstance.transform.position = new Vector3(graphCenter.x + 5.0f * cellSize.x, graphCenter.y + 8.0f * cellSize.y, 0);
-            //rocketInstance.transform.SetParent(graph.transform);
-            //rocketInstance.transform.position = new Vector3(0,0,0); // world coords
-            //rocketInstance.transform.rotation = Quaternion.Euler(0, 0, gameData.geometry.runway.rotation);
-            //rocketInstance.transform.localScale = new Vector3(0.5f, 0.5f, 1);
-
-
-
-
-*/

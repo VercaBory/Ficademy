@@ -2,6 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+// TODO go through the scripts in this folder and delete unused ones
+// the rest goes to Activities folder
+
 public class DialogManager : MonoBehaviour
 {
     public List<GameObject> dialogPanels;

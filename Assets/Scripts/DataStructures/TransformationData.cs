@@ -1,0 +1,36 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+
+[System.Serializable]
+public class TransformationData
+{
+    public string id;
+    public string objectId; // The ID of the object this transformation applies to
+    public TransformationType type;
+    public List<float> parameters; // Parameters for the transformation, e.g., [tx, ty] for translation, [angle] for rotation, [a, b, c, d] for matrix [[a, b], [c, d]], etc.
+    public ReflectionData reflectionData; // Optional: for reflection transformations
+    public string trajectoryCurveDefinition; // Optional: for trajectory-based transformations
+}
+
+
+public enum TransformationType
+{
+    Identity,
+    Translation, // Need a vector for translation
+    Rotation, // Need an angle in degrees for rotation
+    Scaling, // Need a vector for scaling (x, y)
+    // TODO Reflection, // Reflection over a line, need a line definition (e.g., y = mx + b) // TODO or reflection over a point 
+    Shearing, // Shearing transformation, need a vector for shearing (shx, shy)
+    Custom, // Custom transformation, needs a specific matrix transformation
+    Trajectory // For trajectory-based transformations, e.g., moving along a path, need a curve definition
+}
+
+[System.Serializable]
+public class ReflectionData
+{
+    public string lineEquation; // e.g., "y = mx + b" or "x = c" for vertical reflection // TODO maybe this should be point and normal vector instead
+    public List<float> point; // Optional: if the reflection is over a point, e.g., [x, y]
+    public bool overLine; // True if reflection is over a line, false if over a point
+}

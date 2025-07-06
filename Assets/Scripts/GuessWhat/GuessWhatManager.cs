@@ -4,19 +4,14 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.IO;
+using Newtonsoft.Json;
+
 
 public class GuessWhatManager : MonoBehaviour
 {
-    // TODOs: 
-    // - Fix scrolling
-    // - Add long message prefab for teacher and assistant
-    // - Decide if I want to delete wrong user answer message or not
-
     [Header("Chat System")]
-    public GameObject teacherMessagePrefab; // TODO pridat jeste i long message prefab
-    public GameObject asistentMessagePrefab; // TODO pridat jeste i long message prefab
-    public GameObject userMessagePrefab;
     public Transform messageContainer; // Content of the scroll view
+    public GameObject finalMessagePrefab;
 
     [Header("Scrolling")]
     public ScrollRect scrollRect;
@@ -24,27 +19,23 @@ public class GuessWhatManager : MonoBehaviour
     private Coroutine scrollCoroutine;
 
     [Header("Buttons")]
-    public GameObject yesNoPanel;
+    //public GameObject yesNoPanel;
     public GameObject changeAnswerPanel;
     public GameObject finishPanel;
 
-    //[Header("Term Display")]
-    //public TextMeshProUGUI termText;
+    [Header("Manager References")]
+    public YesNoQuestionManager yesNoQuestionManager;
 
-    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 2/GuessWhat-dummy.json";
-    private List<GuessTermData> terms;
-    private GuessTermData currentTerm;
+    private string jsonFileName;
+    private List<GuessWhatData.TermData> terms;
+    private GuessWhatData.TermData currentTerm;
     private int currentQuestionIndex = 0;
 
     [Header("Term Selector")]
     public TermSelector termSelector;
-
-    private bool waitingForAnswer = false;
     private bool isRetrying = false;
 
-    public void OnYesClicked() => OnAnswer("yes");
-    public void OnNoClicked() => OnAnswer("no");
-    public void OnChangeAnswerClicked() => OnChangeMyAnswer();
+    public void OnChangeAnswerClicked() => OnChangeMyAnswer(); // Asign to the button in the changeAnswerPanel
 
     void Start()
     {
@@ -54,7 +45,7 @@ public class GuessWhatManager : MonoBehaviour
         }
         Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
 
-        yesNoPanel.SetActive(false);
+        //yesNoPanel.SetActive(false);
         changeAnswerPanel.SetActive(false);
         finishPanel.SetActive(false);
         LoadQuestions();
@@ -67,7 +58,7 @@ public class GuessWhatManager : MonoBehaviour
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            terms = JsonUtilityWrapper.FromJson<GuessTermDataList>("{\"terms\":" + json + "}").terms;
+            terms = JsonConvert.DeserializeObject<List<GuessWhatData.TermData>>(json);
         }
         else
         {
@@ -80,7 +71,6 @@ public class GuessWhatManager : MonoBehaviour
         Debug.Log("Starting game with term: " + index);
         currentTerm = terms[index];
         currentQuestionIndex = 0;
-        //termText.text = currentTerm.term;
 
         StartCoroutine(NextQuestionRoutine());
     }
@@ -89,118 +79,67 @@ public class GuessWhatManager : MonoBehaviour
     {
         yield return new WaitForSeconds(0.4f);
 
-        if (currentQuestionIndex >= currentTerm.questions.Count - 1)
+        if (currentQuestionIndex >= currentTerm.questions.Count)
         {
-            AddMessage(currentTerm.questions[currentQuestionIndex].questionText, "computer");
-            yesNoPanel.SetActive(false);
-            changeAnswerPanel.SetActive(false);
-            finishPanel.SetActive(true);
-            ScrollToBottomSmooth();
+            ShowFinalMessage();
             yield break;
         }
 
-        yesNoPanel.SetActive(false);
-        changeAnswerPanel.SetActive(false);
-
-        AddMessage(currentTerm.questions[currentQuestionIndex].questionText, "computer");
-
-        //yield return new WaitForSeconds(0.5f);
-        yesNoPanel.SetActive(true);
-        waitingForAnswer = true;
-
-        ScrollToBottomSmooth();
-    }
-
-    public void OnAnswer(string answer)
-    {
-        if (!waitingForAnswer) return;
-        waitingForAnswer = false;
-
-        AddMessage(answer.ToUpper(), "student");
-
-        var question = currentTerm.questions[currentQuestionIndex];
-        bool isCorrect = answer.ToLower() == question.correctAnswer.ToLower();
-
-        if (isCorrect)
-        {
-            yesNoPanel.SetActive(false);
-            changeAnswerPanel.SetActive(false);
-            currentQuestionIndex++;
-            StartCoroutine(NextQuestionRoutine());
-        }
-        else
-        {
-            AddMessage(question.correctiveFeedback, "assistant");
-            yesNoPanel.SetActive(true);
-            changeAnswerPanel.SetActive(true);
-        }
+        yesNoQuestionManager.Setup(
+            currentTerm.questions[currentQuestionIndex],
+            (isCorrect) =>
+            {
+                if (isCorrect)
+                {
+                    changeAnswerPanel.SetActive(false);
+                    finishPanel.SetActive(false);
+                    currentQuestionIndex++;
+                    StartCoroutine(NextQuestionRoutine());
+                }
+                else
+                {
+                    changeAnswerPanel.SetActive(true);
+                    finishPanel.SetActive(false);
+                }
+                ScrollToBottomSmooth();
+            },
+            messageContainer
+        );
 
         ScrollToBottomSmooth();
     }
 
     public void OnChangeMyAnswer()
     {
-        // Remove the assistant’s corrective message and the wrong user answer message
+        // Remove the assistant’s corrective message and the wrong user answer message // TODO let teacher decide whether to remove the last message or not
         var lastMsg = messageContainer.GetChild(messageContainer.childCount - 1).gameObject;
-        var userMsg = messageContainer.GetChild(messageContainer.childCount - 2).gameObject;
         Destroy(lastMsg);
-        Destroy(userMsg);
 
-        yesNoPanel.SetActive(true);
+        // Set interactable state of buttons in the answer panel of the YesNoQuestionManager
+        yesNoQuestionManager.SetButtonsInteractable(true);
+
         changeAnswerPanel.SetActive(false);
-        waitingForAnswer = true;
     }
 
-    void AddMessage(string text, string speaker)
+    private void ShowFinalMessage()
     {
-        GameObject msg;
-        if (speaker == "student")
-        {
-            msg = Instantiate(userMessagePrefab, messageContainer);
-        }
-        else if (speaker == "assistant")
-        {
-            msg = Instantiate(asistentMessagePrefab, messageContainer);
-        }
-        else
-        {
-            msg = Instantiate(teacherMessagePrefab, messageContainer);
-        }
-        var tmp = msg.GetComponentInChildren<TextMeshProUGUI>();
-        tmp.text = text;
+        var messageGO = Instantiate(finalMessagePrefab, messageContainer);
+        messageGO.GetComponentInChildren<TMP_Text>().text = currentTerm.finalMessage;
 
-        // Optional: add styling class/tag here
-        /*msg.name = speaker + "_msg";
+        // TODO: Show finish panel
+        // finishPanel.SetActive(true);
 
-        // You could also color/align based on speaker
-        var layout = msg.GetComponent<HorizontalLayoutGroup>();
-        if (layout != null)
-        {
-            layout.childAlignment = speaker switch
-            {
-                "student" => TextAnchor.MiddleRight,
-                "assistant" => TextAnchor.MiddleLeft,
-                _ => TextAnchor.UpperLeft
-            };
-        }*/
+        ScrollToBottomSmooth();
     }
-
-    void ScrollToBottom()
-    {
-        Canvas.ForceUpdateCanvases();
-        scrollRect.verticalNormalizedPosition = 0f;
-        Canvas.ForceUpdateCanvases();
-    }
-
     public void ScrollToBottomSmooth()
     {
         if (scrollCoroutine != null)
             StopCoroutine(scrollCoroutine);
 
-        scrollCoroutine = StartCoroutine(SmoothScrollToBottom());
+        scrollCoroutine = StartCoroutine(ScrollToBottomSmoothCoroutine());
     }
 
-    private IEnumerator SmoothScrollToBottom()
+    private IEnumerator ScrollToBottomSmoothCoroutine()
     {
         Canvas.ForceUpdateCanvases(); // Make sure layout is up to date
         float start = scrollRect.verticalNormalizedPosition;
@@ -215,32 +154,5 @@ public class GuessWhatManager : MonoBehaviour
         }
 
         scrollRect.verticalNormalizedPosition = end;
-    }
-
-    // JSON classes
-    [System.Serializable]
-    public class GuessTermDataList { public List<GuessTermData> terms; }
-
-    [System.Serializable]
-    public class GuessTermData
-    {
-        public string term;
-        public List<Question> questions;
-    }
-
-    [System.Serializable]
-    public class Question
-    {
-        public string questionText;
-        public string correctAnswer;
-        public string correctiveFeedback;
-    }
-
-    public static class JsonUtilityWrapper
-    {
-        public static T FromJson<T>(string json)
-        {
-            return JsonUtility.FromJson<T>(json);
-        }
     }
 }

@@ -2,9 +2,11 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+// TODO maybe implement this same as in Math Guide
+
 public static class DialogSectionHandler
 {
-    public static void Handle(Step step, CatchThemAllManager manager, bool destroyMessages = false)
+    public static void Handle(CatchThemAllData.Step step, CatchThemAllManager manager, bool destroyMessages = false)
     {
         Debug.Log($"[Dialog] {step.speaker}: {step.text}");
 
@@ -29,12 +31,12 @@ public static class DialogSectionHandler
         }
 
         manager.optionsPanel.SetActive(false);
-        if (step.interaction == "multiple_choice")
+        if (step.interaction == Interaction.MultipleChoice)
         {
             manager.optionsPanel.SetActive(true);
             // TODO
         }
-        else if (step.interaction == "continue")
+        else if (step.interaction == Interaction.Continue)
         {
             manager.optionsPanel.SetActive(false);
             // TODO

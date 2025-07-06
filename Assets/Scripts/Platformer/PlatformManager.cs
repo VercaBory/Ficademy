@@ -4,15 +4,18 @@ using System.Collections.Generic;
 using System.Collections;
 using System.IO;
 using TMPro;
+using Newtonsoft.Json;
 
 
-public class PlatformManager : MonoBehaviour
+public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerManager nebo PlatformerGameManager
 {
 
     public GameObject platformPrefab;
     public Transform platformsParent;
     public Transform world;
     public JumpCharacter character;
+    public GameObject questionPanel;
+    public GameObject answersGridPanel;
     public GameObject imagePanel;
 
     [Header("Platform Settings")]
@@ -25,12 +28,13 @@ public class PlatformManager : MonoBehaviour
 
     [Header("Other")]
 
-    public QuestionManager questionManager;
-    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 2/platformer-dummy.json";
-    private List<QuestionManager.QuestionData> questions = new();
-    private int currentQuestionIndex = 0;
+    public MultipleChoiceManager multipleChoiceManager;
 
-    public static event System.Action OnAnsweringCompleted;
+    public float correctAnswerDelay = 0.5f;
+    public float wrongAnswerDelay = 1.5f;
+    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 2/platformer-dummy.json"; // TODO smazat
+    private List<PlatformerData.Step> steps = new();
+    private int currentQuestionIndex = 0;
 
     // TODO this part I have to reimplement later when I decide how to handle the end of the games
     public GameObject finishScreen;
@@ -43,8 +47,8 @@ public class PlatformManager : MonoBehaviour
             jsonFileName = LectureSessionManager.jsonToLoad;
         }
         Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
-        LoadQuestionsFromJson();
-        GeneratePlatforms(questions.Count);
+        LoadJson();
+        GeneratePlatforms(steps.Count);
         DisplayCurrentQuestion();
         finishScreen.SetActive(false);
     }
@@ -72,15 +76,14 @@ public class PlatformManager : MonoBehaviour
         character.SetJumpTargets(platformPositions.ToArray());
     }
 
-    void LoadQuestionsFromJson()
+    void LoadJson()
     {
         string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
 
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            QuestionListWrapper wrapper = JsonUtility.FromJson<QuestionListWrapper>("{\"questions\":" + json + "}");
-            questions = wrapper.questions;
+            steps = JsonConvert.DeserializeObject<List<PlatformerData.Step>>(json);
         }
         else
         {
@@ -88,25 +91,37 @@ public class PlatformManager : MonoBehaviour
         }
     }
 
-    [System.Serializable]
-    private class QuestionListWrapper
-    {
-        public List<QuestionManager.QuestionData> questions;
-    }
-
     void DisplayCurrentQuestion()
     {
-        if (currentQuestionIndex >= 0 && currentQuestionIndex < questions.Count)
+        if (currentQuestionIndex >= 0 && currentQuestionIndex < steps.Count)
         {
-            var q = questions[currentQuestionIndex];
-            questionManager.CreateQuestion(q);
+            // Set question text
+            TMP_Text questionText = questionPanel.GetComponentInChildren<TMP_Text>();
+            questionText.text = steps[currentQuestionIndex].question;
+
+            // Set up multiple choice answers
+            multipleChoiceManager.Setup(
+                steps[currentQuestionIndex].options,
+                (isCorrect) =>
+                {
+                    if (isCorrect)
+                    {
+                        HandleCorrectAnswer();
+                    }
+                    else
+                    {
+                        HandleWrongAnswer();
+                    }
+                },
+                true, // invoke on any answer
+                answersGridPanel.transform
+            );
 
             // Handle image display
             var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
-            if (!string.IsNullOrEmpty(q.imagePath))
+            if (!string.IsNullOrEmpty(steps[currentQuestionIndex].imagePath))
             {
-                string imgPath = Path.Combine(Application.streamingAssetsPath, q.imagePath);
-                Debug.Log(imgPath);
+                string imgPath = Path.Combine(Application.streamingAssetsPath, steps[currentQuestionIndex].imagePath);
                 if (File.Exists(imgPath))
                 {
                     byte[] imgData = File.ReadAllBytes(imgPath);
@@ -125,49 +140,28 @@ public class PlatformManager : MonoBehaviour
                 imagePanel.SetActive(false);
             }
         }
-
-        if (currentQuestionIndex == questions.Count)
+        else if (currentQuestionIndex == steps.Count)
         {
-            // Celebration animation
+            // All questions done: show finish/celebration
             StartCoroutine(OnExerciseFinished());
         }
     }
 
-    void OnEnable()
+    private IEnumerator DelayBeforeNextQuestion(float delay = 0.5f)
     {
-        QuestionManager.OnAnsweringCompleted += HandleCorrectAnswer;
-        QuestionManager.OnWrongAnswerSelected += HandleWrongAnswer;
-
-
-    }
-
-    void OnDisable()
-    {
-        QuestionManager.OnAnsweringCompleted -= HandleCorrectAnswer;
-        QuestionManager.OnWrongAnswerSelected -= HandleWrongAnswer;
-
+        yield return new WaitForSeconds(delay); // Short delay for feedback
+        DisplayCurrentQuestion();
     }
 
     void HandleCorrectAnswer()
     {
-        OnCorrectAnswer();
-        currentQuestionIndex++;
-        //StartCoroutine(DelayBeforeNextQuestion()); // TODO nejak upravit, aby se nestalo, ze muzu kliknout na tlacitko dalsi odpovedi nez dobehne animace
-        DisplayCurrentQuestion();
-    }
+        // Short delay to highlight the correct answer
+        StartCoroutine(DelayBeforeNextQuestion(correctAnswerDelay));
 
-    void HandleWrongAnswer()
-    {
-        OnWrongAnswer();
-        currentQuestionIndex = 0;
-        DisplayCurrentQuestion();
-    }
-
-    public void OnCorrectAnswer()
-    {
-        // Shift world down if we pass the visible threshold
+        // Jump up animation
         if (character.CurrentLevel > maxVisiblePlatforms - 2) // NOTE currentQuestionIndex should equal character.CurrentLevel
         {
+            // Shift world down if we pass the visible threshold
             character.JumpUp(-verticalSpacing);
             //currentTopVisible++;
             StartCoroutine(ScrollWorld(verticalSpacing));
@@ -176,12 +170,28 @@ public class PlatformManager : MonoBehaviour
         {
             character.JumpUp();
         }
+
+        // Move to the next question
+        currentQuestionIndex++;
+        //StartCoroutine(DelayBeforeNextQuestion()); // TODO nejak upravit, aby se nestalo, ze muzu kliknout na tlacitko dalsi odpovedi nez dobehne animace
+        //DisplayCurrentQuestion();
     }
 
-    public void OnWrongAnswer()
+    void HandleWrongAnswer()
     {
+        // Short delay to highlight the wrong answer
+        StartCoroutine(DelayBeforeNextQuestion(wrongAnswerDelay));
+
+        // Fall down animation
         character.FallDown();
         StartCoroutine(RestartWorld());
+
+        // Go to the first question
+        currentQuestionIndex = 0;
+
+        // TODO mix order of the questions
+
+        //DisplayCurrentQuestion();
     }
 
     private IEnumerator ScrollWorld(float amount)
@@ -213,6 +223,8 @@ public class PlatformManager : MonoBehaviour
         Vector3 end = start + Vector3.up * verticalSpacing * movedPlatformsCount;
 
         float duration = 0.6f;
+        // TODO maybe: float duration = wrongAnswerDelay;
+
         float t = 0;
 
         while (t < duration)
@@ -224,12 +236,6 @@ public class PlatformManager : MonoBehaviour
 
         world.localPosition = end;
 
-    }
-
-    private IEnumerator DelayBeforeNextQuestion()
-    {
-        yield return new WaitForSeconds(5f);
-        DisplayCurrentQuestion();
     }
 
     private IEnumerator OnExerciseFinished()

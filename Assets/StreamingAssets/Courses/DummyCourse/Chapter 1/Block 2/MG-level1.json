@@ -1,0 +1,210 @@
+[
+    {
+        "speaker": "teacher",
+        "message": "Hi there! Let's dive into some math. Today, we’re going to explore addition and subtraction within 20.",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "teacher",
+        "message": "Addition means putting numbers together to make a bigger number. For example, if you have 7 apples and get 5 more, how many do you have?",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "question": "TODO which one should be shown???",
+            "answers": [
+                {
+                    "id": "0",
+                    "text": "10",
+                    "imagePath": "",
+                    "isCorrect": false,
+                    "feedback": "Not quite. Try adding 7 and 5 again."
+                },
+                {
+                    "id": "1",
+                    "text": "12",
+                    "imagePath": "",
+                    "isCorrect": true,
+                    "feedback": "Correct! 7 + 5 = 12."
+                },
+                {
+                    "id": "2",
+                    "text": "11",
+                    "imagePath": "",
+                    "isCorrect": false,
+                    "feedback": "That's not right. Remember to add both numbers."
+                },
+                {
+                    "id": "3",
+                    "text": "13",
+                    "imagePath": "",
+                    "isCorrect": false,
+                    "feedback": "No, that's too high. Try again."
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "teacher",
+        "message": "That’s right! 7 + 5 equals 12. We added the two numbers to find the total.",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "assistant",
+        "message": "And what if you have 15 apples and get 6 more, how many do you have?",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "text": "10",
+                    "isCorrect": false
+                },
+                {
+                    "text": "22",
+                    "isCorrect": false
+                },
+                {
+                    "text": "21",
+                    "isCorrect": true
+                },
+                {
+                    "text": "9",
+                    "isCorrect": false
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "assistant",
+        "message": "That’s right! 7 + 5 equals 12. We added the two numbers to find the total.",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "teacher",
+        "message": "Now let's look at subtraction. Subtraction means taking away. If you have 10 balloons and 3 fly away, how many are left?",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "text": "6",
+                    "isCorrect": false
+                },
+                {
+                    "text": "7",
+                    "isCorrect": true
+                },
+                {
+                    "text": "6",
+                    "isCorrect": false
+                },
+                {
+                    "text": "8",
+                    "isCorrect": false
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "teacher",
+        "message": "Exactly! 10 - 3 equals 7. Subtraction helps us find what’s left.",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "assistant",
+        "message": "Let’s review some quick facts with flashcards.",
+        "interaction": "Flashcards",
+        "flashcards": [
+            {
+                "frontText": "What is 9 + 6?",
+                "backText": "15"
+            },
+            {
+                "frontText": "What is 14 - 5?",
+                "backText": "9"
+            },
+            {
+                "frontText": "What is 8 + 4?",
+                "backText": "12"
+            }
+        ]
+    },
+    {
+        "speaker": "assistant",
+        "message": "Nice work! Let’s try a true or false question.",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "assistant",
+        "message": "True or False: 13 - 6 = 8.",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "text": "True",
+                    "isCorrect": false
+                },
+                {
+                    "text": "False",
+                    "isCorrect": true
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "assistant",
+        "message": "That’s correct! 13 - 6 equals 7, not 8.",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "teacher",
+        "message": "Now, match these pairs together",
+        "interaction": "Pairing",
+        "pairs": [
+            {
+                "id": 0,
+                "left": "4+15",
+                "right": "19"
+            },
+            {
+                "id": 1,
+                "left": "6-5",
+                "right": "1"
+            },
+            {
+                "id": 2,
+                "left": "8+7",
+                "right": "15"
+            },
+            {
+                "id": 3,
+                "left": "8-6",
+                "right": "2"
+            }
+        ]
+    },
+    {
+        "speaker": "teacher",
+        "message": "Let’s finish with a yes or no question.",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "teacher",
+        "message": "Is 18 greater than 15?",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "text": "yes",
+                    "isCorrect": true
+                },
+                {
+                    "text": "no",
+                    "isCorrect": false
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "teacher",
+        "message": "Great job today! Keep practicing and math will become even easier.",
+        "interaction": "Continue"
+    }
+]

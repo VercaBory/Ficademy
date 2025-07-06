@@ -5,6 +5,8 @@ using System.IO;
 using UnityEngine.UI;
 using TMPro;
 using System.Numerics;
+using Newtonsoft.Json;
+
 
 public class CatchThemAllManager : MonoBehaviour
 {
@@ -38,9 +40,10 @@ public class CatchThemAllManager : MonoBehaviour
     public float rocketSpeed = 100f; // Adjust for faster/slower animation
 
 
-    private CatchThemAllData gameData;
+    private CatchThemAllData.GameData gameData;
+    private List<CatchThemAllData.Step> steps;
     private int currentStepIndex = 0;
-    private string prevStepSection = "";
+    private Activity prevStepActivity = Activity.OnlyText;
 
     private GameObject rocketInstance;
 
@@ -58,8 +61,9 @@ public class CatchThemAllManager : MonoBehaviour
         }
         Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
 
-        gameData = JsonLoader.LoadGameData(jsonFileName);
-        if (gameData == null || gameData.steps == null)
+        gameData = LoadGameData(jsonFileName);
+        steps = gameData?.steps;
+        if (steps == null)
         {
             Debug.LogError("Failed to load steps from JSON.");
             return;
@@ -70,39 +74,41 @@ public class CatchThemAllManager : MonoBehaviour
 
     public void ProceedToNextStep()
     {
-        if (currentStepIndex >= gameData.steps.Count)
+        if (currentStepIndex >= steps.Count)
         {
             Debug.Log("Game complete!");
             continueButton.GetComponentInChildren<TMP_Text>().text = "Finish";
             return;
         }
 
-        Step step = gameData.steps[currentStepIndex];
+        CatchThemAllData.Step step = steps[currentStepIndex];
 
-        switch (step.section)
+        switch (step.activity)
         {
-            case "dialog":
+            case Activity.OnlyText:
                 DialogSection.SetActive(true);
                 GridSection.SetActive(false);
                 TableSection.SetActive(false);
                 SideTableSection.SetActive(false);
-                bool destroyMessages = step.section != prevStepSection;
+                bool destroyMessages = step.activity != prevStepActivity;
                 DialogSectionHandler.Handle(step, this, destroyMessages);
                 break;
-            case "grid":
+            case Activity.Geometry:
                 GridSectionHandler.Handle(step, this); // TODO implement
                 DialogSection.SetActive(false);
                 GridSection.SetActive(true);
                 TableSection.SetActive(false);
                 SideTableSection.SetActive(false);
                 break;
-            case "table":
+            case Activity.Table:
                 DialogSection.SetActive(false);
                 GridSection.SetActive(false);
                 TableSection.SetActive(true);
                 SideTableSection.SetActive(false);
                 TableSectionHandler.Handle(step, this); // TODO implement
                 break;
+            /*
+            // TODO will we need sth like this?
             case "side_table":
                 Debug.Log("TODO side_table");
                 DialogSection.SetActive(false);
@@ -110,14 +116,14 @@ public class CatchThemAllManager : MonoBehaviour
                 TableSection.SetActive(false);
                 SideTableSection.SetActive(true);
                 //TableSectionHandler.Handle(step, this); // TODO implement
-                break;
+                break;*/
             default:
-                Debug.LogWarning("Unknown step section: " + step.section);
+                Debug.LogWarning("Unknown step section: " + step.activity.ToString());
                 break;
         }
 
         currentStepIndex++;
-        prevStepSection = step.section;
+        prevStepActivity = step.activity;
     }
 
     public void setRocketInstance(GameObject rocket)
@@ -240,6 +246,19 @@ public class CatchThemAllManager : MonoBehaviour
         continueButton.SetActive(true);
         launchRocketButton.SetActive(false);
         ProceedToNextStep();
+    }
+
+    public static CatchThemAllData.GameData LoadGameData(string fileName)
+    {
+        string path = Path.Combine(Application.streamingAssetsPath, fileName);
+        if (!File.Exists(path))
+        {
+            Debug.LogError("Game data file not found at: " + path);
+            return null;
+        }
+
+        string json = File.ReadAllText(path);
+        return JsonConvert.DeserializeObject<CatchThemAllData.GameData>(json);
     }
 
 }
