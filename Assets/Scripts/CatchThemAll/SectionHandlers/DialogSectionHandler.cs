@@ -31,12 +31,12 @@ public static class DialogSectionHandler
         }
 
         manager.optionsPanel.SetActive(false);
-        if (step.interaction == "multiple_choice")
+        if (step.interaction == Interaction.MultipleChoice)
         {
             manager.optionsPanel.SetActive(true);
             // TODO
         }
-        else if (step.interaction == "continue")
+        else if (step.interaction == Interaction.Continue)
         {
             manager.optionsPanel.SetActive(false);
             // TODO

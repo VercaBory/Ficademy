@@ -160,14 +160,16 @@ public class FunctionData
 {
     public string id;
     public string expression; // e.g. "x^2 + 3x + 2"
-    public FunctionUsage usage;
+    public FunctionUsage usage = FunctionUsage.Plot2D;
     public float domainStart = -10f;
     public float domainEnd = 10f;
     public float step = 0.1f;
     public string label = "f(x)";
+    public ErrorType playerErrorType = ErrorType.NoError; // How to visualize the error (distance from player to the curve), if any
+    public ErrorType objectsErrorType = ErrorType.NoError; // How to visualize the error (distance from game objects to the curve), if any
 }
 
-
+[System.Serializable]
 public enum FunctionUsage
 {
     Plot2D,           // Render as curve on 2D graph
@@ -177,4 +179,14 @@ public enum FunctionUsage
     // future extensions:
     // AnimateGraph,     // Animate something like growth, area under curve
     // InteractiveInput  // User has to input or manipulate the function
+}
+
+
+[System.Serializable]
+public enum ErrorType
+{
+    NoError, // No error, just show the function
+    Vertical, // show error in vertical direction
+    Horizontal, // show error in horizontal direction
+    Total // show the shortest distance to the curve
 }

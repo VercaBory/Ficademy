@@ -98,9 +98,6 @@ public class Answer
     public ActionData action; // action to perform when this answer is selected, e.g. transform grid, add new object...
 }
 
-// TODO class for ImagaData and LinkData
-
-
 [System.Serializable]
 public class ActionData
 {

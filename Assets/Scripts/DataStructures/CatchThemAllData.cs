@@ -4,57 +4,42 @@ using UnityEngine;
 
 public class CatchThemAllData
 {
-    [System.Serializable]
-    public class StepsWrapper
+
+    [Serializable]
+    public class GameData
     {
+        public GameInfo game;
+        public GeometrySceneData geometry;
         public List<Step> steps;
+        public string finalFeedback;
+    }
+
+    [Serializable]
+    public class GameInfo
+    {
+        public int level;
+        public string title;
+        public string description;
+        public string instructions;
     }
 
     [System.Serializable]
     public class Step
     {
         public string id;
-        public string section; // e.g., "dialog", "grid", "table", "matrix"
+
+        public Activity activity = Activity.OnlyText; // NOTE: not every activity allowed here
+        public Interaction interaction = Interaction.Continue;
         public string speaker;
         public string text;
-        public string interaction; // "continue", "multiple_choice", "launch" // TODO use AcivityTypes
 
-        // Optional fields
-        public List<SelectOption> options; // only for interaction "select"
-        public bool hasGridData; // only for sectiong grid
-        public bool hasTableData; // only for section table // TODO might not be necessary
-        public GridData gridData; // only for some instnces of section of type "grid"
-        public TableData tableData; // only for section of type "table"
-        public string curve_def; // only for section of type "grid" and interaction "launch"
-    }
+        // Optional data for different activities
+        public MultipleChoiceOptions multipleChoice; // Data for Interaction.MultipleChoice (many activities work with this)
+        public TableData tableData; // Data for Activity.Table with Interaction.Continue/MultipleChoice
+        public Pair[] pairs; // Data for Activity.Pairing with Interaction.Pairing
+        public Flashcard[] flashcards; // Data for Activity.Flashcards with Interaction.Flashcards
+        public GeometrySceneData geometry; // Data for Activity.Geometry (multiple options of interactions here)
 
-    [System.Serializable]
-    public class SelectOption
-    {
-        public int id;
-        public string type; // e.g. plain_text, show_curve, curve_and_error
-        public string text;
-        public string error_type;
-        public bool correct;
-        public string feedback;
-        public string curve_def; // only for show_curve and curve_and_error
-        public string error; // only for curve_and_error
-
-        // NOTE: show_curve means that the curve is shown right away while showing the option buttons
-        // curve_and_error means that the curve is shown only after the user selects an option
-    }
-
-    [System.Serializable]
-    public class GridData
-    {
-        public List<Star> stars;
-        public List<float> rocket;
-    }
-
-    [System.Serializable]
-    public class Star
-    {
-        public List<float> position;
     }
 
 }

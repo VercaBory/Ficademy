@@ -17,18 +17,18 @@ public static class TableSectionHandler
         teacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
 
         // Create table 
-        if (step.hasTableData == true)
+        //TODO if (step.hasTableData == true)
         {
             CreateTable(step, manager);
         }
 
         // Handle interaction
-        if (step.interaction == "continue")
+        if (step.interaction == Interaction.Continue)
         {
             manager.continueButton.SetActive(true);
             manager.optionsPanel.SetActive(false);
         }
-        else if (step.interaction == "multiple_choice")
+        else if (step.interaction == Interaction.MultipleChoice)
         {
 
             manager.continueButton.SetActive(false);
@@ -39,6 +39,7 @@ public static class TableSectionHandler
                 Object.Destroy(child.gameObject);
 
             // Add options
+            /*TODO
             foreach (var option in step.options)
             {
                 GameObject optionGO = Object.Instantiate(manager.optionButtonPrefab, manager.optionsPanel.transform);
@@ -47,7 +48,7 @@ public static class TableSectionHandler
 
                 Button button = optionGO.GetComponent<Button>();
                 button.onClick.AddListener(() => HandleOptionSelected(option, manager));
-            }
+            }*/
         }
     }
 
@@ -166,7 +167,7 @@ public static class TableSectionHandler
         }*/
     }
 
-    public static void HandleOptionSelected(CatchThemAllData.SelectOption option, CatchThemAllManager manager)
+    public static void HandleOptionSelected(Answer option, CatchThemAllManager manager)
     {
         Button clickedButton = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
         Transform teacherMessage = manager.TableSection.transform.Find("TeacherMessage");
@@ -175,7 +176,7 @@ public static class TableSectionHandler
         Debug.Log("Feedback: " + option.feedback);
 
 
-        if (option.correct)
+        if (option.isCorrect)
         {
             clickedButton.GetComponent<Image>().color = Color.green;
             foreach (Transform btn in manager.optionsPanel.transform)
