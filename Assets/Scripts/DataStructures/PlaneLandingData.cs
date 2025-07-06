@@ -6,7 +6,7 @@ public class PlaneLandingData
     public class GameData
     {
         public GameInfo game;
-        public GeometrySceneData geometry; // From GeometryDataModel
+        public GeometrySceneData geometry;
         public List<Step> steps;
         public FinalFeedback final_feedback;
     }

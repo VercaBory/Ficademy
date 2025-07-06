@@ -65,11 +65,30 @@ public class Pair
 }
 
 [System.Serializable]
-public class SimpleQuestion // TODO nahradit SimpleQuestion za MultipleChoiceOptions
+public class YesNoQuestion
 {
     public string questionText;
-    public string correctAnswer; // NOTE: for now used only in GuessWhat so only supports yes/no
+    public YesNoAnswer correctAnswer; // Only Yes, No, 0, or 1 allowed
     public string correctiveFeedback; // TODO rename to feedback, even though it's always corrective feedback
+
+    // Checks if the provided answer string matches the correct answer, case-insensitive
+    /*public bool IsCorrect(string answer)
+    {
+        if (string.IsNullOrWhiteSpace(answer))
+            return false;
+
+        answer = answer.Trim().ToLowerInvariant();
+        if (correctAnswer == YesNoAnswer.Yes)
+            return answer == "yes" || answer == "1";
+        else
+            return answer == "no" || answer == "0";
+    }*/
+}
+
+public enum YesNoAnswer
+{
+    Yes = 1,
+    No = 0
 }
 
 [System.Serializable]
