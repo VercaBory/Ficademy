@@ -10,25 +10,28 @@ public class MultipleChoiceManager : MonoBehaviour
     public GameObject answerButtonPrefab;
 
     [Header("Default UI References")]
-    public TextMeshProUGUI questionParent; // Optional: for Platformer, where question is part of the scene
+    //public TextMeshProUGUI questionParent; // Optional: for Platformer, where question is part of the scene
     public Transform answersParent;      // Optional: for Platformer, where question is part of the scene
 
     private Action<bool> onAnsweredCallback;
     private bool answered = false;
+    private bool invokeOnAnyAnswer = false;
 
     // Setup the manager for a MultipleChoiceOptions
     public void Setup(
-        String question,
+        //String question,
         MultipleChoiceOptions options,
         Action<bool> onAnswered,
-        Transform questionParentOverride = null,
+        bool invokeOnAnyAnswer = false,
+        //Transform questionParentOverride = null,
         Transform answersParentOverride = null)
     {
         answered = false;
         onAnsweredCallback = onAnswered;
+        this.invokeOnAnyAnswer = invokeOnAnyAnswer;
 
-        // Handle question text
-        TextMeshProUGUI qText = questionParent; // note: could be null
+        // Handle question text ---> TODO asi smazat, kdyz uz jsme vytahli otazku mimo tento manager
+        /*TextMeshProUGUI qText = questionParent; // note: could be null
         if (questionParentOverride != null && teacherMessagePrefab != null)
         {
             var msgObj = Instantiate(teacherMessagePrefab, questionParentOverride);
@@ -36,7 +39,7 @@ public class MultipleChoiceManager : MonoBehaviour
         }
         if (qText != null)
             qText.text = question;
-
+        */
         // Handle answers parent
         Transform aParent = answersParentOverride ?? answersParent;
         if (aParent == null)
@@ -69,7 +72,6 @@ public class MultipleChoiceManager : MonoBehaviour
             if (clickedButton != null)
                 clickedButton.GetComponent<Image>().color = Color.green;
 
-            // Disable all buttons
             foreach (Transform child in aParent)
             {
                 var btn = child.GetComponent<Button>();
@@ -80,13 +82,16 @@ public class MultipleChoiceManager : MonoBehaviour
         }
         else
         {
-            // Only disable and color the clicked button
             if (clickedButton != null)
             {
                 clickedButton.interactable = false;
                 clickedButton.GetComponent<Image>().color = Color.red;
             }
-            // Do NOT call the callback, allow more attempts
+            if (invokeOnAnyAnswer)
+            {
+                onAnsweredCallback?.Invoke(false);
+            }
+            // If not, do NOT call the callback, allow more attempts
         }
     }
     private void ClearButtons(Transform parent)

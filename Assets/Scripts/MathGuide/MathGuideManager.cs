@@ -14,7 +14,7 @@ public class MathGuideManager : MonoBehaviour
     public GameObject asistentMessagePrefab;
     public GameObject userMessagePrefab;
     public GameObject answerButtonPrefab;
-    public GameObject yesNoButtonsPrefab;
+    public GameObject yesNoButtonsPrefab; // TODO tohle dat eventuelne taky do QuestionManageru
     public GameObject multipleChoicePrefab;
     public GameObject matchPairsPrefab;
     public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
@@ -27,6 +27,11 @@ public class MathGuideManager : MonoBehaviour
     [Header("Layout")]
     public Transform messageContainer;
     public ScrollRect scrollRect;
+
+    [Header("Activities Settings")]
+    public QuestionManager questionManager; // TODO remove this
+
+    public MultipleChoiceManager multipleChoiceManager;
 
     private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
 
@@ -98,33 +103,35 @@ public class MathGuideManager : MonoBehaviour
     }
 
     void SpawnInteraction(MathGuideData.Step step)
-    {
-        Debug.Log("Spawning interaction: " + step.interaction);
+    {   // TODO refactor this
+        // probably
+        Debug.Log("Spawning interaction: " + step.interaction.ToString());
         awaitingResponse = true;
 
         switch (step.interaction)
         {
-            case "yesno":
+            case Interaction.YesNo:
                 InstantiateYesNo(step);
                 break;
 
-            case "multiple_choice":
+            case Interaction.MultipleChoice:
                 InstantiateMultipleChoice(step);
                 break;
 
-            case "match_pairs":
+            case Interaction.Pairing:
                 InstantiateMatchPairs(step);
                 break;
 
-            case "flashcard":
+            case Interaction.Flashcards:
                 InstantiateFlashcard(step);
                 break;
 
-            case "function":
+            /*case "function":
                 InstaniateFunction(step);
-                break;
+                break;*/
+            // TODO 
 
-            case "continue":
+            case Interaction.Continue:
                 InstantiateContinue();
                 break;
 
@@ -139,44 +146,21 @@ public class MathGuideManager : MonoBehaviour
     void InstantiateYesNo(MathGuideData.Step step)
     {
         var buttons = Instantiate(yesNoButtonsPrefab, messageContainer);
-        buttons.transform.Find("YesButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("yes" == step.correctAnswer ? true : false, step));
-        buttons.transform.Find("NoButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("no" == step.correctAnswer ? true : false, step));
+        buttons.transform.Find("YesButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("yes" == step.yesNoAnswer ? true : false, step));
+        buttons.transform.Find("NoButton").GetComponent<Button>().onClick.AddListener(() => HandleAnswer("no" == step.yesNoAnswer ? true : false, step));
         StartCoroutine(ScrollToBottom());
     }
 
     void InstantiateMultipleChoice(MathGuideData.Step step)
     {
-        //var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
-        var multipleChoicePanel = Instantiate(multipleChoicePrefab, messageContainer);
-        var allButtons = CreateButtonsHorizontally(multipleChoicePanel, step.options.Length); // TODO tohle asi muzu dat dovnitr te fce at nemam dva for loopy
-        var options = allButtons.GetComponentsInChildren<Button>();
-        Debug.Log("correctIndex: " + step.correctIndex);
-        for (int i = 0; i < options.Length && i < step.options.Length; i++)
-        {
-            options[i].GetComponentInChildren<TextMeshProUGUI>().text = step.options[i];
-            int index = i; // IMPORTANT: Capture the current value of i
-            options[i].onClick.AddListener(() => HandleAnswer(index == step.correctIndex ? true : false, step));
-        }
-        StartCoroutine(ScrollToBottom());
-    }
-
-    GameObject CreateButtonsHorizontally(GameObject multipleChoicePanel, int buttonsCount)
-    {
-        // Delete the existing buttons
-        foreach (Transform child in multipleChoicePanel.transform)
-        {
-            Destroy(child.gameObject);
-        }
-
-        // Instantiate buttons as children of the horizontal layout object
-        for (int i = 0; i < buttonsCount; i++)
-        {
-            var button = Instantiate(answerButtonPrefab, multipleChoicePanel.transform);
-            /*var text = button.GetComponentInChildren<TMP_Text>();
-            text.text = answer.text;
-            button.GetComponent<Button>().onClick.AddListener(() => OnAnswerSelected(answer));*/
-        }
-        return multipleChoicePanel;
+        var panel = Instantiate(multipleChoicePrefab, messageContainer);
+        multipleChoiceManager.Setup(
+            step.multipleChoice,
+            (isCorrect) => { awaitingResponse = false; },
+            false, // NOTE: we want to invoke only on correct answer
+            panel.transform
+        );
+        StartCoroutine(ScrollToBottom()); // TODO mrknout jak to dela GuessWhat
     }
 
     void InstantiateMatchPairs(MathGuideData.Step step)
@@ -238,21 +222,21 @@ public class MathGuideManager : MonoBehaviour
     void InstaniateFunction(MathGuideData.Step step)
     {
 
-        Debug.Log("Function interaction: " + step.type);
+        //Debug.Log("Function interaction: " + step.type);
         //AddMessage("Function interaction not implemented yet.", "assistant");
-        var graph = Instantiate(functionGraphPrefab, messageContainer);
+        /*var graph = Instantiate(functionGraphPrefab, messageContainer);
         var graphHandler = graph.GetComponentInChildren<GraphHandler>();
         graphHandler.Initialize();
         graphHandler.AddFunction(step.functionDefinition);
-        awaitingResponse = false;
+        awaitingResponse = false;*/
 
         // TODO InstantiateContinue();
     }
 
-    void HandleAnswer(bool isCorrect, MathGuideData.Step step)
+    void HandleAnswer(bool isCorrect, MathGuideData.Step step) // TODO move this into QuestionManager
     {
         //AddMessage(answer, "student"); // NOTE: tohle mozna ani nechceme a misto toho bychom tam mohli nechat ta tlacitka s oznacenou spravnou odpovedi
-        if (isCorrect)
+        /*if (isCorrect)
         {
             Debug.Log("Correct answer!");
             awaitingResponse = false;
@@ -266,25 +250,6 @@ public class MathGuideManager : MonoBehaviour
             // {AddMessage("Hmm, not quite. Let's try again.", "assistant");}
 
         }
-
-        /*
-        // TODO maybe
-        if(step.interaction == "yesno")
-        {
-            Destroy(GameObject.Find("YesNoButtons(Clone)"));
-        }
-        else if (step.interaction == "multiple_choice")
-        {
-            Destroy(GameObject.Find("MultipleChoice(Clone)"));
-        }
-        else if (step.interaction == "match_pairs")
-        {
-            Destroy(GameObject.Find("MatchPairs(Clone)"));
-        }
-        else if (step.interaction == "flashcard")
-        {
-            Destroy(GameObject.Find("Flashcard(Clone)"));
-        }*/
 
         if (step.interaction == "multiple_choice")
         {
@@ -317,14 +282,14 @@ public class MathGuideManager : MonoBehaviour
                 clickedButton.GetComponent<Image>().color = Color.red;
             }
 
-        }
+        }*/
 
         /*
         if (selectedAnswer.isCorrect)
         {
             DisableAllButtons();
             ReplaceWithPrefab(clickedButton, correctAnswerPrefab); // Use unity button options instead
-            OnAnsweringCompleted?.Invoke();
+            OnCorrectAnswerSelected?.Invoke();
         } else {
             clickedButton.interactable = false; // Disable the button if the answer is wrong
             OnWrongAnswerSelected?.Invoke();
@@ -332,6 +297,14 @@ public class MathGuideManager : MonoBehaviour
         */
 
     }
+
+    /// ////////////////////////////////////////////////////////
+    // TODO 
+
+    //idealne bych v tehle classe chtela jen neco jako: InstantiateMatchPairs(MathGuideData.Step step) jenom pro InstantiateMultipleChoice
+
+    /// ////////////////////////////////////////////////////////
+
 
 
     private IEnumerator Delay(float seconds = 5f)

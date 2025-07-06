@@ -7,26 +7,33 @@ using TMPro;
 public class QuestionManager : MonoBehaviour
 {
 
+    /*public static QuestionManager Instance { get; private set; }*/ // TODO maybe use singleton pattern later
+
     public GameObject answerButtonPrefab;  // Prefab for the answer button
     public GameObject correctAnswerPrefab;
     //public GameObject wrongAnswerPrefab; // NOTE: It is better to disable interactivity of the button instead of replacing it with a prefab
-    public Transform answersParent;        // Parent for the answer buttons
-    public GameObject questionPanel;
-    public GameObject gridLayoutObject; // The GameObject that has the GridLayoutGroup component
+    /*public GameObject gridLayoutObject; // The GameObject that has the GridLayoutGroup component
     public GameObject verticalLayoutObject;
-    public GameObject horizontalLayoutObject;
+    public GameObject horizontalLayoutObject;*/
+    private Transform answersParent; // Parent for the answer buttons // TODO maybe we don't need this anymore
 
-    private List<Answer> answers;
-
-    public static event System.Action OnAnsweringCompleted;
+    public static event System.Action OnCorrectAnswerSelected;
     public static event System.Action OnWrongAnswerSelected;
 
-    void Start()
+    /*void Awake()
     {
-        //LoadAndCreateQuestion();
-    }
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }*/
 
-    public void CreateQuestion(MultipleChoiceQuestion data)
+    /*public void SetQuestion(MultipleChoiceOptions data, GameObject questionPanel)
     {
         if (data == null)
         {
@@ -38,49 +45,37 @@ public class QuestionManager : MonoBehaviour
         //questionText.text = data.question;
         TMP_Text questionText = questionPanel.GetComponentInChildren<TMP_Text>();
         questionText.text = data.question;
-        answers = data.answers;
+    }*/
 
-        CreateButtonsInGrid(2, 2);
-    }
-
-    void CreateButtonsVertically()
+    public void CreateButtonsVertically(MultipleChoiceOptions options, GameObject verticalLayoutObject)
     {
-        // Set the appropriate layout object visibility
-        verticalLayoutObject.SetActive(true);
-        gridLayoutObject.SetActive(false);
-        horizontalLayoutObject.SetActive(false);
-
         // Delete the existing buttons
-        foreach (Transform child in gridLayoutObject.transform)
+        foreach (Transform child in verticalLayoutObject.transform)
         {
             Destroy(child.gameObject);
         }
 
         // Instantiate buttons as children of the vertical layout object
-        foreach (var answer in answers)
+        foreach (var answer in options.answers)
         {
             var button = Instantiate(answerButtonPrefab, verticalLayoutObject.transform);
             var text = button.GetComponentInChildren<TMP_Text>();
             text.text = answer.text;
+            // TODO answer.imagePath
             button.GetComponent<Button>().onClick.AddListener(() => OnAnswerSelected(answer));
         }
     }
 
-    void CreateButtonsHorizontally()
+    public void CreateButtonsHorizontally(MultipleChoiceOptions options, GameObject horizontalLayoutObject)
     {
-        // Set the appropriate layout object visibility
-        verticalLayoutObject.SetActive(false);
-        gridLayoutObject.SetActive(false);
-        horizontalLayoutObject.SetActive(true);
-
         // Delete the existing buttons
-        foreach (Transform child in gridLayoutObject.transform)
+        foreach (Transform child in horizontalLayoutObject.transform)
         {
             Destroy(child.gameObject);
         }
 
         // Instantiate buttons as children of the horizontal layout object
-        foreach (var answer in answers)
+        foreach (var answer in options.answers)
         {
             var button = Instantiate(answerButtonPrefab, horizontalLayoutObject.transform);
             var text = button.GetComponentInChildren<TMP_Text>();
@@ -89,13 +84,8 @@ public class QuestionManager : MonoBehaviour
         }
     }
 
-    void CreateButtonsInGrid(int rows, int columns)
+    public void CreateButtonsInGrid(MultipleChoiceOptions options, GameObject gridLayoutObject, int rows, int columns)
     {
-        // Set the appropriate layout object visibility
-        verticalLayoutObject.SetActive(false);
-        gridLayoutObject.SetActive(true);
-        horizontalLayoutObject.SetActive(false);
-
         // TODO zkusit jeste vubec jde nastavovat pocet sloupcu a radku v gridu, jestli ne, tak to vyhodit z jsonu
 
         // Delete the existing buttons in the grid layout object
@@ -110,9 +100,9 @@ public class QuestionManager : MonoBehaviour
         {
             for (int j = 0; j < columns; j++)
             {
-                if (index >= answers.Count) break;
+                if (index >= options.answers.Count) break;
 
-                var answer = answers[index]; // Reference the correct answer object
+                var answer = options.answers[index]; // Reference the correct answer object
 
                 var button = Instantiate(answerButtonPrefab, gridLayoutObject.transform);
                 var text = button.GetComponentInChildren<TMP_Text>();
@@ -131,13 +121,17 @@ public class QuestionManager : MonoBehaviour
 
         if (selectedAnswer.isCorrect)
         {
-            DisableAllButtons();
-            ReplaceWithPrefab(clickedButton, correctAnswerPrefab); // TODO tohle predelat 
-            OnAnsweringCompleted?.Invoke();
+            //DisableAllButtons();
+            //ReplaceWithPrefab(clickedButton, correctAnswerPrefab); // TODO tohle predelat tak jak je to v math guidu
+            Debug.Log("This answer is correct");
+            //clickedButton.GetComponent<Image>().color = new Color(120f / 255f, 192f / 255f, 145f / 255f);
+            clickedButton.GetComponent<Image>().color = Color.green;
+            OnCorrectAnswerSelected?.Invoke();
         }
         else
         {
             clickedButton.interactable = false; // Disable the button if the answer is wrong
+            clickedButton.GetComponent<Image>().color = Color.red;
             OnWrongAnswerSelected?.Invoke();
         }
     }

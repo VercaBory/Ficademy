@@ -2,9 +2,20 @@ using System.Collections.Generic;
 
 public class PlatformerData
 {
+
+    /*
+    // TODO maybe
     [System.Serializable]
-    public class QuestionListWrapper // TODO maybe refactor this to have same structure as MathGuideData.Step
+    public class GameData
     {
-        public List<MultipleChoiceQuestion> questions;
+        public string description;
+        public List<Step> steps;
+    }*/
+    [System.Serializable]
+    public class Step
+    {
+        public string question;
+        public string imagePath = ""; // Optional: path to the image (part of the question)
+        public MultipleChoiceOptions options;
     }
 }

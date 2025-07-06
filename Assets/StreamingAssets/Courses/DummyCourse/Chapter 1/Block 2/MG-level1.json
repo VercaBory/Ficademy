@@ -3,51 +3,122 @@
         "type": "text",
         "speaker": "teacher",
         "message": "Hi there! Let's dive into some math. Today, we’re going to explore addition and subtraction within 20.",
-        "interaction": "continue"
+        "interaction": "Continue"
     },
     {
         "type": "text",
         "speaker": "teacher",
         "message": "Addition means putting numbers together to make a bigger number. For example, if you have 7 apples and get 5 more, how many do you have?",
-        "interaction": "multiple_choice",
-        "options": [
-            "10",
-            "12",
-            "11",
-            "13"
-        ],
-        "correctIndex": 1
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "question": "TODO which one should be shown???",
+            "answers": [
+                {
+                    "id": "0",
+                    "text": "10",
+                    "imagePath": "",
+                    "isCorrect": false,
+                    "feedback": "Not quite. Try adding 7 and 5 again."
+                },
+                {
+                    "id": "1",
+                    "text": "12",
+                    "imagePath": "",
+                    "isCorrect": true,
+                    "feedback": "Correct! 7 + 5 = 12."
+                },
+                {
+                    "id": "2",
+                    "text": "11",
+                    "imagePath": "",
+                    "isCorrect": false,
+                    "feedback": "That's not right. Remember to add both numbers."
+                },
+                {
+                    "id": "3",
+                    "text": "13",
+                    "imagePath": "",
+                    "isCorrect": false,
+                    "feedback": "No, that's too high. Try again."
+                }
+            ]
+        }
     },
     {
         "type": "text",
         "speaker": "teacher",
         "message": "That’s right! 7 + 5 equals 12. We added the two numbers to find the total.",
-        "interaction": "continue"
+        "interaction": "Continue"
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "And what if you have 15 apples and get 6 more, how many do you have?",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "text": "10",
+                    "isCorrect": false
+                },
+                {
+                    "text": "22",
+                    "isCorrect": false
+                },
+                {
+                    "text": "21",
+                    "isCorrect": true
+                },
+                {
+                    "text": "9",
+                    "isCorrect": false
+                }
+            ]
+        }
+    },
+    {
+        "type": "text",
+        "speaker": "teacher",
+        "message": "That’s right! 7 + 5 equals 12. We added the two numbers to find the total.",
+        "interaction": "Continue"
     },
     {
         "type": "text",
         "speaker": "teacher",
         "message": "Now let's look at subtraction. Subtraction means taking away. If you have 10 balloons and 3 fly away, how many are left?",
-        "interaction": "multiple_choice",
-        "options": [
-            "6",
-            "7",
-            "8",
-            "9"
-        ],
-        "correctIndex": 1
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "text": "6",
+                    "isCorrect": false
+                },
+                {
+                    "text": "7",
+                    "isCorrect": true
+                },
+                {
+                    "text": "6",
+                    "isCorrect": false
+                },
+                {
+                    "text": "8",
+                    "isCorrect": false
+                }
+            ]
+        }
     },
     {
         "type": "text",
         "speaker": "teacher",
         "message": "Exactly! 10 - 3 equals 7. Subtraction helps us find what’s left.",
-        "interaction": "continue"
+        "interaction": "Continue"
     },
     {
         "type": "text",
         "speaker": "teacher",
         "message": "Let’s review some quick facts with flashcards.",
-        "interaction": "flashcard",
+        "interaction": "Flashcards",
         "flashcards": [
             {
                 "frontText": "What is 9 + 6?",
@@ -67,7 +138,7 @@
         "type": "text",
         "speaker": "teacher",
         "message": "Nice work! Let’s try a true or false question.",
-        "interaction": "continue"
+        "interaction": "Continue"
     },
     {
         "type": "text",
@@ -80,13 +151,13 @@
         "type": "text",
         "speaker": "teacher",
         "message": "That’s correct! 13 - 6 equals 7, not 8.",
-        "interaction": "continue"
+        "interaction": "Continue"
     },
     {
         "type": "text",
         "speaker": "teacher",
         "message": "Now, match these pairs together",
-        "interaction": "match_pairs",
+        "interaction": "Pairing",
         "pairs": [
             {
                 "id": 0,
@@ -114,19 +185,19 @@
         "type": "text",
         "speaker": "teacher",
         "message": "Let’s finish with a yes or no question.",
-        "interaction": "continue"
+        "interaction": "Continue"
     },
     {
         "type": "text",
         "speaker": "teacher",
         "message": "Is 18 greater than 15?",
-        "interaction": "yesno",
+        "interaction": "YesNo",
         "correctAnswer": "yes"
     },
     {
         "type": "text",
         "speaker": "teacher",
         "message": "Great job today! Keep practicing and math will become even easier.",
-        "interaction": "continue"
+        "interaction": "Continue"
     }
 ]

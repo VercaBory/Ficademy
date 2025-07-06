@@ -1,25 +1,42 @@
 using System.Collections.Generic;
 
-// Represents different types of activities that the student can perform
-
+// Represents different types of activities that the student can see
 [System.Serializable]
-public enum ActivityTypes // TODO use for step.interaction
+public enum Activity
+{
+    OnlyText, // Only showing a message, pairs with interaction Continue
+    MultipleChoice, // Multiple choice questions with answers
+    YesNo, // Use with MultipleChoiceOptionss with two answers: 0/1, yes/no, ano/ne, true/false
+    Pairing, // Pairing items (left and right columns)
+    Flashcards, // Flashcards with front and back text
+    Geometry, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
+    Transformation, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
+    Table, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
+    Image,
+    Link
+
+    // NOTE: all activities can contain a teacher message
+}
+
+// Represents different types of interactions that the student can do
+[System.Serializable]
+public enum Interaction // TODO use for step.interaction
+// NOTE: we need this class, because for Activities like Geometry, Transformation, Image etc. we might have different interactions
 {
     Continue, // Continue to the next step, no interaction, optional animation
-    MultipleChoice, // Multiple choice questions with answers
-    YesNo, // Use with multipleChoiceQuestions with two answers: 0/1, yes/no, ano/ne, true/false
+    MultipleChoice, // Pick one of the 3-4 answers
+    YesNo, // Pick Yes or No
     Pairing, // Pairing items (left and right columns)
     Flashcards // Flashcards with front and back text
 }
-// TODO rozmyslet jestli chci ty typy a jestli chci udelat classu public static class ActivityTypes ktera by drzela uvnitr ty Pair, Flashcards...
 
 [System.Serializable]
 public class ActivityData
 {
-    public ActionData continueAction; // only for ActivityTypes.Continue
+    public ActionData continueAction; // only for Interaction.Continue
     public List<Flashcard> flashcards;
     public List<Pair> pairs;
-    public List<MultipleChoiceQuestion> multipleChoiceQuestions;
+    public List<MultipleChoiceOptions> MultipleChoiceOptionss;
 }
 
 [System.Serializable]
@@ -48,7 +65,7 @@ public class Pair
 }
 
 [System.Serializable]
-public class SimpleQuestion // TODO nahradit SimpleQuestion za MultipleChoiceQuestion?
+public class SimpleQuestion // TODO nahradit SimpleQuestion za MultipleChoiceOptions
 {
     public string questionText;
     public string correctAnswer; // NOTE: for now used only in GuessWhat so only supports yes/no
@@ -56,19 +73,14 @@ public class SimpleQuestion // TODO nahradit SimpleQuestion za MultipleChoiceQue
 }
 
 [System.Serializable]
-public class MultipleChoiceQuestion
+public class MultipleChoiceOptions
 {
-    public string question;
     public List<Answer> answers;
     //public string layout;
     //public int gridRows;
     //public int gridColumns;
-    public string imagePath = ""; // Optional: path to the image (part of the question)
     public bool randomizeAnswers = false; // TODO implement this feature
-
-    // TODO? correctiveFeedback; 
 }
-
 [System.Serializable]
 public class Answer
 {
@@ -79,6 +91,8 @@ public class Answer
     public string feedback;
     public ActionData action; // action to perform when this answer is selected, e.g. transform grid, add new object...
 }
+
+// TODO class for ImagaData and LinkData
 
 
 [System.Serializable]
