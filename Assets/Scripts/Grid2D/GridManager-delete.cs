@@ -4,17 +4,17 @@ using UnityEngine;
 using UnityEngine.UI;
 
 
-public class GridManager : MonoBehaviour
+public class GridManagerCellDelete : MonoBehaviour
 {
     public GameObject gridPointPrefab;
     public GameObject selectedMarkerPrefab;
     public GameObject targetMarkerPrefab;
 
-    public GameObject gridLinePrefab; 
+    public GameObject gridLinePrefab;
     public GameObject axisLinePrefab;
 
     public int gridSize = 5;
-    [SerializeField] float cellSize = 50f; 
+    [SerializeField] float cellSize = 50f;
 
     private GameObject selectedMarker;
     private Vector2Int targetPoint;

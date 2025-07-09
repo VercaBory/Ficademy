@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityFigmaBridge.Runtime.UI;
 
+// TODO tohle smazat, jakmile zprovoznim jeho nahradu
+
 public class GeometryGrid : MonoBehaviour
 {
     public RectTransform gridRect;

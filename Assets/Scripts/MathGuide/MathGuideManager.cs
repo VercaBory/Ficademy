@@ -20,6 +20,7 @@ public class MathGuideManager : MonoBehaviour
     public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
     public GameObject continueButtonPrefab;
     public GameObject functionGraphPrefab;
+    public GameObject geometryPrefab; // has RectTransform
 
     //public FlashCardsManager flashcardPrefab; // TODO tohle asi udelat jako object ve flashcardPrefab (identicky tomu jak je to u matchPairdPrefab)
 
@@ -32,6 +33,7 @@ public class MathGuideManager : MonoBehaviour
 
     public MultipleChoiceManager multipleChoiceManager;
     public YesNoQuestionManager yesNoQuestionManager;
+    public GeometryManager geometryManager;
 
     private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
 
@@ -106,11 +108,11 @@ public class MathGuideManager : MonoBehaviour
     {
         awaitingResponse = true;
 
-        switch (step.interaction)
+        /*switch (step.interaction)
         {
-            /*case Interaction.YesNo:
-                InstantiateYesNo(step);
-                break;*/ // NOTE: this is not necessary inside math guide, better to just use multiple choice with two options
+            //case Interaction.YesNo:
+            //    InstantiateYesNo(step);
+            //    break; // NOTE: this is not necessary inside math guide, better to just use multiple choice with two options
 
             case Interaction.MultipleChoice:
                 InstantiateMultipleChoice(step);
@@ -136,7 +138,37 @@ public class MathGuideManager : MonoBehaviour
                 break;
 
         }
-        Debug.Log("Interaction spawned");
+        Debug.Log("Interaction spawned");*/
+
+        switch (step.activity)
+        {
+            case Activity.OnlyText:
+                // Just a message, no interaction
+                //awaitingResponse = false;
+                break;
+
+            case Activity.MultipleChoice:
+                InstantiateMultipleChoice(step);
+                break;
+
+            case Activity.Pairing:
+                InstantiateMatchPairs(step);
+                break;
+
+            case Activity.Flashcards:
+                InstantiateFlashcard(step);
+                break;
+
+            case Activity.Geometry:
+                InstantiateGeometry(step);
+                //awaitingResponse = false;
+                break;
+
+            default:
+                Debug.LogWarning("Unknown type of activity");
+                awaitingResponse = false;
+                break;
+        }
     }
 
     void InstantiateMultipleChoice(MathGuideData.Step step)
@@ -196,6 +228,17 @@ public class MathGuideManager : MonoBehaviour
         });
 
         StartCoroutine(ScrollToBottom());
+    }
+
+    void InstantiateGeometry(MathGuideData.Step step)
+    {
+        if (geometryManager == null)
+        {
+            Debug.LogError("GeometryManager is not assigned!");
+            return;
+        }
+        var panel = Instantiate(geometryPrefab, messageContainer);
+        geometryManager.Setup(step, panel.GetComponent<RectTransform>());
     }
 
     private IEnumerator Delay(float seconds = 5f)

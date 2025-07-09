@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class GridCellsManager : MonoBehaviour
+public class GridCellsManagerDelete : MonoBehaviour
 {
     public GameObject gridCellPrefab;
     public RectTransform gridParent;

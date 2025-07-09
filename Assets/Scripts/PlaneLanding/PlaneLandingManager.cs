@@ -156,8 +156,8 @@ public class PlaneLandingManager : MonoBehaviour
         }
 
         // Find airplane and runway objects by their tag
-        GeometryObject airplaneObj = objectsToAdd.Find(obj => obj.tag == Tag.Airplane);
-        GeometryObject runwayObj = objectsToAdd.Find(obj => obj.tag == Tag.Runway);
+        GeometryObject airplaneObj = objectsToAdd.Find(obj => obj.iconData.tag == Tag.Airplane);
+        GeometryObject runwayObj = objectsToAdd.Find(obj => obj.iconData.tag == Tag.Runway);
         Debug.Log("airplane position count: " + airplaneObj.iconData.position.Count);
         Debug.Log("runway postion count: " + runwayObj.iconData.position.Count);
 

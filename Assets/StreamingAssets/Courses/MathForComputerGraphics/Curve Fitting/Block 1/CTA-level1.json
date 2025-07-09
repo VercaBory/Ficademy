@@ -1,785 +1,446 @@
 {
-    "game_name": "Catch Them All",
+    "game": {
+        "level": 1,
+        "title": "Catch Them All",
+        "description": "Find the best trajectory to collect all stars.",
+        "instructions": "Analyze the path and select the best curve to catch the stars."
+    },
+    "geometry": {
+        "isNewScene": true,
+        "properties": {
+            "origin": [
+                0,
+                0
+            ],
+            "showGridLines": true,
+            "showAxes": true,
+            "showNumbers": true,
+            "basisVectors": [
+                [
+                    1,
+                    0
+                ],
+                [
+                    0,
+                    1
+                ]
+            ],
+            "cellSize": 1.0,
+            "gridExtent": 10
+        },
+        "geometryObjects": {}
+    },
     "steps": [
         {
-            "id": 1,
-            "activity": "dialog",
+            "id": "step1",
+            "activity": "OnlyText",
+            "interaction": "Continue",
             "speaker": "teacher",
-            "text": "Hey there! In this game, you'll try to find the best trajectory to collect all the stars.",
-            "interaction": "Continue"
+            "text": "Hey there! In this game, you'll try to find the best trajectory to collect all the stars."
         },
         {
-            "id": 2,
-            "activity": "dialog",
+            "id": "step2",
+            "activity": "OnlyText",
+            "interaction": "Continue",
             "speaker": "teacher",
-            "text": "Ready to fly?",
-            "interaction": "Continue"
+            "text": "Ready to fly?"
         },
         {
-            "id": 3,
-            "activity": "grid",
+            "id": "step3",
+            "activity": "Geometry",
+            "interaction": "Continue",
             "speaker": "teacher",
             "text": "The rocket is at [-4, -4], the stars to collect are at: [-1,-3], [0,-2], [1,0].",
-            "hasGridData": true,
-            "gridData": {
-                "rocket": [
-                    -4,
-                    -4
-                ],
-                "stars": [
-                    {
-                        "position": [
-                            -1,
-                            -3
-                        ]
-                    },
-                    {
-                        "position": [
-                            0,
-                            -2
-                        ]
-                    },
-                    {
-                        "position": [
-                            1,
-                            0
-                        ]
-                    }
-                ]
-            },
-            "interaction": "Continue"
+            "geometry": {
+                "isNewScene": false,
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "rocket1",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "rocket",
+                                "tag": "Rocket",
+                                "color": "red",
+                                "position": [
+                                    -4,
+                                    -4
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    1,
+                                    1
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star1",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "color": "yellow",
+                                "position": [
+                                    -1,
+                                    -3
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    1,
+                                    1
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star2",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "color": "yellow",
+                                "position": [
+                                    0,
+                                    -2
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    1,
+                                    1
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star3",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "color": "yellow",
+                                "position": [
+                                    1,
+                                    0
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    1,
+                                    1
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
         },
         {
-            "id": 4,
-            "activity": "grid",
+            "id": "step4",
+            "activity": "Geometry",
+            "interaction": "Continue",
             "speaker": "teacher",
-            "text": "You will have to compute the flight trajectory very carefully to catch them all.",
-            "hasGridData": false,
-            "interaction": "Continue"
+            "text": "You will have to compute the flight trajectory very carefully to catch them all."
         },
         {
-            "id": 5,
-            "activity": "grid",
+            "id": "step5",
+            "activity": "Geometry",
+            "interaction": "MultipleChoice",
             "speaker": "teacher",
             "text": "Now choose the model that minimizes the error the best.",
-            "hasGridData": false,
-            "interaction": "MultipleChoice",
-            "options": [
-                {
-                    "id": 0,
-                    "type": "curve_with_error",
-                    "text": "Vertical LLS",
-                    "error_type": "vertical",
-                    "correct": false,
-                    "feedback": "Vertical LLS gives more error here. Try again.",
-                    "curve_def": "0.7143x - 1.5357",
-                    "error": "TODO num"
-                },
-                {
-                    "id": 1,
-                    "type": "curve_with_error",
-                    "text": "Total LLS",
-                    "error_type": "total",
-                    "correct": false,
-                    "feedback": "Total LLS isn't optimal here. Try again.",
-                    "curve_def": "0.7714x - 1.4786",
-                    "error": "TODO num"
-                },
-                {
-                    "id": 2,
-                    "type": "curve_with_error",
-                    "text": "Polynomial LS",
-                    "error_type": "vertical",
-                    "correct": true,
-                    "feedback": "Well Done!",
-                    "curve_def": "0.2458x^2 + 1.522x - 1.834",
-                    "error": "TODO num"
-                },
-                {
-                    "id": 3,
-                    "type": "curve_with_error",
-                    "text": "Exponential LS",
-                    "error_type": "vertical",
-                    "correct": false,
-                    "feedback": "Exponential LS is not suitable here. Try again.",
-                    "curve_def": "exp(2) - 5",
-                    "error": "TODO num"
-                }
-            ]
+            "multipleChoice": {
+                "randomizeAnswers": false,
+                "answers": [
+                    {
+                        "id": "a0",
+                        "text": "Vertical LLS",
+                        "isCorrect": false,
+                        "feedback": "Vertical LLS gives more error here. Try again.",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Add": [
+                                        {
+                                            "id": "f0",
+                                            "objectType": "Function",
+                                            "functionData": {
+                                                "expression": "0.7143x - 1.5357",
+                                                "usage": "Plot2D",
+                                                "label": "LLS Vertical",
+                                                "objectsErrorType": "Vertical"
+                                            }
+                                        }
+                                    ],
+                                    "Remove": [
+                                        {
+                                            "id": "f1"
+                                        },
+                                        {
+                                            "id": "f2"
+                                        },
+                                        {
+                                            "id": "f3"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "a1",
+                        "text": "Total LLS",
+                        "isCorrect": false,
+                        "feedback": "Total LLS isn't optimal here. Try again.",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Add": [
+                                        {
+                                            "id": "f1",
+                                            "objectType": "Function",
+                                            "functionData": {
+                                                "expression": "0.7714x - 1.4786",
+                                                "usage": "Plot2D",
+                                                "label": "LLS Total",
+                                                "objectsErrorType": "Total"
+                                            }
+                                        }
+                                    ],
+                                    "Remove": [
+                                        {
+                                            "id": "f0"
+                                        },
+                                        {
+                                            "id": "f2"
+                                        },
+                                        {
+                                            "id": "f3"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "a2",
+                        "text": "Polynomial LS",
+                        "isCorrect": true,
+                        "feedback": "Well Done!",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Add": [
+                                        {
+                                            "id": "f2",
+                                            "objectType": "Function",
+                                            "functionData": {
+                                                "expression": "0.2458x^2 + 1.522x - 1.834",
+                                                "usage": "Plot2D",
+                                                "label": "Polynomial LS",
+                                                "objectsErrorType": "Vertical"
+                                            }
+                                        }
+                                    ],
+                                    "Remove": [
+                                        {
+                                            "id": "f0"
+                                        },
+                                        {
+                                            "id": "f1"
+                                        },
+                                        {
+                                            "id": "f3"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "a3",
+                        "text": "Exponential LS",
+                        "isCorrect": false,
+                        "feedback": "Exponential LS is not suitable here. Try again.",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Add": [
+                                        {
+                                            "id": "f3",
+                                            "objectType": "Function",
+                                            "functionData": {
+                                                "expression": "exp(2) - 5",
+                                                "usage": "Plot2D",
+                                                "label": "Exponential LS",
+                                                "objectsErrorType": "Vertical"
+                                            }
+                                        }
+                                    ],
+                                    "Remove": [
+                                        {
+                                            "id": "f0"
+                                        },
+                                        {
+                                            "id": "f1"
+                                        },
+                                        {
+                                            "id": "f2"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
         },
         {
-            "id": 6,
-            "activity": "grid",
+            "id": "step6",
+            "activity": "Geometry",
+            "interaction": "Continue",
             "speaker": "teacher",
             "text": "Well done, polynomial LS minimizes the error the best.",
-            "hasGridData": false,
-            "interaction": "Continue"
+            "geometricData": {
+                "isNewScene": false,
+                "geometryObjects": {
+                    "Remove": [
+                        {
+                            "id": "f0"
+                        },
+                        {
+                            "id": "f1"
+                        },
+                        {
+                            "id": "f2"
+                        },
+                        {
+                            "id": "f3"
+                        }
+                    ]
+                }
+            }
         },
         {
-            "id": 7,
-            "activity": "grid",
+            "id": "step7",
+            "activity": "Geometry",
+            "interaction": "MultipleChoice",
             "speaker": "teacher",
             "text": "Now choose which polynomial LS will minimize the error the best.",
-            "hasGridData": false,
-            "interaction": "MultipleChoice",
-            "options": [
-                {
-                    "id": 0,
-                    "type": "show_curve",
-                    "text": "A",
-                    "correct": false,
-                    "feedback": "Not quite. Try a different curve.",
-                    "curve_def": "0.1 x^3 + 0.9 x^2 + 2.7 x - 1.3"
-                },
-                {
-                    "id": 1,
-                    "type": "show_curve",
-                    "text": "B",
-                    "correct": true,
-                    "feedback": "Well Done!",
-                    "curve_def": "0.2458x^2 + 1.522x - 1.834"
-                },
-                {
-                    "id": 2,
-                    "type": "show_curve",
-                    "text": "C",
-                    "correct": false,
-                    "feedback": "This curve misses some stars. Try again.",
-                    "curve_def": "x^2+5x"
-                }
-            ]
-        },
-        {
-            "id": 8,
-            "activity": "grid",
-            "speaker": "teacher",
-            "text": "Great choice. Now let's compute the curve precisely so we don't miss a single star. Shall we?",
-            "hasGridData": false,
-            "interaction": "Continue"
-        },
-        {
-            "id": 9,
-            "activity": "dialog",
-            "speaker": "teacher",
-            "text": "Step 1: define the polynomial model",
-            "interaction": "Continue"
-        },
-        {
-            "id": 10,
-            "activity": "dialog",
-            "speaker": "student",
-            "text": "y = a2 x^2 + a1 x + a0",
-            "interaction": "Continue"
-        },
-        {
-            "id": 11,
-            "activity": "dialog",
-            "speaker": "teacher",
-            "text": "Step 2: define the error function",
-            "interaction": "Continue"
-        },
-        {
-            "id": 12,
-            "activity": "dialog",
-            "speaker": "student",
-            "text": "E(a2, a1, a0) = sum(yi - (a2 x^2 + a1 x + a0))^2",
-            "interaction": "Continue"
-        },
-        {
-            "id": 13,
-            "activity": "dialog",
-            "speaker": "teacher",
-            "text": "Step 3: let's transform it into set of equations",
-            "interaction": "Continue",
-            "tableData": {
-                "header": [
-                    "todo"
-                ]
-            }
-        },
-        {
-            "id": 14,
-            "activity": "table",
-            "speaker": "teacher",
-            "text": "Step 3a: we'll need to precompute some values",
-            "interaction": "Continue",
-            "hasTableData": true,
-            "tableData": {
-                "table_type": "table",
-                "highlight_cell": [],
-                "header": [
-                    "x",
-                    "y",
-                    "x^2",
-                    "x^3",
-                    "x^4",
-                    "xy",
-                    "x^2 y"
-                ],
-                "rows": [
+            "multipleChoice": {
+                "randomizeAnswers": false,
+                "answers": [
                     {
-                        "cells": [
-                            "3",
-                            "-2",
-                            "9",
-                            "",
-                            "81",
-                            "-6",
-                            "-18"
-                        ]
+                        "id": "b0",
+                        "text": "A",
+                        "isCorrect": false,
+                        "feedback": "Not quite. Try a different curve.",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Add": [
+                                        {
+                                            "id": "fA",
+                                            "objectType": "Function",
+                                            "functionData": {
+                                                "expression": "0.1x^3 + 0.9x^2 + 2.7x - 1.3",
+                                                "usage": "Plot2D",
+                                                "label": "Curve A",
+                                                "objectsErrorType": "Vertical"
+                                            }
+                                        }
+                                    ],
+                                    "Remove": [
+                                        {
+                                            "id": "fB"
+                                        },
+                                        {
+                                            "id": "fC"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     {
-                        "cells": [
-                            "5",
-                            "0",
-                            "25",
-                            "125",
-                            "625",
-                            "",
-                            "0"
-                        ]
+                        "id": "b1",
+                        "text": "B",
+                        "isCorrect": true,
+                        "feedback": "Well Done!",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Add": [
+                                        {
+                                            "id": "fB",
+                                            "objectType": "Function",
+                                            "functionData": {
+                                                "expression": "0.2458x^2 + 1.522x - 1.834",
+                                                "usage": "Plot2D",
+                                                "label": "Curve B",
+                                                "objectsErrorType": "Vertical"
+                                            }
+                                        }
+                                    ],
+                                    "Remove": [
+                                        {
+                                            "id": "fA"
+                                        },
+                                        {
+                                            "id": "fC"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     {
-                        "cells": [
-                            "7",
-                            "5",
-                            "",
-                            "343",
-                            "2401",
-                            "35",
-                            "245"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "9",
-                            "17",
-                            "81",
-                            "729",
-                            "6561",
-                            "153",
-                            "1377"
-                        ]
+                        "id": "b2",
+                        "text": "C",
+                        "isCorrect": false,
+                        "feedback": "This curve misses some stars. Try again.",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Add": [
+                                        {
+                                            "id": "fC",
+                                            "objectType": "Function",
+                                            "functionData": {
+                                                "expression": "x^2 + 5x",
+                                                "usage": "Plot2D",
+                                                "label": "Curve C",
+                                                "domainStart": -10,
+                                                "domainEnd": 10,
+                                                "step": 0.1,
+                                                "objectsErrorType": "Vertical"
+                                            }
+                                        }
+                                    ],
+                                    "Remove": [
+                                        {
+                                            "id": "fA"
+                                        },
+                                        {
+                                            "id": "fB"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     }
                 ]
             }
-        },
-        {
-            "id": 15,
-            "activity": "table",
-            "speaker": "teacher",
-            "text": "Which number goes here?",
-            "hasTableData": true,
-            "tableData": {
-                "table_type": "table",
-                "highlight_cell": [
-                    0,
-                    3
-                ],
-                "header": [
-                    "x",
-                    "y",
-                    "x^2",
-                    "x^3",
-                    "x^4",
-                    "xy",
-                    "x^2 y"
-                ],
-                "rows": [
-                    {
-                        "cells": [
-                            "3",
-                            "-2",
-                            "9",
-                            "",
-                            "81",
-                            "-6",
-                            "-18"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "5",
-                            "0",
-                            "25",
-                            "125",
-                            "625",
-                            "",
-                            "0"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "7",
-                            "5",
-                            "",
-                            "343",
-                            "2401",
-                            "35",
-                            "245"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "9",
-                            "17",
-                            "81",
-                            "729",
-                            "6561",
-                            "153",
-                            "1377"
-                        ]
-                    }
-                ]
-            },
-            "interaction": "MultipleChoice",
-            "options": [
-                {
-                    "id": 0,
-                    "type": "plain_text",
-                    "text": "27",
-                    "correct": true,
-                    "feedback": "Well Done!"
-                },
-                {
-                    "id": 1,
-                    "type": "plain_text",
-                    "text": "25",
-                    "correct": false,
-                    "feedback": "Try again."
-                },
-                {
-                    "id": 2,
-                    "type": "plain_text",
-                    "text": "30",
-                    "correct": false,
-                    "feedback": "Try again."
-                }
-            ]
-        },
-        {
-            "id": 16,
-            "activity": "table",
-            "speaker": "teacher",
-            "text": "Which number goes here?",
-            "hasTableData": true,
-            "tableData": {
-                "table_type": "table",
-                "highlight_cell": [
-                    1,
-                    5
-                ],
-                "header": [
-                    "x",
-                    "y",
-                    "x^2",
-                    "x^3",
-                    "x^4",
-                    "xy",
-                    "x^2 y"
-                ],
-                "rows": [
-                    {
-                        "cells": [
-                            "3",
-                            "-2",
-                            "9",
-                            "27",
-                            "81",
-                            "-6",
-                            "-18"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "5",
-                            "0",
-                            "25",
-                            "125",
-                            "625",
-                            "",
-                            "0"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "7",
-                            "5",
-                            "",
-                            "343",
-                            "2401",
-                            "35",
-                            "245"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "9",
-                            "17",
-                            "81",
-                            "729",
-                            "6561",
-                            "153",
-                            "1377"
-                        ]
-                    }
-                ]
-            },
-            "interaction": "MultipleChoice",
-            "options": [
-                {
-                    "id": 0,
-                    "type": "plain_text",
-                    "text": "25",
-                    "correct": false,
-                    "feedback": "Well Done!"
-                },
-                {
-                    "id": 1,
-                    "type": "plain_text",
-                    "text": "125",
-                    "correct": false,
-                    "feedback": "Try again."
-                },
-                {
-                    "id": 2,
-                    "type": "plain_text",
-                    "text": "0",
-                    "correct": true,
-                    "feedback": "Try again."
-                }
-            ]
-        },
-        {
-            "id": 17,
-            "activity": "table",
-            "speaker": "teacher",
-            "text": "Which number goes here?",
-            "hasTableData": true,
-            "tableData": {
-                "table_type": "table",
-                "highlight_cell": [
-                    2,
-                    2
-                ],
-                "header": [
-                    "x",
-                    "y",
-                    "x^2",
-                    "x^3",
-                    "x^4",
-                    "xy",
-                    "x^2 y"
-                ],
-                "rows": [
-                    {
-                        "cells": [
-                            "3",
-                            "-2",
-                            "9",
-                            "27",
-                            "81",
-                            "-6",
-                            "-18"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "5",
-                            "0",
-                            "25",
-                            "125",
-                            "625",
-                            "0",
-                            "0"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "7",
-                            "5",
-                            "",
-                            "343",
-                            "2401",
-                            "35",
-                            "245"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "9",
-                            "17",
-                            "81",
-                            "729",
-                            "6561",
-                            "153",
-                            "1377"
-                        ]
-                    }
-                ]
-            },
-            "interaction": "MultipleChoice",
-            "options": [
-                {
-                    "id": 0,
-                    "type": "plain_text",
-                    "text": "49",
-                    "correct": true,
-                    "feedback": "Well Done!"
-                },
-                {
-                    "id": 1,
-                    "type": "plain_text",
-                    "text": "81",
-                    "correct": false,
-                    "feedback": "Try again."
-                },
-                {
-                    "id": 2,
-                    "type": "plain_text",
-                    "text": "100",
-                    "correct": false,
-                    "feedback": "Try again."
-                }
-            ]
-        },
-        {
-            "id": 19,
-            "activity": "table",
-            "speaker": "teacher",
-            "text": "Well done! Now we have all the values we need to compute the coefficients of the polynomial.",
-            "hasTableData": true,
-            "tableData": {
-                "table_type": "table",
-                "highlight_cell": [],
-                "header": [
-                    "x",
-                    "y",
-                    "x^2",
-                    "x^3",
-                    "x^4",
-                    "xy",
-                    "x^2 y"
-                ],
-                "rows": [
-                    {
-                        "cells": [
-                            "3",
-                            "-2",
-                            "9",
-                            "27",
-                            "81",
-                            "-6",
-                            "-18"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "5",
-                            "0",
-                            "25",
-                            "125",
-                            "625",
-                            "0",
-                            "0"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "7",
-                            "5",
-                            "49",
-                            "343",
-                            "2401",
-                            "35",
-                            "245"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "9",
-                            "17",
-                            "81",
-                            "729",
-                            "6561",
-                            "153",
-                            "1377"
-                        ]
-                    }
-                ]
-            },
-            "interaction": "Continue"
-        },
-        {
-            "id": 20,
-            "activity": "table",
-            "speaker": "teacher",
-            "text": "Now we sum all the columns and we can plug them into the equations.",
-            "hasTableData": true,
-            "tableData": {
-                "table_type": "table",
-                "highlight_cell": [],
-                "header": [
-                    "sum(x^2)",
-                    "sum(x^3)",
-                    "sum(x^4)",
-                    "sum(xy)",
-                    "sum(x^2 y)"
-                ],
-                "rows": [
-                    {
-                        "cells": [
-                            "18",
-                            "-64",
-                            "258",
-                            "19",
-                            "-67"
-                        ]
-                    }
-                ]
-            },
-            "interaction": "Continue"
-        },
-        {
-            "id": 21,
-            "activity": "table",
-            "speaker": "teacher",
-            "text": "Let's solve the system of equations to find the coefficients.",
-            "hasTableData": true,
-            "tableData": {
-                "table_type": "augmented_matrix",
-                "highlight_cell": [],
-                "header": [],
-                "rows": [
-                    {
-                        "cells": [
-                            "4",
-                            "-4",
-                            "18",
-                            "-9"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "-4",
-                            "18",
-                            "-64",
-                            "19"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "18",
-                            "-64",
-                            "258",
-                            "-67"
-                        ]
-                    }
-                ],
-                "augmented_columns_count": 1
-            },
-            "interaction": "Continue"
-        },
-        {
-            "id": 25,
-            "activity": "table",
-            "text": "What do we use to solve this system of equations?",
-            "interaction": "MultipleChoice",
-            "hasTableData": false,
-            "options": [
-                {
-                    "id": 0,
-                    "type": "plain_text",
-                    "text": "Gaussian elimination",
-                    "correct": true,
-                    "feedback": "Well Done!"
-                },
-                {
-                    "id": 1,
-                    "type": "plain_text",
-                    "text": "Euler's Method",
-                    "correct": false,
-                    "feedback": "Euler’s method is great for numerically solving differential equations, not systems of linear equations."
-                }
-            ]
-        },
-        {
-            "id": 26,
-            "activity": "table",
-            "speaker": "teacher",
-            "text": "Well done.",
-            "hasTableData": true,
-            "tableData": {
-                "table_type": "augmented_matrix",
-                "highlight_cell": [],
-                "header": [],
-                "rows": [
-                    {
-                        "cells": [
-                            "1",
-                            "0",
-                            "1.2143",
-                            "-1.5357"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "0",
-                            "1",
-                            "-3.2857",
-                            "0.7143"
-                        ]
-                    },
-                    {
-                        "cells": [
-                            "0",
-                            "0",
-                            "26.8571",
-                            "6.2857"
-                        ]
-                    }
-                ],
-                "augmented_columns_count": 1
-            },
-            "interaction": "Continue"
-        },
-        {
-            "id": 28,
-            "activity": "dialog",
-            "speaker": "teacher",
-            "text": "Now we can see that a2 = 0.2458",
-            "interaction": "Continue"
-        },
-        {
-            "id": 29,
-            "activity": "dialog",
-            "speaker": "teacher",
-            "text": "Next we can compute a1 = todo = 1.522",
-            "interaction": "Continue"
-        },
-        {
-            "id": 30,
-            "activity": "dialog",
-            "speaker": "teacher",
-            "text": "And finally a0 = todo = - 1.834",
-            "interaction": "Continue"
-        },
-        {
-            "id": 32,
-            "activity": "grid",
-            "text": "Awesome! Now we know the trajectory 0.2458x^2 + 1.522x - 1.834",
-            "button_text": "Launch",
-            "hasGridData": false,
-            "interaction": "Transformation",
-            "curve_def": "0.2458x^2 + 1.522x - 1.834"
-        },
-        {
-            "id": 34,
-            "activity": "grid",
-            "text": "Great job! You've completed the mission.",
-            "button_text": "Finish Lecture",
-            "hasGridData": false,
-            "interaction": "Continue"
         }
-    ]
+    ],
+    "finalFeedback": "Mission complete! You've mastered trajectory estimation!"
 }
