@@ -43,7 +43,7 @@ public class CatchThemAllManager : MonoBehaviour
     private CatchThemAllData.GameData gameData;
     private List<CatchThemAllData.Step> steps;
     private int currentStepIndex = 0;
-    private Activity prevStepActivity = Activity.OnlyText;
+    private ContentType prevStepContentType = ContentType.OnlyText;
 
     private GameObject rocketInstance;
 
@@ -83,24 +83,24 @@ public class CatchThemAllManager : MonoBehaviour
 
         CatchThemAllData.Step step = steps[currentStepIndex];
 
-        switch (step.activity)
+        switch (step.contentType)
         {
-            case Activity.OnlyText:
+            case ContentType.OnlyText:
                 DialogSection.SetActive(true);
                 GridSection.SetActive(false);
                 TableSection.SetActive(false);
                 SideTableSection.SetActive(false);
-                bool destroyMessages = step.activity != prevStepActivity;
+                bool destroyMessages = step.contentType != prevStepContentType;
                 DialogSectionHandler.Handle(step, this, destroyMessages);
                 break;
-            case Activity.Geometry:
+            case ContentType.Geometry:
                 GridSectionHandler.Handle(step, this); // TODO implement
                 DialogSection.SetActive(false);
                 GridSection.SetActive(true);
                 TableSection.SetActive(false);
                 SideTableSection.SetActive(false);
                 break;
-            case Activity.Table:
+            case ContentType.Table:
                 DialogSection.SetActive(false);
                 GridSection.SetActive(false);
                 TableSection.SetActive(true);
@@ -118,12 +118,12 @@ public class CatchThemAllManager : MonoBehaviour
                 //TableSectionHandler.Handle(step, this); // TODO implement
                 break;*/
             default:
-                Debug.LogWarning("Unknown step section: " + step.activity.ToString());
+                Debug.LogWarning("Unknown step section: " + step.contentType.ToString());
                 break;
         }
 
         currentStepIndex++;
-        prevStepActivity = step.activity;
+        prevStepContentType = step.contentType;
     }
 
     public void setRocketInstance(GameObject rocket)

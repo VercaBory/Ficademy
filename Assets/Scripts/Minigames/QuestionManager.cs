@@ -112,7 +112,7 @@ public class QuestionManager : MonoBehaviour
                 index++;
             }
         }
-        // Optionally, you can add a `Grid Layout Group` to the `answersParent` to make the buttons form a grid.
+        // Optionally add a `Grid Layout Group` to the `answersParent` to make the buttons form a grid.
     }
 
     void OnAnswerSelected(Answer selectedAnswer)

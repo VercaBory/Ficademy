@@ -23,7 +23,7 @@ public class PlaneLandingData
     [System.Serializable]
     public class Step
     {
-        public string type; // "select_transformations" or "apply_transformation"
+        public string type; // "select_transformations" or "apply_transformation" // TODO change this closer to MathGuide structure
         public string teacherMessage;
         public List<Option> options;
         public string selection_type; // "single" or "multiple" // TODO maybe not necessary

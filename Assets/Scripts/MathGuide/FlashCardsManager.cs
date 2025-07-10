@@ -173,7 +173,7 @@ public class FlashCardsManager : MonoBehaviour
         }
 
 
-        // Animate the card sliding out to the left (or right if you prefer)
+        // Animate the card sliding out to the left (or right)
         StartCoroutine(AnimateCardSlide(true));  // False means sliding left (known)
 
 
@@ -196,7 +196,7 @@ public class FlashCardsManager : MonoBehaviour
         }
 
 
-        // Animate the card sliding out to the left (or right if you prefer)
+        // Animate the card sliding out to the left (or right)
         StartCoroutine(AnimateCardSlide(true));  // False means sliding left (unsure)
 
 
@@ -220,7 +220,7 @@ public class FlashCardsManager : MonoBehaviour
 
 
 
-        // Animate the card sliding out to the right (or left if you prefer)
+        // Animate the card sliding out to the right (or left)
         StartCoroutine(AnimateCardSlide(false));  // True means sliding right (don't know)
 
 
@@ -264,7 +264,6 @@ public class FlashCardsManager : MonoBehaviour
     private void OnCardSlideComplete()
     {
         Debug.Log("Card has been moved out of view.");
-        // Here you can update the deck, recycle cards, or show the next one
         ShowNextCardOrFinish();
         Button button = flipButton.GetComponent<Button>();
         button.interactable = true;

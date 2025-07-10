@@ -2,20 +2,16 @@ using System.Collections.Generic;
 
 // Represents different types of activities that the student can see
 [System.Serializable]
-public enum Activity
+public enum ContentType
 {
     OnlyText, // Only showing a message, pairs with interaction Continue
-    MultipleChoice, // Multiple choice questions with answers
-    YesNo, // Use with MultipleChoiceOptionss with two answers: 0/1, yes/no, ano/ne, true/false
-    Pairing, // Pairing items (left and right columns)
-    Flashcards, // Flashcards with front and back text
-    Geometry, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
+    Geometry, // Pairs with interaction MultipleChoice, Continue, YesNo, ?Pairing? TODO
     Transformation, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
     Table, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
     Image,
     Link
 
-    // NOTE: all activities can contain a teacher message
+    // NOTE: every content can also include a teacher message
 }
 
 // Represents different types of interactions that the student can do
@@ -25,19 +21,19 @@ public enum Interaction // TODO use for step.interaction
 {
     Continue, // Continue to the next step, no interaction, optional animation
     MultipleChoice, // Pick one of the 3-4 answers
-    YesNo, // Pick Yes or No
+    YesNo, // Pick Yes/No or 0/1 answer
     Pairing, // Pairing items (left and right columns)
     Flashcards // Flashcards with front and back text
 }
 
-[System.Serializable]
+/*[System.Serializable] // maybe not here and put the right variables dirrectly into step for each game (not every game has every interaction)
 public class ActivityData
 {
     public ActionData continueAction; // only for Interaction.Continue
     public List<Flashcard> flashcards;
     public List<Pair> pairs;
-    public List<MultipleChoiceOptions> MultipleChoiceOptionss;
-}
+    public List<MultipleChoiceOptions> multipleChoiceOptions;
+}*/
 
 [System.Serializable]
 public class Flashcard

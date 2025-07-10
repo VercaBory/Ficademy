@@ -2,7 +2,7 @@
     {
         "speaker": "teacher",
         "message": "First, let's look at a simple function: f(x) = x^2 + 3x + 2. This is a quadratic function.",
-        "activity": "Geometry",
+        "contentType": "Geometry",
         "interaction": "Continue",
         "geometry": {
             "isNewScene": true,
@@ -24,8 +24,12 @@
                         1
                     ]
                 ],
-                "cellSize": 1.0,
-                "gridExtent": 10
+                "gridBounds": {
+                    "x": -5.0,
+                    "y": 5.0,
+                    "z": -5.0,
+                    "w": 5.0
+                }
             },
             "geometryObjects": {
                 "Add": [
@@ -34,6 +38,53 @@
                         "objectType": "Function",
                         "functionData": {
                             "expression": "x^2 + 3x + 2",
+                            "usage": "Plot2D",
+                            "label": "f(x)"
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "speaker": "teacher",
+        "message": "And this function: f(x) = -x^2 + 3x + 2 is also a quadratic function.",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "geometry": {
+            "isNewScene": true,
+            "properties": {
+                "origin": [
+                    0,
+                    0
+                ],
+                "showGridLines": true,
+                "showAxes": true,
+                "showNumbers": true,
+                "basisVectors": [
+                    [
+                        1,
+                        0
+                    ],
+                    [
+                        0,
+                        1
+                    ]
+                ],
+                "gridBounds": {
+                    "x": -5.0,
+                    "y": 5.0,
+                    "z": -5.0,
+                    "w": 5.0
+                }
+            },
+            "geometryObjects": {
+                "Add": [
+                    {
+                        "id": "f",
+                        "objectType": "Function",
+                        "functionData": {
+                            "expression": "-x^2 + 3x + 2",
                             "usage": "Plot2D",
                             "label": "f(x)"
                         }

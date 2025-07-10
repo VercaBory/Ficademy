@@ -21,7 +21,7 @@ public class GameObjectPlacer : MonoBehaviour
         instance.transform.localScale = new Vector3(0.5f, 0.5f, 1);
         return instance;
     }
-    public GameObject PlaceIcon(GameObject parent, IconData iconData) // TODO void? nebo mozna lepsi to vracet, at si drzim nekde ty objekty, aby se lepe mazaly
+    public GameObject PlaceIcon(GameObject parent, IconData iconData)
     {
         GameObject iconInstance;
 
@@ -57,8 +57,7 @@ public class GameObjectPlacer : MonoBehaviour
         }
 
         Vector2 pos = new Vector2(iconData.position[0], iconData.position[1]);
-        Vector3 position = gridManager.PlaceInGrid(pos);
-        return PlaceObject(parent, position, iconInstance, iconData.rotation);
+        return PlaceObject(parent, pos, iconInstance, iconData.rotation);
     }
 
     // TODO: Add more advanced placement logic if needed

@@ -34,7 +34,7 @@ public static class GridSectionHandler
                 // if continue button has functionality from CatchThemAllManager, then here we can just set it to active
                 break;
             /*
-            // TODO this needs to be handled as Activity.Transformation
+            // TODO this needs to be handled as ContentType.Transformation
             case "launch":
                 manager.continueButton.SetActive(false);
                 manager.launchRocketButton.SetActive(true);
@@ -53,7 +53,7 @@ public static class GridSectionHandler
 
 
         // Generate the rocket and the stars
-        if (step.activity == Activity.Geometry)
+        if (step.contentType == ContentType.Geometry)
         {
             var gridComponent = manager.gridPanel.GetComponent<GeometryGrid>();
             gridComponent.GenerateGrid(); // TODO with objectsPos

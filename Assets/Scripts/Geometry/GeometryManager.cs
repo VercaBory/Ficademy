@@ -9,33 +9,25 @@ public class GeometryManager : MonoBehaviour
     public GameObjectPlacer objectPlacer;
     public FunctionPlotter functionPlotter;
     private RectTransform geometryPanel;
-    //TODO private List<GeometryObject> currentGeometryObjects;
+    public Dictionary<string, GameObject> currentGeometryObjects = new Dictionary<string, GameObject>();
 
-    public void Setup(MathGuideData.Step step, RectTransform parent)
+    public RectTransform GetGeometryPanel()
     {
-        if (step.geometry == null)
+        return geometryPanel;
+    }
+    public void Setup(GeometrySceneData geometryData, RectTransform parent)
+    {
+        if (geometryData == null)
         {
             Debug.LogError("Geometry step data is null!");
             return;
         }
 
         this.geometryPanel = parent;
-        InitializeGrid(step.geometry.properties);
-
-        // Add Geometry Objects
-        if (step.geometry.geometryObjects.ContainsKey(ObjectAction.Add))
-        {
-            PlotObjects(step.geometry.geometryObjects[ObjectAction.Add]);
-        }
-
-        // Remove Geometry Objects
-        if (step.geometry.geometryObjects.ContainsKey(ObjectAction.Remove))
-        {
-            Debug.Log("TODO implement geometry object removal");
-        }
+        InitializeGrid(geometryData.properties);
     }
 
-    // Call this to initialize the grid from your data model
+    // Call this to initialize the grid from the data model
     public void InitializeGrid(GridProperties properties)
     {
         // Parse basis vectors if provided, else use default
@@ -51,11 +43,16 @@ public class GeometryManager : MonoBehaviour
                 basisY = new Vector2(by[0], by[1]);
             }
         }
-        float extent = properties.gridExtent > 0 ? properties.gridExtent : 10f;
+        /*float extent = properties.gridExtent > 0 ? properties.gridExtent : 10f;
         float minX = -extent;
         float maxX = extent;
         float minY = -extent;
-        float maxY = extent;
+        float maxY = extent;*/
+        float minX = properties.gridBounds.x;
+        float maxX = properties.gridBounds.y;
+        float minY = properties.gridBounds.z;
+        float maxY = properties.gridBounds.w;
+        // TODO udelat tam to doplneni aby grid byl vzdy az po okraj (resp. klidne muze pretekat)
         float margin = 2f;
         if (properties.origin != null && properties.origin.Count >= 2)
         {
@@ -69,81 +66,115 @@ public class GeometryManager : MonoBehaviour
             gridManager.DrawGrid();
     }
 
-    public void PlotFunction(FunctionData functionData, GameObject parent, Color color)
+
+    public void HandleGeometryScene(GeometrySceneData geometryData)
+    {
+        // Add Geometry Objects
+        if (geometryData.geometryObjects.ContainsKey(ObjectAction.Add))
+        {
+            PlotObjects(geometryData.geometryObjects[ObjectAction.Add]);
+        }
+
+        // Remove Geometry Objects
+        if (geometryData.geometryObjects.ContainsKey(ObjectAction.Remove))
+        {
+            Debug.Log("TODO implement geometry object removal");
+            foreach (var obj in geometryData.geometryObjects[ObjectAction.Remove])
+            {
+                if (currentGeometryObjects.ContainsKey(obj.id))
+                {
+                    Destroy(currentGeometryObjects[obj.id]);
+                    currentGeometryObjects.Remove(obj.id);
+                }
+                else
+                {
+                    Debug.LogWarning($"Object with ID {obj.id} not found for removal.");
+                }
+            }
+        }
+    }
+    public void PlotObjects(List<GeometryObject> objects)
+    {
+        foreach (var obj in objects)
+        {
+            GameObject gameObject = null;
+            switch (obj.objectType)
+            {
+                case GeometryObjectType.Point:
+                    var position = new Vector2(obj.pointData.position[0], obj.pointData.position[1]);
+                    gameObject = objectPlotter.PlotPoint(this.geometryPanel.gameObject, position, obj.pointData.color);
+                    break;
+                case GeometryObjectType.Line:
+                    var pointA = new Vector2(obj.lineData.pointA[0], obj.lineData.pointA[1]);
+                    var pointB = new Vector2(obj.lineData.pointB[0], obj.lineData.pointB[1]);
+                    gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, pointA, pointB, obj.lineData.color, obj.lineData.thickness);
+                    break;
+
+                case GeometryObjectType.Icon:
+                    gameObject = objectPlacer.PlaceIcon(this.geometryPanel.gameObject, obj.iconData);
+                    break;
+
+                case GeometryObjectType.Image:
+                    //TODO gameObject = objectPlacer.PlaceImage(this.geometryPanel.gameObject, obj.imageData);
+                    break;
+
+                case GeometryObjectType.Vector:
+                    var start = new Vector2(obj.vectorData.pointA[0], obj.vectorData.pointA[1]);
+                    var end = new Vector2(obj.vectorData.pointB[0], obj.vectorData.pointB[1]);
+                    gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
+                    break;
+
+                case GeometryObjectType.Circle:
+                    // TODO gameObject = objectPlacer.PlaceCircle(this.geometryPanel.gameObject, obj.circleData);
+                    break;
+
+                case GeometryObjectType.Polygon:
+                    //TODO gameObject = objectPlacer.PlacePolygon(this.geometryPanel.gameObject, obj.polygonData);
+                    break;
+
+                case GeometryObjectType.Function:
+                    if (obj.functionData != null && obj.functionData.usage == FunctionUsage.Plot2D)
+                    {
+                        gameObject = PlotFunction(obj.functionData, this.geometryPanel.gameObject, obj.functionData.color);
+                    }
+                    else
+                    {
+                        Debug.LogWarning("Unsupported function usage or data is null");
+                        continue;
+                    }
+                    break; // Valid types, continue
+                default:
+                    Debug.LogWarning($"Unsupported geometry object type: {obj.objectType}");
+                    continue; // Skip unsupported types
+            }
+
+            if (gameObject != null)
+            {
+                Debug.Log($"Plotted {obj.objectType} with ID {obj.id}");
+                currentGeometryObjects[obj.id] = gameObject;
+            }
+
+        }
+    }
+
+    public GameObject PlotFunction(FunctionData functionData, GameObject parent, Color color)
     {
         if (functionPlotter == null)
         {
             Debug.LogError("FunctionPlotter is not assigned!");
-            return;
+            return null;
         }
 
         // TODO tady by mozna melo byt jen to zavolani, pripadne validity check a vsechno vybalovani properties by melo byt primo ve tridach
         if (functionData != null && functionData.usage == FunctionUsage.Plot2D)
         {
-            functionPlotter.PlotFunction(parent, functionData.expression, color);
+            return functionPlotter.PlotFunction(parent, functionData.expression, color);
             // TODO pass additional parameters like step size, range, etc.   
         }
         // TODO handle other usage types
 
-    }
+        return null; // If functionData is null or usage is not Plot2D
 
-    public void PlotObjects(List<GeometryObject> objects)
-    {
-        foreach (var obj in objects)
-        {
-            GameObject gameObject;
-            if (obj.objectType == GeometryObjectType.Point)
-            {
-                var position = new Vector2(obj.pointData.position[0], obj.pointData.position[1]);
-                gameObject = objectPlotter.PlotPoint(this.geometryPanel.gameObject, position, obj.pointData.color);
-            }
-            else if (obj.objectType == GeometryObjectType.Line)
-            {
-                var pointA = new Vector2(obj.lineData.pointA[0], obj.lineData.pointA[1]);
-                var pointB = new Vector2(obj.lineData.pointB[0], obj.lineData.pointB[1]);
-                gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, pointA, pointB, obj.lineData.color, obj.lineData.thickness);
-            }
-            else if (obj.objectType == GeometryObjectType.Icon)
-            {
-                gameObject = objectPlacer.PlaceIcon(this.geometryPanel.gameObject, obj.iconData);
-            }
-            else if (obj.objectType == GeometryObjectType.Image)
-            {
-                //TODO gameObject = objectPlacer.PlaceImage(this.geometryPanel.gameObject, obj.imageData);
-            }
-            else if (obj.objectType == GeometryObjectType.Vector)
-            {
-                var start = new Vector2(obj.vectorData.pointA[0], obj.vectorData.pointA[1]);
-                var end = new Vector2(obj.vectorData.pointB[0], obj.vectorData.pointB[1]);
-                gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
-            }
-            else if (obj.objectType == GeometryObjectType.Circle)
-            {
-                // TODO gameObject = objectPlacer.PlaceCircle(this.geometryPanel.gameObject, obj.circleData);
-            }
-            else if (obj.objectType == GeometryObjectType.Polygon)
-            {
-                //TODO gameObject = objectPlacer.PlacePolygon(this.geometryPanel.gameObject, obj.polygonData);
-            }
-            else if (obj.objectType == GeometryObjectType.Function)
-            {
-                if (obj.functionData != null && obj.functionData.usage == FunctionUsage.Plot2D)
-                {
-                    PlotFunction(obj.functionData, this.geometryPanel.gameObject, obj.functionData.color);
-                    continue; // Function plotting does not return a GameObject
-                }
-                else
-                {
-                    Debug.LogWarning("Unsupported function usage or data is null");
-                    continue;
-                }
-            }
-            else
-            {
-                Debug.LogWarning($"Unsupported geometry object type: {obj.objectType}");
-                continue;
-            }
-        }
     }
 
     // TODO: Add methods to clear the grid, add geometry objects, plot functions, etc.

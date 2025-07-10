@@ -171,6 +171,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gridManager: {fileID: 1520502210}
+  airplanePrefab: {fileID: 298948863047699859, guid: 892607155943fbd419345e2f0ddccbe7, type: 3}
+  runwayPrefab: {fileID: 2712928568072004599, guid: 3214a8626b5a1a4459b8911b4d120f65, type: 3}
+  rocketPrefab: {fileID: 897856756514399316, guid: 66aa1bb3042b1864da51907468c69111, type: 3}
+  starPrefab: {fileID: 3283945940999709631, guid: 348b2d5bbcdd07a42a050c1d37b165a9, type: 3}
+  meteorPrefab: {fileID: 1612381590499307390, guid: 1d085f8a43034c2458a28fc756fa8955, type: 3}
 --- !u!1 &101793397
 GameObject:
   m_ObjectHideFlags: 0
@@ -1423,6 +1428,11 @@ PrefabInstance:
       addedObject: {fileID: 716626178}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+--- !u!1 &1696095552 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9075453676693016624, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
+  m_PrefabInstance: {fileID: 1696095551}
+  m_PrefabAsset: {fileID: 0}
 --- !u!224 &1708302960 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2795934359835345878, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}

@@ -47,7 +47,6 @@ public class MathGuideManager : MonoBehaviour
         {
             jsonFileName = LectureSessionManager.jsonToLoad;
         }
-        Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
         LoadJson();
         StartCoroutine(PlaySteps());
     }
@@ -108,7 +107,40 @@ public class MathGuideManager : MonoBehaviour
     {
         awaitingResponse = true;
 
-        /*switch (step.interaction)
+        switch (step.contentType)
+        {
+            case ContentType.OnlyText:
+                // Just a message, no interaction
+                //awaitingResponse = false;
+                break;
+            case ContentType.Geometry:
+                InstantiateGeometry(step);
+                //awaitingResponse = false;
+                break;
+            case ContentType.Transformation:
+                // TODO implement transformation
+                Debug.LogWarning("Transformation content type is not implemented yet.");
+                break;
+            case ContentType.Table:
+                // TODO implement table
+                Debug.LogWarning("Table content type is not implemented yet.");
+                break;
+            case ContentType.Image:
+                // TODO implement image
+                Debug.LogWarning("Image content type is not implemented yet.");
+                break;
+            case ContentType.Link:
+                // TODO implement link
+                Debug.LogWarning("Link content type is not implemented yet.");
+                break;
+            default:
+                Debug.LogWarning("Unknown type of content");
+                //awaitingResponse = false;
+                break;
+        }
+
+
+        switch (step.interaction)
         {
             //case Interaction.YesNo:
             //    InstantiateYesNo(step);
@@ -138,37 +170,7 @@ public class MathGuideManager : MonoBehaviour
                 break;
 
         }
-        Debug.Log("Interaction spawned");*/
-
-        switch (step.activity)
-        {
-            case Activity.OnlyText:
-                // Just a message, no interaction
-                //awaitingResponse = false;
-                break;
-
-            case Activity.MultipleChoice:
-                InstantiateMultipleChoice(step);
-                break;
-
-            case Activity.Pairing:
-                InstantiateMatchPairs(step);
-                break;
-
-            case Activity.Flashcards:
-                InstantiateFlashcard(step);
-                break;
-
-            case Activity.Geometry:
-                InstantiateGeometry(step);
-                //awaitingResponse = false;
-                break;
-
-            default:
-                Debug.LogWarning("Unknown type of activity");
-                awaitingResponse = false;
-                break;
-        }
+        Debug.Log("Interaction spawned");
     }
 
     void InstantiateMultipleChoice(MathGuideData.Step step)
@@ -237,8 +239,26 @@ public class MathGuideManager : MonoBehaviour
             Debug.LogError("GeometryManager is not assigned!");
             return;
         }
-        var panel = Instantiate(geometryPrefab, messageContainer);
-        geometryManager.Setup(step, panel.GetComponent<RectTransform>());
+
+        if (step.geometry == null)
+        {
+            // NOTE: this is valid case when there is no geometry to change, but we want to keep displaying it 
+            // (or display the last version of gemetry scene)
+            Debug.Log("Geometry step data is null");
+            return;
+        }
+
+        if (step.geometry.isNewScene)
+        {
+            Debug.Log("Setting up new geometry scene");
+            var panel = Instantiate(geometryPrefab, messageContainer);
+            geometryManager.Setup(step.geometry, panel.GetComponent<RectTransform>());
+        }
+
+        geometryManager.HandleGeometryScene(step.geometry);
+
+
+
     }
 
     private IEnumerator Delay(float seconds = 5f)

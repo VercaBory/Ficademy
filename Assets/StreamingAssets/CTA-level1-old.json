@@ -3,21 +3,21 @@
     "steps": [
         {
             "id": 1,
-            "activity": "dialog",
+            "contentType": "dialog",
             "speaker": "teacher",
             "text": "Hey there! In this game, you'll try to find the best trajectory to collect all the stars.",
             "interaction": "Continue"
         },
         {
             "id": 2,
-            "activity": "dialog",
+            "contentType": "dialog",
             "speaker": "teacher",
             "text": "Ready to fly?",
             "interaction": "Continue"
         },
         {
             "id": 3,
-            "activity": "grid",
+            "contentType": "grid",
             "speaker": "teacher",
             "text": "The rocket is at [-4, -4], the stars to collect are at: [-1,-3], [0,-2], [1,0].",
             "hasGridData": true,
@@ -51,7 +51,7 @@
         },
         {
             "id": 4,
-            "activity": "grid",
+            "contentType": "grid",
             "speaker": "teacher",
             "text": "You will have to compute the flight trajectory very carefully to catch them all.",
             "hasGridData": false,
@@ -59,7 +59,7 @@
         },
         {
             "id": 5,
-            "activity": "grid",
+            "contentType": "grid",
             "speaker": "teacher",
             "text": "Now choose the model that minimizes the error the best.",
             "hasGridData": false,
@@ -109,7 +109,7 @@
         },
         {
             "id": 6,
-            "activity": "grid",
+            "contentType": "grid",
             "speaker": "teacher",
             "text": "Well done, polynomial LS minimizes the error the best.",
             "hasGridData": false,
@@ -117,7 +117,7 @@
         },
         {
             "id": 7,
-            "activity": "grid",
+            "contentType": "grid",
             "speaker": "teacher",
             "text": "Now choose which polynomial LS will minimize the error the best.",
             "hasGridData": false,
@@ -151,7 +151,7 @@
         },
         {
             "id": 8,
-            "activity": "grid",
+            "contentType": "grid",
             "speaker": "teacher",
             "text": "Great choice. Now let's compute the curve precisely so we don't miss a single star. Shall we?",
             "hasGridData": false,
@@ -159,35 +159,35 @@
         },
         {
             "id": 9,
-            "activity": "dialog",
+            "contentType": "dialog",
             "speaker": "teacher",
             "text": "Step 1: define the polynomial model",
             "interaction": "Continue"
         },
         {
             "id": 10,
-            "activity": "dialog",
+            "contentType": "dialog",
             "speaker": "student",
             "text": "y = a2 x^2 + a1 x + a0",
             "interaction": "Continue"
         },
         {
             "id": 11,
-            "activity": "dialog",
+            "contentType": "dialog",
             "speaker": "teacher",
             "text": "Step 2: define the error function",
             "interaction": "Continue"
         },
         {
             "id": 12,
-            "activity": "dialog",
+            "contentType": "dialog",
             "speaker": "student",
             "text": "E(a2, a1, a0) = sum(yi - (a2 x^2 + a1 x + a0))^2",
             "interaction": "Continue"
         },
         {
             "id": 13,
-            "activity": "dialog",
+            "contentType": "dialog",
             "speaker": "teacher",
             "text": "Step 3: let's transform it into set of equations",
             "interaction": "Continue",
@@ -199,7 +199,7 @@
         },
         {
             "id": 14,
-            "activity": "table",
+            "contentType": "table",
             "speaker": "teacher",
             "text": "Step 3a: we'll need to precompute some values",
             "interaction": "Continue",
@@ -266,7 +266,7 @@
         },
         {
             "id": 15,
-            "activity": "table",
+            "contentType": "table",
             "speaker": "teacher",
             "text": "Which number goes here?",
             "hasTableData": true,
@@ -359,7 +359,7 @@
         },
         {
             "id": 16,
-            "activity": "table",
+            "contentType": "table",
             "speaker": "teacher",
             "text": "Which number goes here?",
             "hasTableData": true,
@@ -452,7 +452,7 @@
         },
         {
             "id": 17,
-            "activity": "table",
+            "contentType": "table",
             "speaker": "teacher",
             "text": "Which number goes here?",
             "hasTableData": true,
@@ -545,7 +545,7 @@
         },
         {
             "id": 19,
-            "activity": "table",
+            "contentType": "table",
             "speaker": "teacher",
             "text": "Well done! Now we have all the values we need to compute the coefficients of the polynomial.",
             "hasTableData": true,
@@ -612,7 +612,7 @@
         },
         {
             "id": 20,
-            "activity": "table",
+            "contentType": "table",
             "speaker": "teacher",
             "text": "Now we sum all the columns and we can plug them into the equations.",
             "hasTableData": true,
@@ -642,7 +642,7 @@
         },
         {
             "id": 21,
-            "activity": "table",
+            "contentType": "table",
             "speaker": "teacher",
             "text": "Let's solve the system of equations to find the coefficients.",
             "hasTableData": true,
@@ -682,7 +682,7 @@
         },
         {
             "id": 25,
-            "activity": "table",
+            "contentType": "table",
             "text": "What do we use to solve this system of equations?",
             "interaction": "MultipleChoice",
             "hasTableData": false,
@@ -705,7 +705,7 @@
         },
         {
             "id": 26,
-            "activity": "table",
+            "contentType": "table",
             "speaker": "teacher",
             "text": "Well done.",
             "hasTableData": true,
@@ -745,28 +745,28 @@
         },
         {
             "id": 28,
-            "activity": "dialog",
+            "contentType": "dialog",
             "speaker": "teacher",
             "text": "Now we can see that a2 = 0.2458",
             "interaction": "Continue"
         },
         {
             "id": 29,
-            "activity": "dialog",
+            "contentType": "dialog",
             "speaker": "teacher",
             "text": "Next we can compute a1 = todo = 1.522",
             "interaction": "Continue"
         },
         {
             "id": 30,
-            "activity": "dialog",
+            "contentType": "dialog",
             "speaker": "teacher",
             "text": "And finally a0 = todo = - 1.834",
             "interaction": "Continue"
         },
         {
             "id": 32,
-            "activity": "grid",
+            "contentType": "grid",
             "text": "Awesome! Now we know the trajectory 0.2458x^2 + 1.522x - 1.834",
             "button_text": "Launch",
             "hasGridData": false,
@@ -775,7 +775,7 @@
         },
         {
             "id": 34,
-            "activity": "grid",
+            "contentType": "grid",
             "text": "Great job! You've completed the mission.",
             "button_text": "Finish Lecture",
             "hasGridData": false,

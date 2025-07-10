@@ -119,7 +119,6 @@ public class GridManagerCellDelete : MonoBehaviour
     {
         Debug.Log("Target marker clicked!");
 
-        // You can now handle the target being clicked, or trigger the feedback logic.
         // If the player clicks the target, for example:
         if (selectedMarker != null && selectedMarker.transform.position == targetMarkerPrefab.transform.position)
         {

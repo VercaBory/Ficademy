@@ -22,8 +22,9 @@ public class GridProperties // TODO implement all this
     public bool showAxes = true;
     public bool showNumbers = true;
     public List<List<float>> basisVectors;
-    public float cellSize = 1.0f;
-    public int gridExtent = 10;
+    /*public float cellSize = 1.0f;
+    public int gridExtent = 10;*/
+    public Vector4 gridBounds; // (minX, maxX, minY, maxY)
 
     // TODO rangeX, rangeY
 

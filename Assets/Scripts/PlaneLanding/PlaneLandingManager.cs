@@ -435,7 +435,6 @@ public class PlaneLandingManager : MonoBehaviour
                 break;
 
             case TransformationType.Translation:
-                // You can add logic to use a predefined direction vector
                 List<float> vector = transformation.parameters; // TODO maybe change type 
                 Vector3 translation = new Vector3(vector[0], vector[1], 0) * cellSize;
                 if (inverse) { translation *= -1; }
