@@ -18,7 +18,7 @@ public class MathGuideManager : MonoBehaviour
     public GameObject multipleChoicePrefab;
     public GameObject matchPairsPrefab;
     public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
-    public GameObject continueButtonPrefab;
+    public GameObject continueButtonPrefab; // TODO smazat a pouzivat navigationPanel
     public GameObject functionGraphPrefab;
     public GameObject geometryPrefab; // has RectTransform
 
@@ -28,6 +28,7 @@ public class MathGuideManager : MonoBehaviour
     [Header("Layout")]
     public Transform messageContainer;
     public ScrollRect scrollRect;
+    public GameObject navigationPanel;
 
     [Header("Activities Managers")]
 
@@ -43,6 +44,8 @@ public class MathGuideManager : MonoBehaviour
 
     void Start()
     {
+        navigationPanel.SetActive(false); // Hide the navigation panel
+
         if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
         {
             jsonFileName = LectureSessionManager.jsonToLoad;
@@ -221,11 +224,15 @@ public class MathGuideManager : MonoBehaviour
 
     void InstantiateContinue()
     {
-        var button = Instantiate(continueButtonPrefab, messageContainer);
-        button.GetComponentInChildren<Button>().onClick.AddListener(() =>
+        //var button = Instantiate(continueButtonPrefab, messageContainer);
+        navigationPanel.SetActive(true); // Hide the navigation panel
+        // TODO set the text to ""
+        navigationPanel.GetComponentInChildren<Button>().onClick.AddListener(() =>
         {
             //AddMessage("Continue", "student");
-            Destroy(button);
+            //Destroy(button);
+            // TODO set the text to "Excellent" and to the feedback from the step
+            navigationPanel.SetActive(false); // Hide the navigation panel
             awaitingResponse = false;
         });
 
