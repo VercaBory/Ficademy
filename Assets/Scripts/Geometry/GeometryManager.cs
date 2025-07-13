@@ -10,7 +10,7 @@ public class GeometryManager : MonoBehaviour
     public FunctionPlotter functionPlotter;
     private RectTransform geometryPanel;
     public Dictionary<string, GameObject> currentGeometryObjects = new Dictionary<string, GameObject>();
-
+    public GameObject geometryPrefab; // has RectTransform
     public RectTransform GetGeometryPanel()
     {
         return geometryPanel;
@@ -88,7 +88,7 @@ public class GeometryManager : MonoBehaviour
                 }
                 else
                 {
-                    Debug.LogWarning($"Object with ID {obj.id} not found for removal.");
+                    Debug.Log($"Object with ID {obj.id} not found for removal.");
                 }
             }
         }

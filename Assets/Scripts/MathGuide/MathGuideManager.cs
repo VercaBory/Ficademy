@@ -15,7 +15,8 @@ public class MathGuideManager : MonoBehaviour
     public GameObject userMessagePrefab;
     public GameObject answerButtonPrefab;
     public GameObject yesNoButtonsPrefab; // TODO tohle dat eventuelne taky do QuestionManageru
-    public GameObject multipleChoicePrefab;
+    public GameObject horizontalAnswerPanelPrefab;
+    public GameObject verticalAnswerPanelPrefab;
     public GameObject matchPairsPrefab;
     public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
     public GameObject continueButtonPrefab; // TODO smazat a pouzivat navigationPanel
@@ -29,6 +30,8 @@ public class MathGuideManager : MonoBehaviour
     public Transform messageContainer;
     public ScrollRect scrollRect;
     public GameObject navigationPanel;
+    private Transform currentActivityPanel; // stores the current parent for spawning interactions (e.g. multiple choice, yes/no)
+    private GameObject currentTeacherMessage; // stores the last teacher message
 
     [Header("Activities Managers")]
 
@@ -45,7 +48,7 @@ public class MathGuideManager : MonoBehaviour
     void Start()
     {
         navigationPanel.SetActive(false); // Hide the navigation panel
-
+        currentActivityPanel = messageContainer;
         if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
         {
             jsonFileName = LectureSessionManager.jsonToLoad;
@@ -74,7 +77,7 @@ public class MathGuideManager : MonoBehaviour
         {
             MathGuideData.Step step = steps[currentStep];
 
-            AddMessage(step.message, step.speaker);
+            HandleIncomingMessage(step);
             yield return new WaitForSeconds(0.5f);
             SpawnInteraction(step);
             yield return new WaitForSeconds(0.5f);
@@ -84,29 +87,49 @@ public class MathGuideManager : MonoBehaviour
         }
     }
 
-    public void AddMessage(string text, string speaker)
+    public void HandleIncomingMessage(MathGuideData.Step step)
     {
-        GameObject msg;
-        if (speaker == "student")
+        if (step.contentType == ContentType.Geometry && step.geometry != null && !step.geometry.isNewScene)
         {
-            msg = Instantiate(userMessagePrefab, messageContainer);
-        }
-        else if (speaker == "assistant")
-        {
-            msg = Instantiate(asistentMessagePrefab, messageContainer);
+            ChangeMessage(step.message);
         }
         else
         {
-            msg = Instantiate(teacherMessagePrefab, messageContainer);
+            AddMessage(step.message, step.speaker);
         }
 
-        var tmp = msg.GetComponentInChildren<TextMeshProUGUI>();
-        tmp.text = text;
+
+    }
+
+    public void AddMessage(string text, string speaker)
+    {
+        if (speaker == "student")
+        {
+            currentTeacherMessage = Instantiate(userMessagePrefab, messageContainer);
+        }
+        else if (speaker == "assistant")
+        {
+            currentTeacherMessage = Instantiate(asistentMessagePrefab, messageContainer);
+        }
+        else
+        {
+            currentTeacherMessage = Instantiate(teacherMessagePrefab, messageContainer);
+        }
+
+        currentTeacherMessage.GetComponentInChildren<TextMeshProUGUI>().text = text;
 
         StartCoroutine(ScrollToBottom());
     }
 
-    void SpawnInteraction(MathGuideData.Step step)
+    void ChangeMessage(string text)
+    {
+        if (currentTeacherMessage != null)
+        {
+            currentTeacherMessage.GetComponentInChildren<TextMeshProUGUI>().text = text;
+        }
+    }
+
+    void SpawnInteraction(MathGuideData.Step step) // TODO rename
     {
         awaitingResponse = true;
 
@@ -148,6 +171,14 @@ public class MathGuideManager : MonoBehaviour
             //case Interaction.YesNo:
             //    InstantiateYesNo(step);
             //    break; // NOTE: this is not necessary inside math guide, better to just use multiple choice with two options
+            case Interaction.None:
+                // No interaction, just showing a message and continuing to the next step
+                awaitingResponse = false;
+                break;
+
+            case Interaction.Continue:
+                SetNavigationPanel();
+                break;
 
             case Interaction.MultipleChoice:
                 InstantiateMultipleChoice(step);
@@ -161,10 +192,6 @@ public class MathGuideManager : MonoBehaviour
                 InstantiateFlashcard(step);
                 break;
 
-            case Interaction.Continue:
-                InstantiateContinue();
-                break;
-
             // TODO geometry, transformation, table, image, link but they are activities not interactions!
 
             default:
@@ -174,16 +201,80 @@ public class MathGuideManager : MonoBehaviour
 
         }
         Debug.Log("Interaction spawned");
+        currentActivityPanel = messageContainer; // Reset
+    }
+
+    void SetNavigationPanel(bool isContinue = true, string evaluationText = "", string feedbackText = "")
+    {
+        //var button = Instantiate(continueButtonPrefab, messageContainer);
+        navigationPanel.SetActive(true);
+
+        // Button text
+        if (isContinue)
+        {
+            Transform flowButton = navigationPanel.transform.Find("FlowButton");
+            Transform buttonText = flowButton.transform.Find("ButtonText");
+            buttonText.GetComponent<TextMeshProUGUI>().text = "Continue";
+            flowButton.gameObject.SetActive(true);
+        }
+        else
+        {
+            Transform flowButton = navigationPanel.transform.Find("FlowButton");
+            flowButton.gameObject.SetActive(false);
+        }
+
+
+        // Evaluation text
+        Transform feedbackFrame = navigationPanel.transform.Find("Feedback");
+        Transform evaluation = feedbackFrame.transform.Find("EvaluationText");
+        evaluation.GetComponent<TextMeshProUGUI>().text = evaluationText; // TODO more options here, also negative
+
+        // Feedback text
+        Transform feedback = feedbackFrame.transform.Find("FeedbackText");
+        feedback.GetComponent<TextMeshProUGUI>().text = feedbackText; // TODO set the feedback text from the step
+
+        navigationPanel.GetComponentInChildren<Button>().onClick.AddListener(() =>
+        {
+            //AddMessage("Continue", "student");
+            //Destroy(button);
+            navigationPanel.SetActive(false);
+            awaitingResponse = false;
+        });
+
+        StartCoroutine(ScrollToBottom());
     }
 
     void InstantiateMultipleChoice(MathGuideData.Step step)
     {
-        // Setup the multiple choice options
-        var panel = Instantiate(multipleChoicePrefab, messageContainer);
+        // Setup layout for the answers
+        GameObject panel = null;
+        if (step.contentType == ContentType.OnlyText)
+        {
+            panel = Instantiate(horizontalAnswerPanelPrefab, currentActivityPanel);
+        }
+        else
+        {
+            panel = Instantiate(verticalAnswerPanelPrefab, currentActivityPanel);
+        }
+
+        // Setup the multiple choice options    
         multipleChoiceManager.Setup(
             step.multipleChoice,
-            (isCorrect) => { awaitingResponse = false; },
-            false, // NOTE: we want to invoke only on correct answer
+            (isCorrect, feedbackText) =>
+            {
+                if (isCorrect)
+                {
+                    //awaitingResponse = false;
+                    Debug.Log("Multiple choice answered: " + isCorrect + " with feedback: " + feedbackText);
+                    SetNavigationPanel(true, "Great!", feedbackText);
+                }
+                else
+                {
+                    SetNavigationPanel(false, "Try again!", feedbackText);
+                }
+
+            },
+            true, // invoke on any answer to show feedback
             panel.transform
         );
         StartCoroutine(ScrollToBottom()); // TODO mrknout jak to dela GuessWhat
@@ -201,7 +292,9 @@ public class MathGuideManager : MonoBehaviour
         matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
             AddMessage("All pairs matched!", "assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
-            awaitingResponse = false;
+            SetNavigationPanel();
+            //awaitingResponse = false;
+
         });
 
         StartCoroutine(ScrollToBottom());
@@ -215,25 +308,9 @@ public class MathGuideManager : MonoBehaviour
         {
             Debug.Log("Flashcard completed");
             //NextStep();
-            awaitingResponse = false;
+            SetNavigationPanel();
+            //awaitingResponse = false;
 
-        });
-
-        StartCoroutine(ScrollToBottom());
-    }
-
-    void InstantiateContinue()
-    {
-        //var button = Instantiate(continueButtonPrefab, messageContainer);
-        navigationPanel.SetActive(true); // Hide the navigation panel
-        // TODO set the text to ""
-        navigationPanel.GetComponentInChildren<Button>().onClick.AddListener(() =>
-        {
-            //AddMessage("Continue", "student");
-            //Destroy(button);
-            // TODO set the text to "Excellent" and to the feedback from the step
-            navigationPanel.SetActive(false); // Hide the navigation panel
-            awaitingResponse = false;
         });
 
         StartCoroutine(ScrollToBottom());
@@ -258,13 +335,13 @@ public class MathGuideManager : MonoBehaviour
         if (step.geometry.isNewScene)
         {
             Debug.Log("Setting up new geometry scene");
-            var panel = Instantiate(geometryPrefab, messageContainer);
-            geometryManager.Setup(step.geometry, panel.GetComponent<RectTransform>());
+            GameObject activityPanel = Instantiate(geometryManager.geometryPrefab, messageContainer); // stores the geometry panel and the multiple choice panel
+            currentActivityPanel = activityPanel.transform;
+            var gridPanel = activityPanel.transform.Find("GridPanel");
+            geometryManager.Setup(step.geometry, gridPanel.GetComponent<RectTransform>());
         }
 
         geometryManager.HandleGeometryScene(step.geometry);
-
-
 
     }
 

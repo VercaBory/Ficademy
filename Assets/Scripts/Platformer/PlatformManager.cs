@@ -102,7 +102,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
             // Set up multiple choice answers
             multipleChoiceManager.Setup(
                 steps[currentQuestionIndex].options,
-                (isCorrect) =>
+                (isCorrect, feedback) =>
                 {
                     if (isCorrect)
                     {
@@ -112,6 +112,8 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
                     {
                         HandleWrongAnswer();
                     }
+
+                    // TODO show feedback? or maybe set it somewhere where the students can click to see it, like "Explain my mistake button"
                 },
                 true, // invoke on any answer
                 answersGridPanel.transform

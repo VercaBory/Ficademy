@@ -8,7 +8,9 @@ public class GeometrySceneData
 {
     public bool isNewScene = true; // If false, it means we are using the previous scene and just adding new objects to it / removing some objects
                                    // If true, it means we are creating a new scene from scratch according to the properties and actions below
-    public GridProperties properties; // only for new scenes
+                                   // TODO potential proble: if this is part of multiple choice and some options are supposed to create a new scene and some not
+                                   // it is gonna place the new scene on top of the previous one, which is not what we want
+    public GridProperties properties = new GridProperties(); // only for new scenes
     public Dictionary<ObjectAction, List<GeometryObject>> geometryObjects;
 
 }
@@ -17,14 +19,18 @@ public class GeometrySceneData
 [System.Serializable]
 public class GridProperties // TODO implement all this
 {
-    public List<float> origin;
+    public List<float> origin = new List<float>() { 0f, 0f };
     public bool showGridLines = true;
     public bool showAxes = true;
     public bool showNumbers = true;
-    public List<List<float>> basisVectors;
+    public List<List<float>> basisVectors = new List<List<float>>()
+    {
+        new List<float>() { 1f, 0f }, // Default basis vector X (1, 0)
+        new List<float>() { 0f, 1f }  // Default basis vector Y (0, 1)
+    };
     /*public float cellSize = 1.0f;
     public int gridExtent = 10;*/
-    public Vector4 gridBounds; // (minX, maxX, minY, maxY)
+    public Vector4 gridBounds = new Vector4(-5.0f, 5.0f, -5.0f, 5.0f); // (minX, maxX, minY, maxY)
 
     // TODO rangeX, rangeY
 

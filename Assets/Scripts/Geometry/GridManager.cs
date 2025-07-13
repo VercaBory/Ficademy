@@ -28,23 +28,32 @@ public class GridManager : MonoBehaviour
         this.margin = margin;
         if (customBasisX.HasValue) basisVectorX = customBasisX.Value;
         if (customBasisY.HasValue) basisVectorY = customBasisY.Value;
-        ComputeCellSizeAndOrigin();
+        UpdateCellSize();
+        UpdateOrigin();
     }
 
-    private void ComputeCellSizeAndOrigin()
+    private void UpdateCellSize()
+    {
+        float gridWidth = maxX - minX;
+        float gridHeight = maxY - minY;
+        float cellSizeX = gridRect.rect.width / gridWidth;
+        float cellSizeY = gridRect.rect.height / gridHeight;
+        cellSize = Mathf.Min(cellSizeX, cellSizeY);
+    }
+
+    private void UpdateOrigin()
     {
         float gridWidth = maxX - minX;
         float gridHeight = maxY - minY;
         float shiftX = -(gridWidth / 2 + minX);
         float shiftY = -(gridHeight / 2 + minY);
-        float cellSizeX = gridRect.rect.width / gridWidth;
-        float cellSizeY = gridRect.rect.height / gridHeight;
-        cellSize = Mathf.Min(cellSizeX, cellSizeY);
         gridShiftedOrigin = gridRect.position + new Vector3(shiftX * cellSize, shiftY * cellSize, 0);
     }
 
     public Vector3 PlaceInGrid(Vector2 gridCoords)
     {
+        UpdateOrigin();
+
         // For custom basis: gridCoords.x * basisX + gridCoords.y * basisY
         Vector2 worldPos = gridCoords.x * basisVectorX + gridCoords.y * basisVectorY;
         return new Vector3(worldPos.x, worldPos.y, 0) * cellSize + gridShiftedOrigin;

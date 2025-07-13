@@ -19,6 +19,7 @@ public enum ContentType
 public enum Interaction // TODO use for step.interaction
 // NOTE: we need this class, because for Activities like Geometry, Transformation, Image etc. we might have different interactions
 {
+    None, // No interaction, just showing a message and continuing to the next step
     Continue, // Continue to the next step, no interaction, optional animation
     MultipleChoice, // Pick one of the 3-4 answers
     YesNo, // Pick Yes/No or 0/1 answer
@@ -91,7 +92,7 @@ public class Answer
     public string imagePath = ""; // Optional: path to the image (part of the answer)
     public bool isCorrect;
     public string feedback;
-    public ActionData action; // action to perform when this answer is selected, e.g. transform grid, add new object...
+    public ActionData action = new ActionData(); // action to perform when this answer is selected, e.g. transform grid, add new object...
 }
 
 [System.Serializable]

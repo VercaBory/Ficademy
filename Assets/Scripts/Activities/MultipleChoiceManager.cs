@@ -13,7 +13,10 @@ public class MultipleChoiceManager : MonoBehaviour
     //public TextMeshProUGUI questionParent; // Optional: for Platformer, where question is part of the scene
     public Transform answersParent;      // Optional: for Platformer, where question is part of the scene
 
-    private Action<bool> onAnsweredCallback;
+    [Header("Activities Managers")]
+    public GeometryManager geometryManager;
+
+    private Action<bool, string> onAnsweredCallback;
     private bool answered = false;
     private bool invokeOnAnyAnswer = false;
 
@@ -21,7 +24,7 @@ public class MultipleChoiceManager : MonoBehaviour
     public void Setup(
         //String question,
         MultipleChoiceOptions options,
-        Action<bool> onAnswered,
+        Action<bool, string> onAnswered,
         bool invokeOnAnyAnswer = false,
         //Transform questionParentOverride = null,
         Transform answersParentOverride = null)
@@ -52,21 +55,47 @@ public class MultipleChoiceManager : MonoBehaviour
         // Instantiate answer buttons
         for (int i = 0; i < options.answers.Count; i++)
         {
-            var answer = options.answers[i];
+            Answer answer = options.answers[i];
             var buttonObj = Instantiate(answerButtonPrefab, aParent);
             var btn = buttonObj.GetComponent<Button>();
             var txt = buttonObj.GetComponentInChildren<TextMeshProUGUI>();
             if (txt != null) txt.text = answer.text;
-            btn.onClick.AddListener(() => OnAnswerSelected(answer.isCorrect, btn, aParent));
+            btn.onClick.AddListener(() => OnAnswerSelected(answer, btn, aParent));
         }
     }
 
 
-    private void OnAnswerSelected(bool isCorrect, Button clickedButton, Transform aParent)
+    private void OnAnswerSelected(Answer answer, Button clickedButton, Transform aParent)
     {
-        if (answered && isCorrect) return; // Prevent multiple correct callbacks
+        if (answered && answer.isCorrect) return; // Prevent multiple correct callbacks
 
-        if (isCorrect)
+        if (answer.action.actionType == ActionType.Geometric)
+        {
+            // Handle geometric action
+            var geomData = answer.action.geometricData;
+            if (geomData != null)
+            {
+
+                if (geomData.isNewScene)
+                {
+                    Debug.Log("Setting up new geometry scene");
+                    var panel = Instantiate(geometryManager.geometryPrefab, aParent.parent);
+                    geometryManager.Setup(geomData, panel.GetComponent<RectTransform>());
+                }
+
+                geometryManager.HandleGeometryScene(geomData);
+
+            }
+        }
+
+        if (answer.action.actionType == ActionType.Transformation)
+        {
+            // Handle transforamtion action
+            var transformationData = answer.action.transformationData;
+            //TODO
+        }
+
+        if (answer.isCorrect)
         {
             answered = true;
             if (clickedButton != null)
@@ -78,7 +107,7 @@ public class MultipleChoiceManager : MonoBehaviour
                 if (btn != null) btn.interactable = false;
             }
 
-            onAnsweredCallback?.Invoke(true);
+            onAnsweredCallback?.Invoke(true, answer.feedback);
         }
         else
         {
@@ -89,7 +118,7 @@ public class MultipleChoiceManager : MonoBehaviour
             }
             if (invokeOnAnyAnswer)
             {
-                onAnsweredCallback?.Invoke(false);
+                onAnsweredCallback?.Invoke(false, answer.feedback);
             }
             // If not, do NOT call the callback, allow more attempts
         }

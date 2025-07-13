@@ -52,7 +52,7 @@
         "contentType": "Geometry",
         "interaction": "Continue",
         "geometry": {
-            "isNewScene": true,
+            "isNewScene": false,
             "properties": {
                 "origin": [
                     0,
@@ -96,13 +96,19 @@
     {
         "speaker": "teacher",
         "message": "Now choose which of the following functions is also quadratic.",
+        "contentType": "Geometry",
+        "geometry": {
+            "isNewScene": true,
+            "properties": {},
+            "geometryObjects": {}
+        },
         "interaction": "MultipleChoice",
         "multipleChoice": {
             "randomizeAnswers": false,
             "answers": [
                 {
                     "id": "a0",
-                    "text": "g",
+                    "text": "y = 1",
                     "isCorrect": false,
                     "feedback": "No no, this is a constant function.",
                     "action": {
@@ -138,7 +144,7 @@
                 },
                 {
                     "id": "a1",
-                    "text": "h",
+                    "text": "y = 2x - 1",
                     "isCorrect": false,
                     "feedback": "No no, this is a linear function.",
                     "action": {
@@ -174,7 +180,7 @@
                 },
                 {
                     "id": "a2",
-                    "text": "i",
+                    "text": "y = x² - 2",
                     "isCorrect": true,
                     "feedback": "Well Done!",
                     "action": {
@@ -210,7 +216,7 @@
                 },
                 {
                     "id": "a3",
-                    "text": "j",
+                    "text": "y = exp(2) - 5",
                     "isCorrect": false,
                     "feedback": "No no, this is an exponential function.",
                     "action": {
