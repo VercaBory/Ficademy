@@ -28,10 +28,14 @@ public class MathGuideManager : MonoBehaviour
 
     [Header("Layout")]
     public Transform messageContainer;
-    public ScrollRect scrollRect;
     public GameObject navigationPanel;
     private Transform currentActivityPanel; // stores the current parent for spawning interactions (e.g. multiple choice, yes/no)
     private GameObject currentTeacherMessage; // stores the last teacher message
+
+    [Header("Scrolling")]
+    public ScrollRect scrollRect;
+    private readonly float scrollSpeed = 2f;
+    private Coroutine scrollCoroutine;
 
     [Header("Activities Managers")]
 
@@ -78,9 +82,10 @@ public class MathGuideManager : MonoBehaviour
             MathGuideData.Step step = steps[currentStep];
 
             HandleIncomingMessage(step);
-            yield return new WaitForSeconds(0.5f);
+            //yield return new WaitForSeconds(0.5f);
             SpawnInteraction(step);
-            yield return new WaitForSeconds(0.5f);
+            ScrollToBottomSmooth();
+            //yield return new WaitForSeconds(0.5f);
 
             yield return new WaitUntil(() => !awaitingResponse);
             currentStep++;
@@ -117,8 +122,6 @@ public class MathGuideManager : MonoBehaviour
         }
 
         currentTeacherMessage.GetComponentInChildren<TextMeshProUGUI>().text = text;
-
-        StartCoroutine(ScrollToBottom());
     }
 
     void ChangeMessage(string text)
@@ -180,7 +183,7 @@ public class MathGuideManager : MonoBehaviour
                 NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
                 {
                     awaitingResponse = false;
-                    StartCoroutine(ScrollToBottom());
+                    ScrollToBottomSmooth();
                 });
 
                 break;
@@ -246,7 +249,7 @@ public class MathGuideManager : MonoBehaviour
             awaitingResponse = false;
         });
 
-        StartCoroutine(ScrollToBottom());
+        ScrollToBottomSmooth();
     }
 
     void InstantiateMultipleChoice(MathGuideData.Step step)
@@ -274,7 +277,7 @@ public class MathGuideManager : MonoBehaviour
                     NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
                     {
                         awaitingResponse = false;
-                        StartCoroutine(ScrollToBottom());
+                        ScrollToBottomSmooth();
                     },
                     evaluationText,
                     feedbackText);
@@ -289,7 +292,7 @@ public class MathGuideManager : MonoBehaviour
             true, // invoke on any answer to show feedback
             panel.transform
         );
-        StartCoroutine(ScrollToBottom()); // TODO mrknout jak to dela GuessWhat
+        ScrollToBottomSmooth();
     }
 
     void InstantiateMatchPairs(MathGuideData.Step step)
@@ -307,13 +310,13 @@ public class MathGuideManager : MonoBehaviour
             NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
             {
                 awaitingResponse = false;
-                StartCoroutine(ScrollToBottom());
+                ScrollToBottomSmooth();
             });
             //awaitingResponse = false;
 
         });
 
-        StartCoroutine(ScrollToBottom());
+        ScrollToBottomSmooth();
     }
 
     void InstantiateFlashcard(MathGuideData.Step step)
@@ -327,13 +330,13 @@ public class MathGuideManager : MonoBehaviour
             NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
             {
                 awaitingResponse = false;
-                StartCoroutine(ScrollToBottom());
+                ScrollToBottomSmooth();
             });
             //awaitingResponse = false;
 
         });
 
-        StartCoroutine(ScrollToBottom());
+        ScrollToBottomSmooth();
     }
 
     void InstantiateGeometry(MathGuideData.Step step)
@@ -370,10 +373,28 @@ public class MathGuideManager : MonoBehaviour
         yield return new WaitForSeconds(seconds);
     }
 
-    IEnumerator ScrollToBottom()
+    public void ScrollToBottomSmooth()
     {
-        yield return null; // wait one frame
-        /*Canvas.ForceUpdateCanvases();
-        scrollRect.verticalNormalizedPosition = 0f;*/
+        if (scrollCoroutine != null)
+            StopCoroutine(scrollCoroutine);
+
+        scrollCoroutine = StartCoroutine(ScrollToBottomSmoothCoroutine());
+    }
+
+    private IEnumerator ScrollToBottomSmoothCoroutine()
+    {
+        Canvas.ForceUpdateCanvases(); // Make sure layout is up to date
+        float start = scrollRect.verticalNormalizedPosition;
+        float end = 0f;
+        float elapsed = 0f;
+
+        while (elapsed < 1f)
+        {
+            elapsed += Time.deltaTime * scrollSpeed;
+            scrollRect.verticalNormalizedPosition = Mathf.Lerp(start, end, elapsed);
+            yield return null;
+        }
+
+        scrollRect.verticalNormalizedPosition = end;
     }
 }
