@@ -177,7 +177,12 @@ public class MathGuideManager : MonoBehaviour
                 break;
 
             case Interaction.Continue:
-                SetNavigationPanel();
+                NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+                {
+                    awaitingResponse = false;
+                    StartCoroutine(ScrollToBottom());
+                });
+
                 break;
 
             case Interaction.MultipleChoice:
@@ -204,28 +209,28 @@ public class MathGuideManager : MonoBehaviour
         currentActivityPanel = messageContainer; // Reset
     }
 
-    void SetNavigationPanel(bool isContinue = true, string evaluationText = "", string feedbackText = "")
+    void SetNavigationPanel(GameObject panel, bool isContinue = true, string evaluationText = "", string feedbackText = "")
     {
         //var button = Instantiate(continueButtonPrefab, messageContainer);
-        navigationPanel.SetActive(true);
+        panel.SetActive(true);
 
         // Button text
         if (isContinue)
         {
-            Transform flowButton = navigationPanel.transform.Find("FlowButton");
+            Transform flowButton = panel.transform.Find("FlowButton");
             Transform buttonText = flowButton.transform.Find("ButtonText");
             buttonText.GetComponent<TextMeshProUGUI>().text = "Continue";
             flowButton.gameObject.SetActive(true);
         }
         else
         {
-            Transform flowButton = navigationPanel.transform.Find("FlowButton");
+            Transform flowButton = panel.transform.Find("FlowButton");
             flowButton.gameObject.SetActive(false);
         }
 
 
         // Evaluation text
-        Transform feedbackFrame = navigationPanel.transform.Find("Feedback");
+        Transform feedbackFrame = panel.transform.Find("Feedback");
         Transform evaluation = feedbackFrame.transform.Find("EvaluationText");
         evaluation.GetComponent<TextMeshProUGUI>().text = evaluationText; // TODO more options here, also negative
 
@@ -233,11 +238,11 @@ public class MathGuideManager : MonoBehaviour
         Transform feedback = feedbackFrame.transform.Find("FeedbackText");
         feedback.GetComponent<TextMeshProUGUI>().text = feedbackText; // TODO set the feedback text from the step
 
-        navigationPanel.GetComponentInChildren<Button>().onClick.AddListener(() =>
+        panel.GetComponentInChildren<Button>().onClick.AddListener(() =>
         {
             //AddMessage("Continue", "student");
             //Destroy(button);
-            navigationPanel.SetActive(false);
+            panel.SetActive(false);
             awaitingResponse = false;
         });
 
@@ -264,13 +269,20 @@ public class MathGuideManager : MonoBehaviour
             {
                 if (isCorrect)
                 {
-                    //awaitingResponse = false;
-                    Debug.Log("Multiple choice answered: " + isCorrect + " with feedback: " + feedbackText);
-                    SetNavigationPanel(true, "Great!", feedbackText);
+                    List<string> positiveEvaluations = new List<string> { "Great job!", "Well done!", "Correct!" };
+                    string evaluationText = positiveEvaluations[Random.Range(0, positiveEvaluations.Count)];
+                    NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+                    {
+                        awaitingResponse = false;
+                        StartCoroutine(ScrollToBottom());
+                    },
+                    evaluationText,
+                    feedbackText);
+
                 }
                 else
                 {
-                    SetNavigationPanel(false, "Try again!", feedbackText);
+                    NavigationPanelUtility.SetupPanel(navigationPanel, false, null, "Try again!", feedbackText);
                 }
 
             },
@@ -292,7 +304,11 @@ public class MathGuideManager : MonoBehaviour
         matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
             AddMessage("All pairs matched!", "assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
-            SetNavigationPanel();
+            NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+            {
+                awaitingResponse = false;
+                StartCoroutine(ScrollToBottom());
+            });
             //awaitingResponse = false;
 
         });
@@ -308,7 +324,11 @@ public class MathGuideManager : MonoBehaviour
         {
             Debug.Log("Flashcard completed");
             //NextStep();
-            SetNavigationPanel();
+            NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+            {
+                awaitingResponse = false;
+                StartCoroutine(ScrollToBottom());
+            });
             //awaitingResponse = false;
 
         });

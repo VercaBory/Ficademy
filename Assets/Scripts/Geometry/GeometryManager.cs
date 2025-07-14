@@ -122,6 +122,7 @@ public class GeometryManager : MonoBehaviour
                     var start = new Vector2(obj.vectorData.pointA[0], obj.vectorData.pointA[1]);
                     var end = new Vector2(obj.vectorData.pointB[0], obj.vectorData.pointB[1]);
                     gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
+                    // TODO plot vector arrowhead
                     break;
 
                 case GeometryObjectType.Circle:

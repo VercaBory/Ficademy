@@ -2,40 +2,27 @@
     "game": {
         "level": 1,
         "title": "Airplane Landing Challenge",
-        "description": "Help the airplane land on the runway by figuring out and applying the right transformations.",
+        "description": "Student helps the airplane land on the runway by figuring out and applying the right transformations.",
         "instructions": "Select the necessary transformations and then apply them correctly to land the airplane."
     },
     "geometry": {
         "isNewScene": true,
         "properties": {
-            "origin": [
-                0,
-                0
-            ],
-            "showGridLines": true,
-            "showAxes": true,
-            "showNumbers": true,
-            "basisVectors": [
-                [
-                    1,
-                    0
-                ],
-                [
-                    0,
-                    1
-                ]
-            ],
-            "cellSize": 1.0,
-            "gridExtent": 10
+            "gridBounds": {
+                "x": -10.0,
+                "y": 10.0,
+                "z": -10.0,
+                "w": 10.0
+            }
         },
         "geometryObjects": {
             "Add": [
                 {
                     "id": "1",
-                    "tag": "Airplane",
                     "objectType": "Icon",
                     "iconData": {
                         "iconName": "airplane",
+                        "tag": "Airplane",
                         "size": 1,
                         "color": "white",
                         "position": [
@@ -47,10 +34,10 @@
                 },
                 {
                     "id": "2",
-                    "tag": "Runway",
                     "objectType": "Icon",
                     "iconData": {
                         "iconName": "runway",
+                        "tag": "Runway",
                         "size": 1,
                         "color": "white",
                         "position": [
@@ -73,7 +60,7 @@
                         "id": "rotation",
                         "text": "Rotation",
                         "isCorrect": true,
-                        "feedback": "Correct, you will need to rotate the airplane."
+                        "feedback": "Correct, you will need to rotate the airplane. Something else is needed?"
                     }
                 },
                 {
@@ -81,7 +68,7 @@
                         "id": "translation",
                         "text": "Translation",
                         "isCorrect": true,
-                        "feedback": "Correct, you will need to move the airplane."
+                        "feedback": "Correct, you will need to move the airplane. Something else is needed?"
                     }
                 },
                 {

@@ -26,9 +26,10 @@ public class PlaneLandingManager : MonoBehaviour
     public GameObject teacherMessage;
     public GameObject optionsPanel;
     public GameObject optionButtonPrefab;
-    public GameObject ContinueButton;
+    public GameObject navigationPanel;
+    public GameObject ContinueButton; // delete
     public GameObject ConfirmButton;
-    public GameObject LessonFinishedOverlay;
+    public GameObject LessonFinishedOverlay; // delete
 
     private int currentStepIndex = -1;
 
@@ -156,16 +157,22 @@ public class PlaneLandingManager : MonoBehaviour
         }
 
         // Find airplane and runway objects by their tag
+        Debug.Log("Objects to add count: " + objectsToAdd.Count);
         GeometryObject airplaneObj = objectsToAdd.Find(obj => obj.iconData.tag == Tag.Airplane);
         GeometryObject runwayObj = objectsToAdd.Find(obj => obj.iconData.tag == Tag.Runway);
-        Debug.Log("airplane position count: " + airplaneObj.iconData.position.Count);
-        Debug.Log("runway postion count: " + runwayObj.iconData.position.Count);
+        foreach (var obj in objectsToAdd)
+        {
+            Debug.Log("Object ID: " + obj.id + ", Tag: " + obj.iconData.tag);
+        }
 
         if (airplaneObj == null || runwayObj == null)
         {
             Debug.LogError("Airplane or runway object not found in geometry data.");
             return;
         }
+
+        Debug.Log("airplane position count: " + airplaneObj.iconData.position.Count);
+        Debug.Log("runway postion count: " + runwayObj.iconData.position.Count);
 
         Vector3 planePos = new Vector3(
             airplaneObj.iconData.position[0],
@@ -213,6 +220,8 @@ public class PlaneLandingManager : MonoBehaviour
 
         ConfirmButton.SetActive(false);
         ContinueButton.SetActive(false);
+
+        // TODO instead of continue and confirm, just change the text of the button
 
         correctAnswersSelected = 0;
         totalCorrectAnswers = 0;
