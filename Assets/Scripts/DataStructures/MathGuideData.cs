@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 public class MathGuideData
 {
-    [System.Serializable]
+    /*[System.Serializable]
     public class Step
     {
         //public string type; // NOT USED
@@ -17,7 +17,7 @@ public class MathGuideData
         public Pair[] pairs; // Data for ContentType.Pairing with Interaction.Pairing
         public Flashcard[] flashcards; // Data for ContentType.Flashcards with Interaction.Flashcards
         public GeometrySceneData geometry; // Data for ContentType.Geometry (multiple options of interactions here)
-    }
+    }*/
 
     /* [System.Serializable]
      public enum StepType

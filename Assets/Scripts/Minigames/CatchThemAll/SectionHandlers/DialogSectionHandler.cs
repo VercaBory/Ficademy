@@ -8,7 +8,7 @@ public static class DialogSectionHandler
 {
     public static void Handle(CatchThemAllData.Step step, CatchThemAllManager manager, bool destroyMessages = false)
     {
-        Debug.Log($"[Dialog] {step.speaker}: {step.text}");
+        Debug.Log($"[Dialog] {step.speaker}: {step.message}");
 
         if (destroyMessages)
         {
@@ -22,12 +22,12 @@ public static class DialogSectionHandler
         if (step.speaker == "teacher")
         {
             GameObject newTeacherMessage = Object.Instantiate(manager.teacherMessagePrefab, manager.DialogSection.transform);
-            newTeacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
+            newTeacherMessage.GetComponentInChildren<TMP_Text>().text = step.message;
         }
         else if (step.speaker == "student")
         {
             GameObject newTeacherMessage = Object.Instantiate(manager.studentMessagePrefab, manager.DialogSection.transform);
-            newTeacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
+            newTeacherMessage.GetComponentInChildren<TMP_Text>().text = step.message;
         }
 
         manager.optionsPanel.SetActive(false);

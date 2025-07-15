@@ -16,7 +16,7 @@ public static class GridSectionHandler
 
         // Generate teacher message
         Transform teacherMessage = manager.GridSection.transform.Find("TeacherMessage");
-        teacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = step.message;
         // TODO handle other speakers
 
 

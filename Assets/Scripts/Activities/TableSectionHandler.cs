@@ -14,7 +14,7 @@ public static class TableSectionHandler
         Debug.Log("[Table Section] Step ID: " + step.id);
 
         Transform teacherMessage = manager.TableSection.transform.Find("TeacherMessage");
-        teacherMessage.GetComponentInChildren<TMP_Text>().text = step.text;
+        teacherMessage.GetComponentInChildren<TMP_Text>().text = step.message;
 
         // Create table 
         //TODO if (step.hasTableData == true)

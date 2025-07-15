@@ -30,7 +30,7 @@ public class CatchThemAllData
         public ContentType contentType = ContentType.OnlyText; // NOTE: not every activity allowed here
         public Interaction interaction = Interaction.Continue;
         public string speaker;
-        public string text;
+        public string message;
 
         // Optional data for different activities
         public MultipleChoiceOptions multipleChoice; // Data for Interaction.MultipleChoice (many activities work with this)

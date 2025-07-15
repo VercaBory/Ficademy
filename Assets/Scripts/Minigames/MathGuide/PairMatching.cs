@@ -24,7 +24,7 @@ public class PairMatching : MonoBehaviour
     private int matches = 0;
     private bool selectingLeft = true;
 
-    public void Setup(MathGuideData.Step step, Action onComplete)
+    public void Setup(Step step, Action onComplete)
     {
         onCompleteCallback = onComplete;
         Populate(step.pairs);

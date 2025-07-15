@@ -5,7 +5,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// TODO MathGuideData.Step shouldn't be used here anymore, should be passed just generic Flashcard type
 // TODO move to folder Activities
 
 public class FlashCardsManager : MonoBehaviour
@@ -36,7 +35,7 @@ public class FlashCardsManager : MonoBehaviour
 
     //private Vector3 initialPosition;
 
-    public void Setup(MathGuideData.Step step, Action onComplete)
+    public void Setup(Step step, Action onComplete) // TODO send just step.flashcards, not the whole step!
     {
         onCompleteCallback = onComplete;
         Populate(step.flashcards);

@@ -7,7 +7,7 @@ using System.IO;
 using Newtonsoft.Json;
 
 
-public class MathGuideManager : MonoBehaviour
+public class StepFlowManager : MonoBehaviour
 {
     [Header("Prefabs")]
     public GameObject teacherMessagePrefab;
@@ -45,41 +45,51 @@ public class MathGuideManager : MonoBehaviour
 
     private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
 
-    private List<MathGuideData.Step> steps;
-    private int currentStep = 0;
-    private bool awaitingResponse = false;
+    private List<Step> steps;
+    private int currentStep;
+    private bool awaitingResponse;
 
-    void Start()
+
+    public void Initialize(List<Step> steps)
     {
-        navigationPanel.SetActive(false); // Hide the navigation panel
+        this.steps = steps;
+        currentStep = 0;
+        awaitingResponse = false;
         currentActivityPanel = messageContainer;
-        if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
+        currentTeacherMessage = null;
+        navigationPanel.SetActive(false);
+    }
+
+    public void StartStepFlow()
+    {
+        if (steps == null || steps.Count == 0)
         {
-            jsonFileName = LectureSessionManager.jsonToLoad;
+            Debug.LogError("No steps to start the flow.");
+            return;
         }
-        LoadJson();
         StartCoroutine(PlaySteps());
     }
 
-    void LoadJson()
+    /*void LoadJson()
     {
         string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            steps = JsonConvert.DeserializeObject<List<MathGuideData.Step>>(json);
+            steps = JsonConvert.DeserializeObject<List<Step>>(json);
         }
         else
         {
             Debug.LogError("JSON not found: " + path);
         }
-    }
+    }*/
 
     IEnumerator PlaySteps()
     {
         while (currentStep < steps.Count)
         {
-            MathGuideData.Step step = steps[currentStep];
+            Debug.Log($"Playing step {currentStep + 1} of {steps.Count}");
+            Step step = steps[currentStep];
 
             HandleIncomingMessage(step);
             //yield return new WaitForSeconds(0.5f);
@@ -92,7 +102,7 @@ public class MathGuideManager : MonoBehaviour
         }
     }
 
-    public void HandleIncomingMessage(MathGuideData.Step step)
+    public void HandleIncomingMessage(Step step)
     {
         if (step.contentType == ContentType.Geometry && step.geometry != null && !step.geometry.isNewScene)
         {
@@ -132,7 +142,7 @@ public class MathGuideManager : MonoBehaviour
         }
     }
 
-    void SpawnInteraction(MathGuideData.Step step) // TODO rename
+    void SpawnInteraction(Step step) // TODO rename
     {
         awaitingResponse = true;
 
@@ -180,6 +190,7 @@ public class MathGuideManager : MonoBehaviour
                 break;
 
             case Interaction.Continue:
+                Debug.Log("Continue interaction");
                 NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
                 {
                     awaitingResponse = false;
@@ -189,14 +200,17 @@ public class MathGuideManager : MonoBehaviour
                 break;
 
             case Interaction.MultipleChoice:
+                Debug.Log("MultipleChoice interaction");
                 InstantiateMultipleChoice(step);
                 break;
 
             case Interaction.Pairing:
+                Debug.Log("Pairing interaction");
                 InstantiateMatchPairs(step);
                 break;
 
             case Interaction.Flashcards:
+                Debug.Log("Flashcards interaction");
                 InstantiateFlashcard(step);
                 break;
 
@@ -212,47 +226,7 @@ public class MathGuideManager : MonoBehaviour
         currentActivityPanel = messageContainer; // Reset
     }
 
-    void SetNavigationPanel(GameObject panel, bool isContinue = true, string evaluationText = "", string feedbackText = "")
-    {
-        //var button = Instantiate(continueButtonPrefab, messageContainer);
-        panel.SetActive(true);
-
-        // Button text
-        if (isContinue)
-        {
-            Transform flowButton = panel.transform.Find("FlowButton");
-            Transform buttonText = flowButton.transform.Find("ButtonText");
-            buttonText.GetComponent<TextMeshProUGUI>().text = "Continue";
-            flowButton.gameObject.SetActive(true);
-        }
-        else
-        {
-            Transform flowButton = panel.transform.Find("FlowButton");
-            flowButton.gameObject.SetActive(false);
-        }
-
-
-        // Evaluation text
-        Transform feedbackFrame = panel.transform.Find("Feedback");
-        Transform evaluation = feedbackFrame.transform.Find("EvaluationText");
-        evaluation.GetComponent<TextMeshProUGUI>().text = evaluationText; // TODO more options here, also negative
-
-        // Feedback text
-        Transform feedback = feedbackFrame.transform.Find("FeedbackText");
-        feedback.GetComponent<TextMeshProUGUI>().text = feedbackText; // TODO set the feedback text from the step
-
-        panel.GetComponentInChildren<Button>().onClick.AddListener(() =>
-        {
-            //AddMessage("Continue", "student");
-            //Destroy(button);
-            panel.SetActive(false);
-            awaitingResponse = false;
-        });
-
-        ScrollToBottomSmooth();
-    }
-
-    void InstantiateMultipleChoice(MathGuideData.Step step)
+    void InstantiateMultipleChoice(Step step)
     {
         // Setup layout for the answers
         GameObject panel = null;
@@ -295,7 +269,7 @@ public class MathGuideManager : MonoBehaviour
         ScrollToBottomSmooth();
     }
 
-    void InstantiateMatchPairs(MathGuideData.Step step)
+    void InstantiateMatchPairs(Step step)
     {
 
         Debug.Log("MatchPairs");
@@ -319,7 +293,7 @@ public class MathGuideManager : MonoBehaviour
         ScrollToBottomSmooth();
     }
 
-    void InstantiateFlashcard(MathGuideData.Step step)
+    void InstantiateFlashcard(Step step)
     {
         var panel = Instantiate(flashcardPrefab, messageContainer);
         var flashcardUI = panel.GetComponentInChildren<FlashCardsManager>();
@@ -339,7 +313,7 @@ public class MathGuideManager : MonoBehaviour
         ScrollToBottomSmooth();
     }
 
-    void InstantiateGeometry(MathGuideData.Step step)
+    void InstantiateGeometry(Step step)
     {
         if (geometryManager == null)
         {
