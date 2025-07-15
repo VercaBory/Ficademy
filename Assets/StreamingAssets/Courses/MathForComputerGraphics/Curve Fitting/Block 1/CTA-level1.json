@@ -1,446 +1,471 @@
-{
-    "game": {
-        "level": 1,
-        "title": "Catch Them All",
-        "description": "Find the best trajectory to collect all stars.",
-        "instructions": "Analyze the path and select the best curve to catch the stars."
-    },
-    "geometry": {
-        "isNewScene": true,
-        "properties": {
-            "origin": [
-                0,
-                0
-            ],
-            "showGridLines": true,
-            "showAxes": true,
-            "showNumbers": true,
-            "basisVectors": [
-                [
-                    1,
+[
+    {
+        "id": "intro",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "Hey there! In this game, you'll try to find the best trajectory to collect all the stars.",
+        "geometry": {
+            "isNewScene": true,
+            "properties": {
+                "origin": [
+                    0,
                     0
                 ],
-                [
-                    0,
-                    1
-                ]
-            ],
-            "cellSize": 1.0,
-            "gridExtent": 10
-        },
-        "geometryObjects": {}
+                "showGridLines": true,
+                "showAxes": true,
+                "showNumbers": true,
+                "basisVectors": [
+                    [
+                        1,
+                        0
+                    ],
+                    [
+                        0,
+                        1
+                    ]
+                ],
+                "cellSize": 1.0,
+                "gridExtent": 10
+            },
+            "geometryObjects": {}
+        }
     },
-    "steps": [
-        {
-            "id": "step1",
-            "contentType": "OnlyText",
-            "interaction": "Continue",
-            "speaker": "teacher",
-            "text": "Hey there! In this game, you'll try to find the best trajectory to collect all the stars."
-        },
-        {
-            "id": "step2",
-            "contentType": "OnlyText",
-            "interaction": "Continue",
-            "speaker": "teacher",
-            "text": "Ready to fly?"
-        },
-        {
-            "id": "step3",
-            "contentType": "Geometry",
-            "interaction": "Continue",
-            "speaker": "teacher",
-            "text": "The rocket is at [-4, -4], the stars to collect are at: [-1,-3], [0,-2], [1,0].",
-            "geometry": {
-                "isNewScene": false,
-                "geometryObjects": {
-                    "Add": [
-                        {
-                            "id": "rocket1",
-                            "objectType": "Icon",
-                            "iconData": {
-                                "iconName": "rocket",
-                                "tag": "Rocket",
-                                "color": "red",
-                                "position": [
-                                    -4,
-                                    -4
-                                ],
-                                "rotation": 0,
-                                "scale": [
-                                    1,
-                                    1
-                                ]
-                            }
-                        },
-                        {
-                            "id": "star1",
-                            "objectType": "Icon",
-                            "iconData": {
-                                "iconName": "star",
-                                "tag": "Star",
-                                "color": "yellow",
-                                "position": [
-                                    -1,
-                                    -3
-                                ],
-                                "rotation": 0,
-                                "scale": [
-                                    1,
-                                    1
-                                ]
-                            }
-                        },
-                        {
-                            "id": "star2",
-                            "objectType": "Icon",
-                            "iconData": {
-                                "iconName": "star",
-                                "tag": "Star",
-                                "color": "yellow",
-                                "position": [
-                                    0,
-                                    -2
-                                ],
-                                "rotation": 0,
-                                "scale": [
-                                    1,
-                                    1
-                                ]
-                            }
-                        },
-                        {
-                            "id": "star3",
-                            "objectType": "Icon",
-                            "iconData": {
-                                "iconName": "star",
-                                "tag": "Star",
-                                "color": "yellow",
-                                "position": [
-                                    1,
-                                    0
-                                ],
-                                "rotation": 0,
-                                "scale": [
-                                    1,
-                                    1
-                                ]
-                            }
-                        }
-                    ]
-                }
-            }
-        },
-        {
-            "id": "step4",
-            "contentType": "Geometry",
-            "interaction": "Continue",
-            "speaker": "teacher",
-            "text": "You will have to compute the flight trajectory very carefully to catch them all."
-        },
-        {
-            "id": "step5",
-            "contentType": "Geometry",
-            "interaction": "MultipleChoice",
-            "speaker": "teacher",
-            "text": "Now choose the model that minimizes the error the best.",
-            "multipleChoice": {
-                "randomizeAnswers": false,
-                "answers": [
+    {
+        "id": "step1",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "Hey there! In this game, you'll try to find the best trajectory to collect all the stars.",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        }
+    },
+    {
+        "id": "step2",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "Ready to fly?",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        }
+    },
+    {
+        "id": "step3",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "The rocket is at [-4, -4], the stars to collect are at: [-1,-3], [0,-2], [1,0].",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {
+                "Add": [
                     {
-                        "id": "a0",
-                        "text": "Vertical LLS",
-                        "isCorrect": false,
-                        "feedback": "Vertical LLS gives more error here. Try again.",
-                        "action": {
-                            "actionType": "Geometric",
-                            "geometricData": {
-                                "isNewScene": false,
-                                "geometryObjects": {
-                                    "Add": [
-                                        {
-                                            "id": "f0",
-                                            "objectType": "Function",
-                                            "functionData": {
-                                                "expression": "0.7143x - 1.5357",
-                                                "usage": "Plot2D",
-                                                "label": "LLS Vertical",
-                                                "objectsErrorType": "Vertical"
-                                            }
-                                        }
-                                    ],
-                                    "Remove": [
-                                        {
-                                            "id": "f1"
-                                        },
-                                        {
-                                            "id": "f2"
-                                        },
-                                        {
-                                            "id": "f3"
-                                        }
-                                    ]
-                                }
-                            }
+                        "id": "rocket1",
+                        "objectType": "Icon",
+                        "iconData": {
+                            "iconName": "rocket",
+                            "tag": "Rocket",
+                            "color": "red",
+                            "position": [
+                                -4,
+                                -4
+                            ],
+                            "rotation": 0,
+                            "scale": [
+                                1,
+                                1
+                            ]
                         }
                     },
                     {
-                        "id": "a1",
-                        "text": "Total LLS",
-                        "isCorrect": false,
-                        "feedback": "Total LLS isn't optimal here. Try again.",
-                        "action": {
-                            "actionType": "Geometric",
-                            "geometricData": {
-                                "isNewScene": false,
-                                "geometryObjects": {
-                                    "Add": [
-                                        {
-                                            "id": "f1",
-                                            "objectType": "Function",
-                                            "functionData": {
-                                                "expression": "0.7714x - 1.4786",
-                                                "usage": "Plot2D",
-                                                "label": "LLS Total",
-                                                "objectsErrorType": "Total"
-                                            }
-                                        }
-                                    ],
-                                    "Remove": [
-                                        {
-                                            "id": "f0"
-                                        },
-                                        {
-                                            "id": "f2"
-                                        },
-                                        {
-                                            "id": "f3"
-                                        }
-                                    ]
-                                }
-                            }
+                        "id": "star1",
+                        "objectType": "Icon",
+                        "iconData": {
+                            "iconName": "star",
+                            "tag": "Star",
+                            "color": "yellow",
+                            "position": [
+                                -1,
+                                -3
+                            ],
+                            "rotation": 0,
+                            "scale": [
+                                1,
+                                1
+                            ]
                         }
                     },
                     {
-                        "id": "a2",
-                        "text": "Polynomial LS",
-                        "isCorrect": true,
-                        "feedback": "Well Done!",
-                        "action": {
-                            "actionType": "Geometric",
-                            "geometricData": {
-                                "isNewScene": false,
-                                "geometryObjects": {
-                                    "Add": [
-                                        {
-                                            "id": "f2",
-                                            "objectType": "Function",
-                                            "functionData": {
-                                                "expression": "0.2458x^2 + 1.522x - 1.834",
-                                                "usage": "Plot2D",
-                                                "label": "Polynomial LS",
-                                                "objectsErrorType": "Vertical"
-                                            }
-                                        }
-                                    ],
-                                    "Remove": [
-                                        {
-                                            "id": "f0"
-                                        },
-                                        {
-                                            "id": "f1"
-                                        },
-                                        {
-                                            "id": "f3"
-                                        }
-                                    ]
-                                }
-                            }
+                        "id": "star2",
+                        "objectType": "Icon",
+                        "iconData": {
+                            "iconName": "star",
+                            "tag": "Star",
+                            "color": "yellow",
+                            "position": [
+                                0,
+                                -2
+                            ],
+                            "rotation": 0,
+                            "scale": [
+                                1,
+                                1
+                            ]
                         }
                     },
                     {
-                        "id": "a3",
-                        "text": "Exponential LS",
-                        "isCorrect": false,
-                        "feedback": "Exponential LS is not suitable here. Try again.",
-                        "action": {
-                            "actionType": "Geometric",
-                            "geometricData": {
-                                "isNewScene": false,
-                                "geometryObjects": {
-                                    "Add": [
-                                        {
-                                            "id": "f3",
-                                            "objectType": "Function",
-                                            "functionData": {
-                                                "expression": "exp(2) - 5",
-                                                "usage": "Plot2D",
-                                                "label": "Exponential LS",
-                                                "objectsErrorType": "Vertical"
-                                            }
-                                        }
-                                    ],
-                                    "Remove": [
-                                        {
-                                            "id": "f0"
-                                        },
-                                        {
-                                            "id": "f1"
-                                        },
-                                        {
-                                            "id": "f2"
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    }
-                ]
-            }
-        },
-        {
-            "id": "step6",
-            "contentType": "Geometry",
-            "interaction": "Continue",
-            "speaker": "teacher",
-            "text": "Well done, polynomial LS minimizes the error the best.",
-            "geometricData": {
-                "isNewScene": false,
-                "geometryObjects": {
-                    "Remove": [
-                        {
-                            "id": "f0"
-                        },
-                        {
-                            "id": "f1"
-                        },
-                        {
-                            "id": "f2"
-                        },
-                        {
-                            "id": "f3"
-                        }
-                    ]
-                }
-            }
-        },
-        {
-            "id": "step7",
-            "contentType": "Geometry",
-            "interaction": "MultipleChoice",
-            "speaker": "teacher",
-            "text": "Now choose which polynomial LS will minimize the error the best.",
-            "multipleChoice": {
-                "randomizeAnswers": false,
-                "answers": [
-                    {
-                        "id": "b0",
-                        "text": "A",
-                        "isCorrect": false,
-                        "feedback": "Not quite. Try a different curve.",
-                        "action": {
-                            "actionType": "Geometric",
-                            "geometricData": {
-                                "isNewScene": false,
-                                "geometryObjects": {
-                                    "Add": [
-                                        {
-                                            "id": "fA",
-                                            "objectType": "Function",
-                                            "functionData": {
-                                                "expression": "0.1x^3 + 0.9x^2 + 2.7x - 1.3",
-                                                "usage": "Plot2D",
-                                                "label": "Curve A",
-                                                "objectsErrorType": "Vertical"
-                                            }
-                                        }
-                                    ],
-                                    "Remove": [
-                                        {
-                                            "id": "fB"
-                                        },
-                                        {
-                                            "id": "fC"
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "id": "b1",
-                        "text": "B",
-                        "isCorrect": true,
-                        "feedback": "Well Done!",
-                        "action": {
-                            "actionType": "Geometric",
-                            "geometricData": {
-                                "isNewScene": false,
-                                "geometryObjects": {
-                                    "Add": [
-                                        {
-                                            "id": "fB",
-                                            "objectType": "Function",
-                                            "functionData": {
-                                                "expression": "0.2458x^2 + 1.522x - 1.834",
-                                                "usage": "Plot2D",
-                                                "label": "Curve B",
-                                                "objectsErrorType": "Vertical"
-                                            }
-                                        }
-                                    ],
-                                    "Remove": [
-                                        {
-                                            "id": "fA"
-                                        },
-                                        {
-                                            "id": "fC"
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    {
-                        "id": "b2",
-                        "text": "C",
-                        "isCorrect": false,
-                        "feedback": "This curve misses some stars. Try again.",
-                        "action": {
-                            "actionType": "Geometric",
-                            "geometricData": {
-                                "isNewScene": false,
-                                "geometryObjects": {
-                                    "Add": [
-                                        {
-                                            "id": "fC",
-                                            "objectType": "Function",
-                                            "functionData": {
-                                                "expression": "x^2 + 5x",
-                                                "usage": "Plot2D",
-                                                "label": "Curve C",
-                                                "domainStart": -10,
-                                                "domainEnd": 10,
-                                                "step": 0.1,
-                                                "objectsErrorType": "Vertical"
-                                            }
-                                        }
-                                    ],
-                                    "Remove": [
-                                        {
-                                            "id": "fA"
-                                        },
-                                        {
-                                            "id": "fB"
-                                        }
-                                    ]
-                                }
-                            }
+                        "id": "star3",
+                        "objectType": "Icon",
+                        "iconData": {
+                            "iconName": "star",
+                            "tag": "Star",
+                            "color": "yellow",
+                            "position": [
+                                1,
+                                0
+                            ],
+                            "rotation": 0,
+                            "scale": [
+                                1,
+                                1
+                            ]
                         }
                     }
                 ]
             }
         }
-    ],
-    "finalFeedback": "Mission complete! You've mastered trajectory estimation!"
-}
+    },
+    {
+        "id": "step4",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "You will have to compute the flight trajectory very carefully to catch them all.",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        }
+    },
+    {
+        "id": "step5",
+        "contentType": "Geometry",
+        "interaction": "MultipleChoice",
+        "speaker": "teacher",
+        "message": "Now choose the model that minimizes the error the best.",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        },
+        "multipleChoice": {
+            "randomizeAnswers": false,
+            "answers": [
+                {
+                    "id": "a0",
+                    "text": "Vertical LLS",
+                    "isCorrect": false,
+                    "feedback": "Vertical LLS gives more error here. Try again.",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "f0",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "0.7143x - 1.5357",
+                                            "usage": "Plot2D",
+                                            "label": "LLS Vertical",
+                                            "objectsErrorType": "Vertical"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "f1"
+                                    },
+                                    {
+                                        "id": "f2"
+                                    },
+                                    {
+                                        "id": "f3"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "a1",
+                    "text": "Total LLS",
+                    "isCorrect": false,
+                    "feedback": "Total LLS isn't optimal here. Try again.",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "f1",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "0.7714x - 1.4786",
+                                            "usage": "Plot2D",
+                                            "label": "LLS Total",
+                                            "objectsErrorType": "Total"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "f0"
+                                    },
+                                    {
+                                        "id": "f2"
+                                    },
+                                    {
+                                        "id": "f3"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "a2",
+                    "text": "Polynomial LS",
+                    "isCorrect": true,
+                    "feedback": "Well Done!",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "f2",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "0.2458x^2 + 1.522x - 1.834",
+                                            "usage": "Plot2D",
+                                            "label": "Polynomial LS",
+                                            "objectsErrorType": "Vertical"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "f0"
+                                    },
+                                    {
+                                        "id": "f1"
+                                    },
+                                    {
+                                        "id": "f3"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "a3",
+                    "text": "Exponential LS",
+                    "isCorrect": false,
+                    "feedback": "Exponential LS is not suitable here. Try again.",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "f3",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "exp(2) - 5",
+                                            "usage": "Plot2D",
+                                            "label": "Exponential LS",
+                                            "objectsErrorType": "Vertical"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "f0"
+                                    },
+                                    {
+                                        "id": "f1"
+                                    },
+                                    {
+                                        "id": "f2"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "id": "step6",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "Well done, polynomial LS minimizes the error the best.",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {
+                "Remove": [
+                    {
+                        "id": "f0"
+                    },
+                    {
+                        "id": "f1"
+                    },
+                    {
+                        "id": "f2"
+                    },
+                    {
+                        "id": "f3"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "id": "step7",
+        "contentType": "Geometry",
+        "interaction": "MultipleChoice",
+        "speaker": "teacher",
+        "message": "Now choose which polynomial LS will minimize the error the best.",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        },
+        "multipleChoice": {
+            "randomizeAnswers": false,
+            "answers": [
+                {
+                    "id": "b0",
+                    "text": "A",
+                    "isCorrect": false,
+                    "feedback": "Not quite. Try a different curve.",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "fA",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "0.1x^3 + 0.9x^2 + 2.7x - 1.3",
+                                            "usage": "Plot2D",
+                                            "label": "Curve A",
+                                            "objectsErrorType": "Vertical"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "fB"
+                                    },
+                                    {
+                                        "id": "fC"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "b1",
+                    "text": "B",
+                    "isCorrect": true,
+                    "feedback": "Well Done!",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "fB",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "0.2458x^2 + 1.522x - 1.834",
+                                            "usage": "Plot2D",
+                                            "label": "Curve B",
+                                            "objectsErrorType": "Vertical"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "fA"
+                                    },
+                                    {
+                                        "id": "fC"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "b2",
+                    "text": "C",
+                    "isCorrect": false,
+                    "feedback": "This curve misses some stars. Try again.",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "fC",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "x^2 + 5x",
+                                            "usage": "Plot2D",
+                                            "label": "Curve C",
+                                            "domainStart": -10,
+                                            "domainEnd": 10,
+                                            "step": 0.1,
+                                            "objectsErrorType": "Vertical"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "fA"
+                                    },
+                                    {
+                                        "id": "fB"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "id": "step8",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "Mission complete! You've mastered trajectory estimation!"
+    }
+]
