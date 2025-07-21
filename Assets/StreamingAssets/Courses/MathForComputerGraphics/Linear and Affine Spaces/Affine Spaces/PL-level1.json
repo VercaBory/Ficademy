@@ -76,32 +76,38 @@
         "interaction": "MultipleChoice",
         "speaker": "teacher",
         "message": "Choose all the transformations that you think are necessary to land the airplane.",
-        "options": [
-            {
-                "id": "rotation",
-                "text": "Rotation",
-                "isCorrect": true,
-                "feedback": "Correct, you will need to rotate the airplane. Something else is needed?"
-            },
-            {
-                "id": "translation",
-                "text": "Translation",
-                "isCorrect": true,
-                "feedback": "Correct, you will need to move the airplane. Something else is needed?"
-            },
-            {
-                "id": "scaling",
-                "text": "Scaling",
-                "isCorrect": false,
-                "feedback": "Scaling is not needed here."
-            },
-            {
-                "id": "reflection",
-                "text": "Reflection",
-                "isCorrect": false,
-                "feedback": "Reflection is not needed here."
-            }
-        ]
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        },
+        "multipleChoice": {
+            "answers": [
+                {
+                    "id": "rotation",
+                    "text": "Rotation",
+                    "isCorrect": true,
+                    "feedback": "Correct, you will need to rotate the airplane. Something else is needed?"
+                },
+                {
+                    "id": "translation",
+                    "text": "Translation",
+                    "isCorrect": true,
+                    "feedback": "Correct, you will need to move the airplane. Something else is needed?"
+                },
+                {
+                    "id": "scaling",
+                    "text": "Scaling",
+                    "isCorrect": false,
+                    "feedback": "Scaling is not needed here."
+                },
+                {
+                    "id": "reflection",
+                    "text": "Reflection",
+                    "isCorrect": false,
+                    "feedback": "Reflection is not needed here."
+                }
+            ]
+        }
     },
     {
         "id": "step2",
@@ -109,50 +115,56 @@
         "interaction": "MultipleChoice",
         "speaker": "teacher",
         "message": "Apply the first transformation.",
-        "options": [
-            {
-                "id": "angle_30",
-                "text": "30°",
-                "isCorrect": true,
-                "feedback": "Correct, 30 degrees rotation is needed.",
-                "transformation": {
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        },
+        "multipleChoice": {
+            "answers": [
+                {
                     "id": "angle_30",
-                    "objectId": "airplane1",
-                    "type": "Rotation",
-                    "parameters": [
-                        30
-                    ]
-                }
-            },
-            {
-                "id": "angle_45",
-                "text": "45°",
-                "isCorrect": false,
-                "feedback": "Too much rotation, try again.",
-                "transformation": {
+                    "text": "30°",
+                    "isCorrect": true,
+                    "feedback": "Correct, 30 degrees rotation is needed.",
+                    "transformation": {
+                        "id": "TODO transformations angle_30",
+                        "objectId": "airplane1",
+                        "type": "Rotation",
+                        "parameters": [
+                            30
+                        ]
+                    }
+                },
+                {
                     "id": "angle_45",
-                    "objectId": "airplane1",
-                    "type": "Rotation",
-                    "parameters": [
-                        45
-                    ]
-                }
-            },
-            {
-                "id": "angle_60",
-                "text": "60°",
-                "isCorrect": false,
-                "feedback": "Too much rotation, try again.",
-                "transformation": {
+                    "text": "45°",
+                    "isCorrect": false,
+                    "feedback": "Too much rotation, try again.",
+                    "transformation": {
+                        "id": "TODO transformations angle_45",
+                        "objectId": "airplane1",
+                        "type": "Rotation",
+                        "parameters": [
+                            45
+                        ]
+                    }
+                },
+                {
                     "id": "angle_60",
-                    "objectId": "airplane1",
-                    "type": "Rotation",
-                    "parameters": [
-                        60
-                    ]
+                    "text": "60°",
+                    "isCorrect": false,
+                    "feedback": "Too much rotation, try again.",
+                    "transformation": {
+                        "id": "TODO transformations angle_60",
+                        "objectId": "airplane1",
+                        "type": "Rotation",
+                        "parameters": [
+                            60
+                        ]
+                    }
                 }
-            }
-        ]
+            ]
+        }
     },
     {
         "id": "step3",
@@ -160,53 +172,59 @@
         "interaction": "MultipleChoice",
         "speaker": "teacher",
         "message": "Apply the second transformation.",
-        "options": [
-            {
-                "id": "vector_4_5",
-                "text": "(4, 5)",
-                "isCorrect": true,
-                "feedback": "Correct, you should translate by (4,5).",
-                "transformation": {
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        },
+        "multipleChoice": {
+            "answers": [
+                {
                     "id": "vector_4_5",
-                    "objectId": "airplane1",
-                    "type": "Translation",
-                    "parameters": [
-                        4,
-                        5
-                    ]
-                }
-            },
-            {
-                "id": "vector_5_5",
-                "text": "(5, 5)",
-                "isCorrect": false,
-                "feedback": "Too far to the right, try again.",
-                "transformation": {
+                    "text": "(4, 5)",
+                    "isCorrect": true,
+                    "feedback": "Correct, you should translate by (4,5).",
+                    "transformation": {
+                        "id": "vector_4_5",
+                        "objectId": "airplane1",
+                        "type": "Translation",
+                        "parameters": [
+                            4,
+                            5
+                        ]
+                    }
+                },
+                {
                     "id": "vector_5_5",
-                    "objectId": "airplane1",
-                    "type": "Translation",
-                    "parameters": [
-                        5,
-                        5
-                    ]
-                }
-            },
-            {
-                "id": "vector_3_4",
-                "text": "(3, 4)",
-                "isCorrect": false,
-                "feedback": "Not far enough, try again.",
-                "transformation": {
+                    "text": "(5, 5)",
+                    "isCorrect": false,
+                    "feedback": "Too far to the right, try again.",
+                    "transformation": {
+                        "id": "vector_5_5",
+                        "objectId": "airplane1",
+                        "type": "Translation",
+                        "parameters": [
+                            5,
+                            5
+                        ]
+                    }
+                },
+                {
                     "id": "vector_3_4",
-                    "objectId": "airplane1",
-                    "type": "Translation",
-                    "parameters": [
-                        3,
-                        4
-                    ]
+                    "text": "(3, 4)",
+                    "isCorrect": false,
+                    "feedback": "Not far enough, try again.",
+                    "transformation": {
+                        "id": "vector_3_4",
+                        "objectId": "airplane1",
+                        "type": "Translation",
+                        "parameters": [
+                            3,
+                            4
+                        ]
+                    }
                 }
-            }
-        ]
+            ]
+        }
     },
     {
         "id": "success",
