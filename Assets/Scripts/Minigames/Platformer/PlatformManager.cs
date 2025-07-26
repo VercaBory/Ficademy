@@ -101,7 +101,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
 
             // Set up multiple choice answers
             multipleChoiceManager.Setup(
-                steps[currentQuestionIndex].options,
+                steps[currentQuestionIndex].multipleChoice,
                 (isCorrect, feedback) =>
                 {
                     if (isCorrect)

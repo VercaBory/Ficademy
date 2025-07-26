@@ -5,19 +5,22 @@ using UnityEngine.UI;
 
 public static class NavigationPanelUtility
 {
-    public static void SetupPanel(GameObject panel, bool isContinue, Action onContinue = null, string evaluationText = "", string feedbackText = "")
+    public static void SetupPanel(GameObject panel, bool showFlowButton, Action onButton = null, string evaluationText = "", string feedbackText = "", string buttonText = "Continue")
     {
         panel.SetActive(true);
+
+        // TODO implement the button for adding to fact sheet
+        //var factSheetButton = panel.transform.Find("AddToFactSheetButton");
 
         Transform flowButton = panel.transform.Find("FlowButton");
         if (flowButton != null)
         {
-            if (isContinue)
+            if (showFlowButton) // Flow button can be for "Continue", "Confirm", etc.
             {
                 flowButton.gameObject.SetActive(true);
-                Transform buttonText = flowButton.Find("ButtonText");
-                if (buttonText != null)
-                    buttonText.GetComponent<TextMeshProUGUI>().text = "Continue";
+                Transform buttonTextObj = flowButton.Find("ButtonText");
+                if (buttonTextObj != null)
+                    buttonTextObj.GetComponent<TextMeshProUGUI>().text = buttonText;
 
                 var button = flowButton.GetComponent<Button>();
                 if (button != null)
@@ -26,7 +29,7 @@ public static class NavigationPanelUtility
                     button.onClick.AddListener(() =>
                     {
                         panel.SetActive(false);
-                        onContinue?.Invoke();
+                        onButton?.Invoke();
                     });
                 }
             }
@@ -47,6 +50,5 @@ public static class NavigationPanelUtility
             var feedback = panel.transform.Find("Feedback/FeedbackText");
             feedback.GetComponent<TextMeshProUGUI>().text = feedbackText;
         }
-
     }
 }

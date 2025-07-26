@@ -33,7 +33,7 @@ public class CatchThemAllData
         public string message;
 
         // Optional data for different activities
-        public MultipleChoiceOptions multipleChoice; // Data for Interaction.MultipleChoice (many activities work with this)
+        public MultipleChoice multipleChoice; // Data for Interaction.MultipleChoice (many activities work with this)
         public TableData tableData; // Data for ContentType.Table with Interaction.Continue/MultipleChoice
         public Pair[] pairs; // Data for ContentType.Pairing with Interaction.Pairing
         public Flashcard[] flashcards; // Data for ContentType.Flashcards with Interaction.Flashcards

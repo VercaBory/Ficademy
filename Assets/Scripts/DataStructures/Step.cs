@@ -9,7 +9,7 @@ public class Step
 
 
     // Optional data for different activities
-    public MultipleChoiceOptions multipleChoice; // Data for Interaction.MultipleChoice (many activities work with this)
+    public MultipleChoice multipleChoice; // Data for Interaction.MultipleChoice (many activities work with this)
     public Pair[] pairs; // Data for ContentType.Pairing with Interaction.Pairing
     public Flashcard[] flashcards; // Data for ContentType.Flashcards with Interaction.Flashcards
     public GeometrySceneData geometry; // Data for ContentType.Geometry (multiple options of interactions here)

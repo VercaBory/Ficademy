@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+// TODO is this classed used in the end??
+
 
 public class QuestionManager : MonoBehaviour
 {
@@ -33,7 +35,7 @@ public class QuestionManager : MonoBehaviour
         }
     }*/
 
-    /*public void SetQuestion(MultipleChoiceOptions data, GameObject questionPanel)
+    /*public void SetQuestion(MultipleChoice data, GameObject questionPanel)
     {
         if (data == null)
         {
@@ -47,7 +49,7 @@ public class QuestionManager : MonoBehaviour
         questionText.text = data.question;
     }*/
 
-    public void CreateButtonsVertically(MultipleChoiceOptions options, GameObject verticalLayoutObject)
+    public void CreateButtonsVertically(MultipleChoice multipleChoice, GameObject verticalLayoutObject)
     {
         // Delete the existing buttons
         foreach (Transform child in verticalLayoutObject.transform)
@@ -56,7 +58,7 @@ public class QuestionManager : MonoBehaviour
         }
 
         // Instantiate buttons as children of the vertical layout object
-        foreach (var answer in options.answers)
+        foreach (var answer in multipleChoice.answers)
         {
             var button = Instantiate(answerButtonPrefab, verticalLayoutObject.transform);
             var text = button.GetComponentInChildren<TMP_Text>();
@@ -66,7 +68,7 @@ public class QuestionManager : MonoBehaviour
         }
     }
 
-    public void CreateButtonsHorizontally(MultipleChoiceOptions options, GameObject horizontalLayoutObject)
+    public void CreateButtonsHorizontally(MultipleChoice multipleChoice, GameObject horizontalLayoutObject)
     {
         // Delete the existing buttons
         foreach (Transform child in horizontalLayoutObject.transform)
@@ -75,7 +77,7 @@ public class QuestionManager : MonoBehaviour
         }
 
         // Instantiate buttons as children of the horizontal layout object
-        foreach (var answer in options.answers)
+        foreach (var answer in multipleChoice.answers)
         {
             var button = Instantiate(answerButtonPrefab, horizontalLayoutObject.transform);
             var text = button.GetComponentInChildren<TMP_Text>();
@@ -84,7 +86,7 @@ public class QuestionManager : MonoBehaviour
         }
     }
 
-    public void CreateButtonsInGrid(MultipleChoiceOptions options, GameObject gridLayoutObject, int rows, int columns)
+    public void CreateButtonsInGrid(MultipleChoice multipleChoice, GameObject gridLayoutObject, int rows, int columns)
     {
         // TODO zkusit jeste vubec jde nastavovat pocet sloupcu a radku v gridu, jestli ne, tak to vyhodit z jsonu
 
@@ -100,9 +102,9 @@ public class QuestionManager : MonoBehaviour
         {
             for (int j = 0; j < columns; j++)
             {
-                if (index >= options.answers.Count) break;
+                if (index >= multipleChoice.answers.Count) break;
 
-                var answer = options.answers[index]; // Reference the correct answer object
+                var answer = multipleChoice.answers[index]; // Reference the correct answer object
 
                 var button = Instantiate(answerButtonPrefab, gridLayoutObject.transform);
                 var text = button.GetComponentInChildren<TMP_Text>();

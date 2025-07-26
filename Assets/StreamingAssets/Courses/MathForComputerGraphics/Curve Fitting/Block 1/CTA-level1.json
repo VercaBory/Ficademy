@@ -1,10 +1,24 @@
 [
     {
-        "id": "intro",
+        "id": "step1",
+        "contentType": "OnlyText",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "Hey there! In this game, you'll try to find the best trajectory to collect all the stars."
+    },
+    {
+        "id": "step2",
+        "contentType": "OnlyText",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "Ready to fly?"
+    },
+    {
+        "id": "step3",
         "contentType": "Geometry",
         "interaction": "Continue",
         "speaker": "teacher",
-        "message": "Hey there! In this game, you'll try to find the best trajectory to collect all the stars.",
+        "message": "The rocket is at [-4, -4], the stars to collect are at: [-1,-3], [0,-2], [1,0].",
         "geometry": {
             "isNewScene": true,
             "properties": {
@@ -28,39 +42,6 @@
                 "cellSize": 1.0,
                 "gridExtent": 10
             },
-            "geometryObjects": {}
-        }
-    },
-    {
-        "id": "step1",
-        "contentType": "Geometry",
-        "interaction": "Continue",
-        "speaker": "teacher",
-        "message": "Hey there! In this game, you'll try to find the best trajectory to collect all the stars.",
-        "geometry": {
-            "isNewScene": false,
-            "geometryObjects": {}
-        }
-    },
-    {
-        "id": "step2",
-        "contentType": "Geometry",
-        "interaction": "Continue",
-        "speaker": "teacher",
-        "message": "Ready to fly?",
-        "geometry": {
-            "isNewScene": false,
-            "geometryObjects": {}
-        }
-    },
-    {
-        "id": "step3",
-        "contentType": "Geometry",
-        "interaction": "Continue",
-        "speaker": "teacher",
-        "message": "The rocket is at [-4, -4], the stars to collect are at: [-1,-3], [0,-2], [1,0].",
-        "geometry": {
-            "isNewScene": false,
             "geometryObjects": {
                 "Add": [
                     {
@@ -348,7 +329,43 @@
         "message": "Now choose which polynomial LS will minimize the error the best.",
         "geometry": {
             "isNewScene": false,
-            "geometryObjects": {}
+            "geometryObjects": {
+                "Add": [
+                    {
+                        "id": "fA",
+                        "objectType": "Function",
+                        "functionData": {
+                            "expression": "0.1x^3 + 0.9x^2 + 2.7x - 1.3",
+                            "usage": "Plot2D",
+                            "label": "Curve A",
+                            "objectsErrorType": "Vertical"
+                        }
+                    },
+                    {
+                        "id": "fB",
+                        "objectType": "Function",
+                        "functionData": {
+                            "expression": "0.2458x^2 + 1.522x - 1.834",
+                            "usage": "Plot2D",
+                            "label": "Curve B",
+                            "objectsErrorType": "Vertical"
+                        }
+                    },
+                    {
+                        "id": "fC",
+                        "objectType": "Function",
+                        "functionData": {
+                            "expression": "x^2 + 5x",
+                            "usage": "Plot2D",
+                            "label": "Curve C",
+                            "domainStart": -10,
+                            "domainEnd": 10,
+                            "step": 0.1,
+                            "objectsErrorType": "Vertical"
+                        }
+                    }
+                ]
+            }
         },
         "multipleChoice": {
             "randomizeAnswers": false,
@@ -357,106 +374,19 @@
                     "id": "b0",
                     "text": "A",
                     "isCorrect": false,
-                    "feedback": "Not quite. Try a different curve.",
-                    "action": {
-                        "actionType": "Geometric",
-                        "geometricData": {
-                            "isNewScene": false,
-                            "geometryObjects": {
-                                "Add": [
-                                    {
-                                        "id": "fA",
-                                        "objectType": "Function",
-                                        "functionData": {
-                                            "expression": "0.1x^3 + 0.9x^2 + 2.7x - 1.3",
-                                            "usage": "Plot2D",
-                                            "label": "Curve A",
-                                            "objectsErrorType": "Vertical"
-                                        }
-                                    }
-                                ],
-                                "Remove": [
-                                    {
-                                        "id": "fB"
-                                    },
-                                    {
-                                        "id": "fC"
-                                    }
-                                ]
-                            }
-                        }
-                    }
+                    "feedback": "Not quite. Try a different curve."
                 },
                 {
                     "id": "b1",
                     "text": "B",
                     "isCorrect": true,
-                    "feedback": "Well Done!",
-                    "action": {
-                        "actionType": "Geometric",
-                        "geometricData": {
-                            "isNewScene": false,
-                            "geometryObjects": {
-                                "Add": [
-                                    {
-                                        "id": "fB",
-                                        "objectType": "Function",
-                                        "functionData": {
-                                            "expression": "0.2458x^2 + 1.522x - 1.834",
-                                            "usage": "Plot2D",
-                                            "label": "Curve B",
-                                            "objectsErrorType": "Vertical"
-                                        }
-                                    }
-                                ],
-                                "Remove": [
-                                    {
-                                        "id": "fA"
-                                    },
-                                    {
-                                        "id": "fC"
-                                    }
-                                ]
-                            }
-                        }
-                    }
+                    "feedback": "Well Done!"
                 },
                 {
                     "id": "b2",
                     "text": "C",
                     "isCorrect": false,
-                    "feedback": "This curve misses some stars. Try again.",
-                    "action": {
-                        "actionType": "Geometric",
-                        "geometricData": {
-                            "isNewScene": false,
-                            "geometryObjects": {
-                                "Add": [
-                                    {
-                                        "id": "fC",
-                                        "objectType": "Function",
-                                        "functionData": {
-                                            "expression": "x^2 + 5x",
-                                            "usage": "Plot2D",
-                                            "label": "Curve C",
-                                            "domainStart": -10,
-                                            "domainEnd": 10,
-                                            "step": 0.1,
-                                            "objectsErrorType": "Vertical"
-                                        }
-                                    }
-                                ],
-                                "Remove": [
-                                    {
-                                        "id": "fA"
-                                    },
-                                    {
-                                        "id": "fB"
-                                    }
-                                ]
-                            }
-                        }
-                    }
+                    "feedback": "This curve misses some stars. Try again."
                 }
             ]
         }

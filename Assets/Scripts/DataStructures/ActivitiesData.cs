@@ -33,7 +33,7 @@ public class ActivityData
     public ActionData continueAction; // only for Interaction.Continue
     public List<Flashcard> flashcards;
     public List<Pair> pairs;
-    public List<MultipleChoiceOptions> multipleChoiceOptions;
+    public List<MultipleChoice> MultipleChoice;
 }*/
 
 [System.Serializable]
@@ -62,7 +62,7 @@ public class Pair
 }
 
 [System.Serializable]
-public class YesNoQuestion // primarili used for GuessWhat, for other complex games use MultipleChoiceOptions with two answers
+public class YesNoQuestion // primarili used for GuessWhat, for other complex games use MultipleChoice with two answers
 {
     public string questionText;
     public YesNoAnswer correctAnswer; // Only Yes, No, 0, or 1 allowed
@@ -76,7 +76,7 @@ public enum YesNoAnswer
 }
 
 [System.Serializable]
-public class MultipleChoiceOptions
+public class MultipleChoice
 {
     public List<Answer> answers;
     //public string layout;

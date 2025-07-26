@@ -43,11 +43,14 @@ public class StepFlowManager : MonoBehaviour
     public YesNoQuestionManager yesNoQuestionManager;
     public GeometryManager geometryManager;
 
+    [Header("Step Flow Settings")]
     private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
-
     private List<Step> steps;
     private int currentStep;
     private bool awaitingResponse;
+    List<string> positiveEvaluations = new List<string> { "Great job!", "Well done!", "Correct!" };
+    List<string> negativeEvaluations = new List<string> { "Try again!", "Not quite right.", "Incorrect." };
+
 
 
     public void Initialize(List<Step> steps)
@@ -149,6 +152,7 @@ public class StepFlowManager : MonoBehaviour
         switch (step.contentType)
         {
             case ContentType.OnlyText:
+                currentActivityPanel = messageContainer; // Reset
                 // Just a message, no interaction
                 //awaitingResponse = false;
                 break;
@@ -223,11 +227,22 @@ public class StepFlowManager : MonoBehaviour
 
         }
         Debug.Log("Interaction spawned");
-        currentActivityPanel = messageContainer; // Reset
     }
 
     void InstantiateMultipleChoice(Step step)
     {
+        // Clear AnswerPanelVertical from the current activity panel if it exists
+        if (currentActivityPanel != null)
+        {
+            foreach (Transform child in currentActivityPanel)
+            {
+                if (child.name == "AnswerPanelVertical(Clone)" || child.name == "AnswerPanelHorizontal(Clone)")
+                {
+                    Destroy(child.gameObject);
+                }
+            }
+        }
+
         // Setup layout for the answers
         GameObject panel = null;
         if (step.contentType == ContentType.OnlyText)
@@ -244,24 +259,53 @@ public class StepFlowManager : MonoBehaviour
             step.multipleChoice,
             (isCorrect, feedbackText) =>
             {
-                if (isCorrect)
+                if (multipleChoiceManager.HasMoreCorrectAnswers())
                 {
-                    List<string> positiveEvaluations = new List<string> { "Great job!", "Well done!", "Correct!" };
-                    string evaluationText = positiveEvaluations[Random.Range(0, positiveEvaluations.Count)];
-                    NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
-                    {
-                        awaitingResponse = false;
-                        ScrollToBottomSmooth();
-                    },
-                    evaluationText,
-                    feedbackText);
+                    string evaluationText = isCorrect
+                        ? positiveEvaluations[Random.Range(0, positiveEvaluations.Count)]
+                        : negativeEvaluations[Random.Range(0, negativeEvaluations.Count)];
+                    bool showFlowButton = multipleChoiceManager.SomeCorrectAnswerSelected();
 
+                    // Show navigation panel with feedback
+                    NavigationPanelUtility.SetupPanel(navigationPanel, showFlowButton, () =>
+                        {
+                            if (multipleChoiceManager.AllCorrectAnswersSelected())
+                            {
+                                awaitingResponse = false;
+                                ScrollToBottomSmooth();
+                            }
+                            else
+                            {
+                                multipleChoiceManager.ResetAnswers();
+                                NavigationPanelUtility.SetupPanel(navigationPanel, false, null, "Ou no!",
+                                "Ups! Looks like you missed some option. Try again.", "Continue");
+                            }
+                        },
+                        evaluationText,
+                        feedbackText,
+                        "Confirm"); // TODO maybe better text for the button like "Confirm Selection"
                 }
                 else
                 {
-                    NavigationPanelUtility.SetupPanel(navigationPanel, false, null, "Try again!", feedbackText);
-                }
+                    string evaluationText = isCorrect
+                        ? positiveEvaluations[Random.Range(0, positiveEvaluations.Count)]
+                        : negativeEvaluations[Random.Range(0, negativeEvaluations.Count)];
+                    if (isCorrect)
+                    {
+                        NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+                        {
+                            awaitingResponse = false;
+                            ScrollToBottomSmooth();
+                        },
+                        evaluationText,
+                        feedbackText, "Continue");
+                    }
+                    else
+                    {
+                        NavigationPanelUtility.SetupPanel(navigationPanel, false, null, evaluationText, feedbackText, "Continue");
+                    }
 
+                }
             },
             true, // invoke on any answer to show feedback
             panel.transform
