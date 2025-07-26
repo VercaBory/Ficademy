@@ -231,85 +231,17 @@ public class StepFlowManager : MonoBehaviour
 
     void InstantiateMultipleChoice(Step step)
     {
-        // Clear AnswerPanelVertical from the current activity panel if it exists
-        if (currentActivityPanel != null)
-        {
-            foreach (Transform child in currentActivityPanel)
-            {
-                if (child.name == "AnswerPanelVertical(Clone)" || child.name == "AnswerPanelHorizontal(Clone)")
-                {
-                    Destroy(child.gameObject);
-                }
-            }
-        }
+        ClearOldAnswerPanel();
 
-        // Setup layout for the answers
-        GameObject panel = null;
-        if (step.contentType == ContentType.OnlyText)
-        {
-            panel = Instantiate(horizontalAnswerPanelPrefab, currentActivityPanel);
-        }
-        else
-        {
-            panel = Instantiate(verticalAnswerPanelPrefab, currentActivityPanel);
-        }
+        GameObject panel = InstantiateAnswerPanel(step);
 
-        // Setup the multiple choice options    
         multipleChoiceManager.Setup(
             step.multipleChoice,
-            (isCorrect, feedbackText) =>
-            {
-                if (multipleChoiceManager.HasMoreCorrectAnswers())
-                {
-                    string evaluationText = isCorrect
-                        ? positiveEvaluations[Random.Range(0, positiveEvaluations.Count)]
-                        : negativeEvaluations[Random.Range(0, negativeEvaluations.Count)];
-                    bool showFlowButton = multipleChoiceManager.SomeCorrectAnswerSelected();
-
-                    // Show navigation panel with feedback
-                    NavigationPanelUtility.SetupPanel(navigationPanel, showFlowButton, () =>
-                        {
-                            if (multipleChoiceManager.AllCorrectAnswersSelected())
-                            {
-                                awaitingResponse = false;
-                                ScrollToBottomSmooth();
-                            }
-                            else
-                            {
-                                multipleChoiceManager.ResetAnswers();
-                                NavigationPanelUtility.SetupPanel(navigationPanel, false, null, "Ou no!",
-                                "Ups! Looks like you missed some option. Try again.", "Continue");
-                            }
-                        },
-                        evaluationText,
-                        feedbackText,
-                        "Confirm"); // TODO maybe better text for the button like "Confirm Selection"
-                }
-                else
-                {
-                    string evaluationText = isCorrect
-                        ? positiveEvaluations[Random.Range(0, positiveEvaluations.Count)]
-                        : negativeEvaluations[Random.Range(0, negativeEvaluations.Count)];
-                    if (isCorrect)
-                    {
-                        NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
-                        {
-                            awaitingResponse = false;
-                            ScrollToBottomSmooth();
-                        },
-                        evaluationText,
-                        feedbackText, "Continue");
-                    }
-                    else
-                    {
-                        NavigationPanelUtility.SetupPanel(navigationPanel, false, null, evaluationText, feedbackText, "Continue");
-                    }
-
-                }
-            },
+            (isCorrect, feedbackText) => HandleAnswerFeedback(isCorrect, feedbackText),
             true, // invoke on any answer to show feedback
             panel.transform
         );
+
         ScrollToBottomSmooth();
     }
 
@@ -415,4 +347,90 @@ public class StepFlowManager : MonoBehaviour
 
         scrollRect.verticalNormalizedPosition = end;
     }
+
+
+    // HELPER METHODS
+    // MultipleChoice Manager methods
+    void ClearOldAnswerPanel()
+    {
+        if (currentActivityPanel == null) return;
+
+        foreach (Transform child in currentActivityPanel)
+        {
+            if (child.name.Contains("AnswerPanelVertical") || child.name.Contains("AnswerPanelHorizontal"))
+            {
+                Destroy(child.gameObject);
+            }
+        }
+    }
+
+    GameObject InstantiateAnswerPanel(Step step)
+    {
+        return step.contentType == ContentType.OnlyText
+            ? Instantiate(horizontalAnswerPanelPrefab, currentActivityPanel)
+            : Instantiate(verticalAnswerPanelPrefab, currentActivityPanel);
+    }
+
+    void HandleAnswerFeedback(bool isCorrect, string feedbackText)
+    {
+        string evaluationText = isCorrect
+            ? GetRandomEvaluation(positiveEvaluations)
+            : GetRandomEvaluation(negativeEvaluations);
+
+        if (multipleChoiceManager.HasMoreCorrectAnswers())
+        {
+            bool showFlowButton = multipleChoiceManager.SomeCorrectAnswerSelected();
+
+            NavigationPanelUtility.SetupPanel(
+                navigationPanel,
+                showFlowButton,
+                () =>
+                {
+                    if (multipleChoiceManager.AllCorrectAnswersSelected())
+                    {
+                        awaitingResponse = false;
+                        ScrollToBottomSmooth();
+                    }
+                    else
+                    {
+                        multipleChoiceManager.ResetAnswers();
+                        NavigationPanelUtility.SetupPanel(
+                            navigationPanel,
+                            false,
+                            null,
+                            "Ou no!",
+                            "Ups! Looks like you missed some option. Try again.",
+                            "Continue"
+                        );
+                    }
+                },
+                evaluationText,
+                feedbackText,
+                "Confirm" // TODO Consider renaming to "Confirm Selection"
+            );
+        }
+        else
+        {
+            if (isCorrect)
+            {
+                NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+                {
+                    awaitingResponse = false;
+                    ScrollToBottomSmooth();
+                },
+                evaluationText,
+                feedbackText, "Continue");
+            }
+            else
+            {
+                NavigationPanelUtility.SetupPanel(navigationPanel, false, null, evaluationText, feedbackText, "Continue");
+            }
+        }
+    }
+
+    string GetRandomEvaluation(List<string> evaluations)
+    {
+        return evaluations[Random.Range(0, evaluations.Count)];
+    }
+
 }
