@@ -95,7 +95,7 @@ public class CatchThemAllManager : MonoBehaviour
                 DialogSectionHandler.Handle(step, this, destroyMessages);
                 break;
             case ContentType.Geometry:
-                GridSectionHandler.Handle(step, this); // TODO implement
+                GridSectionHandler.Handle(step, this);
                 DialogSection.SetActive(false);
                 GridSection.SetActive(true);
                 TableSection.SetActive(false);
@@ -106,7 +106,7 @@ public class CatchThemAllManager : MonoBehaviour
                 GridSection.SetActive(false);
                 TableSection.SetActive(true);
                 SideTableSection.SetActive(false);
-                TableSectionHandler.Handle(step, this); // TODO implement
+                //TableSectionHandler.Handle(step, this);
                 break;
             /*
             // TODO will we need sth like this?
@@ -116,7 +116,7 @@ public class CatchThemAllManager : MonoBehaviour
                 GridSection.SetActive(false);
                 TableSection.SetActive(false);
                 SideTableSection.SetActive(true);
-                //TableSectionHandler.Handle(step, this); // TODO implement
+                //TableSectionHandler.Handle(step, this);
                 break;*/
             default:
                 Debug.LogWarning("Unknown step section: " + step.contentType.ToString());

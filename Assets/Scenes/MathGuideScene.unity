@@ -187,6 +187,79 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc40d8347e5a7d940ae176ba3fb683f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1001 &106099642
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 716626178}
+    m_Modifications:
+    - target: {fileID: 1979824127029208255, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_Name
+      value: TableManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+--- !u!4 &106099643 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7781648832914004243, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+  m_PrefabInstance: {fileID: 106099642}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &106099644 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2521811131384609312, guid: 7353789fc9049e34ab15a150eb7a4c40, type: 3}
+  m_PrefabInstance: {fileID: 106099642}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cb3201f378c1ee42879f024128637e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!224 &114104996 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8755598668950486516, guid: 0711b947cd708134c956f66ec4eebe08, type: 3}
@@ -600,6 +673,7 @@ RectTransform:
   m_Children:
   - {fileID: 291486123}
   - {fileID: 114104996}
+  - {fileID: 106099643}
   m_Father: {fileID: 1708302960}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -1677,6 +1751,10 @@ PrefabInstance:
       propertyPath: scrollRect
       value: 
       objectReference: {fileID: 626083209}
+    - target: {fileID: 3526177208358073669, guid: 924d5762d610d4b439246b625ae313b4, type: 3}
+      propertyPath: tableManager
+      value: 
+      objectReference: {fileID: 106099644}
     - target: {fileID: 3526177208358073669, guid: 924d5762d610d4b439246b625ae313b4, type: 3}
       propertyPath: geometryManager
       value: 

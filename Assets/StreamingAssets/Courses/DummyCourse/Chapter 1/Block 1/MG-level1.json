@@ -1,6 +1,69 @@
 [
     {
         "speaker": "teacher",
+        "message": "Test: table manager with highlighted cells",
+        "contentType": "Table",
+        "interaction": "Continue",
+        "table": {
+            "header": [
+                "Column 1",
+                "Column 2",
+                "Column 3"
+            ],
+            "data": [
+                [
+                    "one",
+                    "two",
+                    "three"
+                ],
+                [
+                    "eleven",
+                    "twelve",
+                    "thirteen"
+                ],
+                [
+                    "twenty one",
+                    "twenty two",
+                    "twenty three"
+                ]
+            ],
+            "tableType": "Table",
+            "highlightedCells": [
+                2,
+                6,
+                7
+            ]
+        }
+    },
+    {
+        "speaker": "teacher",
+        "message": "Test: table manager with matrix",
+        "contentType": "Table",
+        "interaction": "Continue",
+        "table": {
+            "data": [
+                [
+                    "5",
+                    "6",
+                    "45896"
+                ],
+                [
+                    "25.44",
+                    "-45.5",
+                    "0"
+                ],
+                [
+                    "1.4",
+                    "sqrt(4)",
+                    "6.3"
+                ]
+            ],
+            "tableType": "AugmentedMatrix",
+            "augmentedColumnsCount": 1
+        }
+    },
+    {
+        "speaker": "teacher",
         "message": "First, let's look at a simple function: f(x) = x^2 + 3x + 2. This is a quadratic function.",
         "contentType": "Geometry",
         "interaction": "Continue",

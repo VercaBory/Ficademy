@@ -42,6 +42,7 @@ public class StepFlowManager : MonoBehaviour
     public MultipleChoiceManager multipleChoiceManager;
     public YesNoQuestionManager yesNoQuestionManager;
     public GeometryManager geometryManager;
+    public TableManager tableManager;
 
     [Header("Step Flow Settings")]
     private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
@@ -163,8 +164,7 @@ public class StepFlowManager : MonoBehaviour
                 HandleTransformation(step);
                 break;
             case ContentType.Table:
-                // TODO implement table
-                Debug.LogWarning("Table content type is not implemented yet.");
+                InstantiateTable(step);
                 break;
             case ContentType.Image:
                 // TODO implement image
@@ -271,7 +271,7 @@ public class StepFlowManager : MonoBehaviour
     void InstantiateFlashcard(Step step)
     {
         var panel = Instantiate(flashcardPrefab, messageContainer);
-        var flashcardUI = panel.GetComponentInChildren<FlashCardsManager>();
+        var flashcardUI = panel.GetComponentInChildren<FlashCardsManager>(); // TODO maybe FlashCardsManager should be part of the scene and it should istantiate the panel
         flashcardUI.Setup(step, () =>
         {
             Debug.Log("Flashcard completed");
@@ -329,6 +329,16 @@ public class StepFlowManager : MonoBehaviour
         geometryManager.HandleTransformation(step.transformation, revertAfter: false);
     }
 
+    void InstantiateTable(Step step)
+    {
+        if (step.table == null)
+        {
+            Debug.LogWarning("No table data provided.");
+            return;
+        }
+
+        tableManager.Setup(step.table, messageContainer);
+    }
     private IEnumerator Delay(float seconds = 5f)
     {
         yield return new WaitForSeconds(seconds);
