@@ -1,0 +1,454 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using System.IO;
+using Newtonsoft.Json;
+
+
+public class StepFlowManager : MonoBehaviour
+{
+    [Header("Prefabs")]
+    public GameObject teacherMessagePrefab;
+    public GameObject asistentMessagePrefab;
+    public GameObject userMessagePrefab;
+    public GameObject answerButtonPrefab;
+    public GameObject yesNoButtonsPrefab; // TODO tohle dat eventuelne taky do QuestionManageru
+    public GameObject horizontalAnswerPanelPrefab;
+    public GameObject verticalAnswerPanelPrefab;
+    public GameObject matchPairsPrefab;
+    public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
+    public GameObject functionGraphPrefab;
+    public GameObject geometryPrefab; // has RectTransform
+
+    //public FlashCardsManager flashcardPrefab; // TODO tohle asi udelat jako object ve flashcardPrefab (identicky tomu jak je to u matchPairdPrefab)
+
+
+    [Header("Layout")]
+    public Transform messageContainer;
+    public GameObject navigationPanel;
+    private Transform currentActivityPanel; // stores the current parent for spawning interactions (e.g. multiple choice, yes/no)
+    private GameObject currentTeacherMessage; // stores the last teacher message
+
+    [Header("Scrolling")]
+    public ScrollRect scrollRect;
+    private readonly float scrollSpeed = 2f;
+    private Coroutine scrollCoroutine;
+
+    [Header("Activities Managers")]
+
+    public MultipleChoiceManager multipleChoiceManager;
+    public YesNoQuestionManager yesNoQuestionManager;
+    public GeometryManager geometryManager;
+    public TableManager tableManager;
+
+    [Header("Step Flow Settings")]
+    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
+    private List<Step> steps;
+    private int currentStep;
+    private bool awaitingResponse;
+    List<string> positiveEvaluations = new List<string> { "Great job!", "Well done!", "Correct!" };
+    List<string> negativeEvaluations = new List<string> { "Try again!", "Not quite right.", "Incorrect." };
+
+
+
+    public void Initialize(List<Step> steps)
+    {
+        this.steps = steps;
+        currentStep = 0;
+        awaitingResponse = false;
+        currentActivityPanel = messageContainer;
+        currentTeacherMessage = null;
+        navigationPanel.SetActive(false);
+    }
+
+    public void StartStepFlow()
+    {
+        if (steps == null || steps.Count == 0)
+        {
+            Debug.LogError("No steps to start the flow.");
+            return;
+        }
+        StartCoroutine(PlaySteps());
+    }
+
+    /*void LoadJson()
+    {
+        string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
+        if (File.Exists(path))
+        {
+            string json = File.ReadAllText(path);
+            steps = JsonConvert.DeserializeObject<List<Step>>(json);
+        }
+        else
+        {
+            Debug.LogError("JSON not found: " + path);
+        }
+    }*/
+
+    IEnumerator PlaySteps()
+    {
+        while (currentStep < steps.Count)
+        {
+            Debug.Log($"Playing step {currentStep + 1} of {steps.Count}");
+            Step step = steps[currentStep];
+
+            HandleIncomingMessage(step);
+            //yield return new WaitForSeconds(0.5f);
+            InstantiateStep(step);
+            ScrollToBottomSmooth();
+            //yield return new WaitForSeconds(0.5f);
+
+            yield return new WaitUntil(() => !awaitingResponse);
+            currentStep++;
+        }
+    }
+
+    public void HandleIncomingMessage(Step step)
+    {
+        if (step.contentType == ContentType.Transformation ||
+           (step.contentType == ContentType.Geometry && step.geometry != null && !step.geometry.isNewScene))
+        {
+            ChangeMessage(step.message);
+        }
+        else
+        {
+            AddMessage(step.message, step.speaker);
+        }
+    }
+
+    public void AddMessage(string text, string speaker)
+    {
+        if (speaker == "student")
+        {
+            currentTeacherMessage = Instantiate(userMessagePrefab, messageContainer);
+        }
+        else if (speaker == "assistant")
+        {
+            currentTeacherMessage = Instantiate(asistentMessagePrefab, messageContainer);
+        }
+        else
+        {
+            currentTeacherMessage = Instantiate(teacherMessagePrefab, messageContainer);
+        }
+
+        currentTeacherMessage.GetComponentInChildren<TextMeshProUGUI>().text = text;
+    }
+
+    void ChangeMessage(string text)
+    {
+        if (currentTeacherMessage != null)
+        {
+            currentTeacherMessage.GetComponentInChildren<TextMeshProUGUI>().text = text;
+        }
+    }
+
+    void InstantiateStep(Step step) // TODO rename
+    {
+        awaitingResponse = true;
+
+        switch (step.contentType)
+        {
+            case ContentType.OnlyText:
+                currentActivityPanel = messageContainer; // Reset
+                // Just a message, no interaction
+                //awaitingResponse = false;
+                break;
+            case ContentType.Geometry:
+                HandleGeometry(step);
+                //awaitingResponse = false;
+                break;
+            case ContentType.Transformation:
+                HandleTransformation(step);
+                break;
+            case ContentType.Table:
+                InstantiateTable(step);
+                break;
+            case ContentType.Image:
+                // TODO implement image
+                Debug.LogWarning("Image content type is not implemented yet.");
+                break;
+            case ContentType.Link:
+                // TODO implement link
+                Debug.LogWarning("Link content type is not implemented yet.");
+                break;
+            default:
+                Debug.LogWarning("Unknown type of content");
+                //awaitingResponse = false;
+                break;
+        }
+
+
+        switch (step.interaction)
+        {
+            //case Interaction.YesNo:
+            //    InstantiateYesNo(step);
+            //    break; // NOTE: this is not necessary inside math guide, better to just use multiple choice with two options
+            case Interaction.None:
+                // No interaction, just showing a message and continuing to the next step
+                awaitingResponse = false;
+                break;
+
+            case Interaction.Continue:
+                Debug.Log("Continue interaction");
+                NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+                {
+                    awaitingResponse = false;
+                    ScrollToBottomSmooth();
+                });
+
+                break;
+
+            case Interaction.MultipleChoice:
+                Debug.Log("MultipleChoice interaction");
+                InstantiateMultipleChoice(step);
+                break;
+
+            case Interaction.Pairing:
+                Debug.Log("Pairing interaction");
+                InstantiateMatchPairs(step);
+                break;
+
+            case Interaction.Flashcards:
+                Debug.Log("Flashcards interaction");
+                InstantiateFlashcard(step);
+                break;
+
+            default:
+                Debug.LogWarning("Unknown type of interaction");
+                awaitingResponse = false;
+                break;
+
+        }
+        Debug.Log("Interaction spawned");
+    }
+
+    // INTERACTION METHODS
+    void InstantiateMultipleChoice(Step step)
+    {
+        ClearOldAnswerPanel();
+
+        GameObject panel = InstantiateAnswerPanel(step);
+
+        multipleChoiceManager.Setup(
+            step.multipleChoice,
+            (isCorrect, feedbackText) => HandleAnswerFeedback(isCorrect, feedbackText),
+            true, // invoke on any answer to show feedback
+            panel.transform
+        );
+
+        ScrollToBottomSmooth();
+    }
+
+    void InstantiateMatchPairs(Step step)
+    {
+
+        Debug.Log("MatchPairs");
+        /*Instantiate(matchPairsPrefab, messageContainer); // implement logic later
+        awaitingResponse = false;*/
+
+        GameObject panel = Instantiate(matchPairsPrefab, messageContainer);
+        var matchUI = panel.GetComponentInChildren<PairMatching>();
+        matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
+        {
+            AddMessage("All pairs matched!", "assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
+            NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+            {
+                awaitingResponse = false;
+                ScrollToBottomSmooth();
+            });
+            //awaitingResponse = false;
+
+        });
+
+        ScrollToBottomSmooth();
+    }
+
+    void InstantiateFlashcard(Step step)
+    {
+        var panel = Instantiate(flashcardPrefab, messageContainer);
+        var flashcardUI = panel.GetComponentInChildren<FlashCardsManager>(); // TODO maybe FlashCardsManager should be part of the scene and it should istantiate the panel
+        flashcardUI.Setup(step, () =>
+        {
+            Debug.Log("Flashcard completed");
+            //NextStep();
+            NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+            {
+                awaitingResponse = false;
+                ScrollToBottomSmooth();
+            });
+            //awaitingResponse = false;
+
+        });
+
+        ScrollToBottomSmooth();
+    }
+
+    // CONTENT METHODS
+    void HandleGeometry(Step step)
+    {
+        if (geometryManager == null)
+        {
+            Debug.LogError("GeometryManager is not assigned!");
+            return;
+        }
+
+        if (step.geometry == null)
+        {
+            // NOTE: this is valid case when there is no geometry to change, but we want to keep displaying it 
+            // (or display the last version of gemetry scene)
+            Debug.Log("Geometry step data is null");
+            return;
+        }
+
+        if (step.geometry.isNewScene)
+        {
+            Debug.Log("Setting up new geometry scene");
+            GameObject activityPanel = Instantiate(geometryManager.geometryPrefab, messageContainer); // stores the geometry panel and the multiple choice panel
+            currentActivityPanel = activityPanel.transform;
+            var gridPanel = activityPanel.transform.Find("GridPanel");
+            geometryManager.Setup(step.geometry, gridPanel.GetComponent<RectTransform>());
+        }
+
+        geometryManager.HandleGeometryScene(step.geometry);
+
+    }
+
+    void HandleTransformation(Step step)
+    {
+        if (step.transformation == null)
+        {
+            Debug.LogWarning("No transformation data provided.");
+            return;
+        }
+
+        geometryManager.HandleTransformation(step.transformation, revertAfter: false);
+    }
+
+    void InstantiateTable(Step step)
+    {
+        if (step.table == null)
+        {
+            Debug.LogWarning("No table data provided.");
+            return;
+        }
+
+        tableManager.Setup(step.table, messageContainer);
+    }
+    private IEnumerator Delay(float seconds = 5f)
+    {
+        yield return new WaitForSeconds(seconds);
+    }
+
+    public void ScrollToBottomSmooth()
+    {
+        if (scrollCoroutine != null)
+            StopCoroutine(scrollCoroutine);
+
+        scrollCoroutine = StartCoroutine(ScrollToBottomSmoothCoroutine());
+    }
+
+    private IEnumerator ScrollToBottomSmoothCoroutine()
+    {
+        Canvas.ForceUpdateCanvases(); // Make sure layout is up to date
+        float start = scrollRect.verticalNormalizedPosition;
+        float end = 0f;
+        float elapsed = 0f;
+
+        while (elapsed < 1f)
+        {
+            elapsed += Time.deltaTime * scrollSpeed;
+            scrollRect.verticalNormalizedPosition = Mathf.Lerp(start, end, elapsed);
+            yield return null;
+        }
+
+        scrollRect.verticalNormalizedPosition = end;
+    }
+
+
+    // HELPER METHODS
+    // MultipleChoice Manager methods
+    void ClearOldAnswerPanel()
+    {
+        if (currentActivityPanel == null) return;
+
+        foreach (Transform child in currentActivityPanel)
+        {
+            if (child.name.Contains("AnswerPanelVertical") || child.name.Contains("AnswerPanelHorizontal"))
+            {
+                Destroy(child.gameObject);
+            }
+        }
+    }
+
+    GameObject InstantiateAnswerPanel(Step step)
+    {
+        return step.contentType == ContentType.OnlyText
+            ? Instantiate(horizontalAnswerPanelPrefab, currentActivityPanel)
+            : Instantiate(verticalAnswerPanelPrefab, currentActivityPanel);
+    }
+
+    void HandleAnswerFeedback(bool isCorrect, string feedbackText)
+    {
+        string evaluationText = isCorrect
+            ? GetRandomEvaluation(positiveEvaluations)
+            : GetRandomEvaluation(negativeEvaluations);
+
+        if (multipleChoiceManager.HasMoreCorrectAnswers())
+        {
+            bool showFlowButton = multipleChoiceManager.SomeCorrectAnswerSelected();
+
+            NavigationPanelUtility.SetupPanel(
+                navigationPanel,
+                showFlowButton,
+                () =>
+                {
+                    if (multipleChoiceManager.AllCorrectAnswersSelected())
+                    {
+                        awaitingResponse = false;
+                        ScrollToBottomSmooth();
+                    }
+                    else
+                    {
+                        multipleChoiceManager.ResetAnswers();
+                        NavigationPanelUtility.SetupPanel(
+                            navigationPanel,
+                            false,
+                            null,
+                            "Ou no!",
+                            "Ups! Looks like you missed some option. Try again.",
+                            "Continue"
+                        );
+                    }
+                },
+                evaluationText,
+                feedbackText,
+                "Confirm" // TODO Consider renaming to "Confirm Selection"
+            );
+        }
+        else
+        {
+            if (isCorrect)
+            {
+                NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+                {
+                    awaitingResponse = false;
+                    ScrollToBottomSmooth();
+                },
+                evaluationText,
+                feedbackText, "Continue");
+            }
+            else
+            {
+                NavigationPanelUtility.SetupPanel(navigationPanel, false, null, evaluationText, feedbackText, "Continue");
+            }
+        }
+    }
+
+    string GetRandomEvaluation(List<string> evaluations)
+    {
+        return evaluations[Random.Range(0, evaluations.Count)];
+    }
+
+}

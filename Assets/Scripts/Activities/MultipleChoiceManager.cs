@@ -13,20 +13,23 @@ public class MultipleChoiceManager : MonoBehaviour
     //public TextMeshProUGUI questionParent; // Optional: for Platformer, where question is part of the scene
     public Transform answersParent;      // Optional: for Platformer, where question is part of the scene
 
-    private Action<bool> onAnsweredCallback;
-    private bool answered = false;
-    private bool invokeOnAnyAnswer = false;
+    [Header("Activities Managers")]
+    public GeometryManager geometryManager;
 
-    // Setup the manager for a MultipleChoiceOptions
+    private Action<bool, string> onAnsweredCallback;
+    private bool invokeOnAnyAnswer = false;
+    private int totalCorrectAnswers = 0;
+    private int correctAnswersSelected = 0;
+
+    // Setup the manager for a MultipleChoice
     public void Setup(
         //String question,
-        MultipleChoiceOptions options,
-        Action<bool> onAnswered,
+        MultipleChoice multipleChoice,
+        Action<bool, string> onAnswered,
         bool invokeOnAnyAnswer = false,
         //Transform questionParentOverride = null,
         Transform answersParentOverride = null)
     {
-        answered = false;
         onAnsweredCallback = onAnswered;
         this.invokeOnAnyAnswer = invokeOnAnyAnswer;
 
@@ -41,44 +44,91 @@ public class MultipleChoiceManager : MonoBehaviour
             qText.text = question;
         */
         // Handle answers parent
-        Transform aParent = answersParentOverride ?? answersParent;
-        if (aParent == null)
+        if (answersParentOverride)
+        {
+            answersParent = answersParentOverride;
+        }
+        if (answersParent == null)
         {
             Debug.LogError("Answers parent not set!");
             return;
         }
-        ClearButtons(aParent);
+        ClearButtons(answersParent);
+
+        totalCorrectAnswers = 0;
+        correctAnswersSelected = 0;
+
 
         // Instantiate answer buttons
-        for (int i = 0; i < options.answers.Count; i++)
+        for (int i = 0; i < multipleChoice.answers.Count; i++)
         {
-            var answer = options.answers[i];
-            var buttonObj = Instantiate(answerButtonPrefab, aParent);
+            Answer answer = multipleChoice.answers[i];
+            if (answer.isCorrect)
+            {
+                totalCorrectAnswers++;
+            }
+            var buttonObj = Instantiate(answerButtonPrefab, answersParent);
             var btn = buttonObj.GetComponent<Button>();
             var txt = buttonObj.GetComponentInChildren<TextMeshProUGUI>();
             if (txt != null) txt.text = answer.text;
-            btn.onClick.AddListener(() => OnAnswerSelected(answer.isCorrect, btn, aParent));
+            btn.onClick.AddListener(() => OnAnswerSelected(answer, btn));
         }
     }
 
 
-    private void OnAnswerSelected(bool isCorrect, Button clickedButton, Transform aParent)
+    private void OnAnswerSelected(Answer answer, Button clickedButton)
     {
-        if (answered && isCorrect) return; // Prevent multiple correct callbacks
 
-        if (isCorrect)
+        // Geometric action
+        if (answer.action.actionType == ActionType.Geometric)
         {
-            answered = true;
-            if (clickedButton != null)
-                clickedButton.GetComponent<Image>().color = Color.green;
-
-            foreach (Transform child in aParent)
+            var geomData = answer.action.geometricData;
+            if (geomData != null)
             {
-                var btn = child.GetComponent<Button>();
-                if (btn != null) btn.interactable = false;
+
+                if (geomData.isNewScene)
+                {
+                    Debug.Log("Setting up new geometry scene");
+                    var panel = Instantiate(geometryManager.geometryPrefab, answersParent.parent);
+                    geometryManager.Setup(geomData, panel.GetComponent<RectTransform>());
+                }
+
+                geometryManager.HandleGeometryScene(geomData);
+
+            }
+        }
+
+        // Transformation action
+        if (answer.action.actionType == ActionType.Transformation)
+        {
+            var transformationData = answer.action.transformationData;
+            // TODO validity check?
+
+            geometryManager.HandleTransformation(transformationData, revertAfter: !answer.isCorrect);
+        }
+
+        // Handle the answer
+        if (answer.isCorrect)
+        {
+            correctAnswersSelected++;
+            if (clickedButton != null)
+            {
+                clickedButton.GetComponent<Image>().color = Color.green;
+                clickedButton.interactable = false;
             }
 
-            onAnsweredCallback?.Invoke(true);
+
+            Debug.Log("Correct answers selected: " + correctAnswersSelected + " out of " + totalCorrectAnswers);
+            if (totalCorrectAnswers == 1)
+            {
+                foreach (Transform child in answersParent)
+                {
+                    var btn = child.GetComponent<Button>();
+                    if (btn != null) btn.interactable = false;
+                }
+            }
+
+            onAnsweredCallback?.Invoke(true, answer.feedback);
         }
         else
         {
@@ -89,11 +139,12 @@ public class MultipleChoiceManager : MonoBehaviour
             }
             if (invokeOnAnyAnswer)
             {
-                onAnsweredCallback?.Invoke(false);
+                onAnsweredCallback?.Invoke(false, answer.feedback);
             }
             // If not, do NOT call the callback, allow more attempts
         }
     }
+
     private void ClearButtons(Transform parent)
     {
         foreach (Transform child in parent)
@@ -101,4 +152,31 @@ public class MultipleChoiceManager : MonoBehaviour
             Destroy(child.gameObject);
         }
     }
+
+    public bool SomeCorrectAnswerSelected()
+    {
+        return correctAnswersSelected > 0;
+    }
+
+    public bool AllCorrectAnswersSelected()
+    {
+        return correctAnswersSelected == totalCorrectAnswers;
+    }
+
+    public bool HasMoreCorrectAnswers()
+    {
+        return totalCorrectAnswers > 1;
+    }
+    public void ResetAnswers()
+    {
+        correctAnswersSelected = 0;
+        foreach (Transform child in answersParent)
+        {
+            child.GetComponent<Button>().interactable = true;
+            child.GetComponent<Image>().color = Color.white;
+            correctAnswersSelected = 0;
+        }
+
+    }
+
 }

@@ -4,19 +4,20 @@ using System.Collections.Generic;
 [System.Serializable]
 public class TableData
 {
-    public string table_type; // e.g., "table", "matrix", "augmented_matrix"
+    public TableType tableType;
     public List<string> header;
-    public List<TableRow> rows;
-    public List<int> highlight_cell; // [row, col] of the cell to highlight, counting from 0 // TODO does the header count?
-    public int augmented_columns_count; // only for augmented_matrix
+    public List<List<string>> data;
+    public List<int> highlightedCells; // [row, col] of the cell to highlight, counting from 0 // TODO does the header count?
+    public int augmentedColumnsCount; // only for augmented_matrix
 }
 
 [System.Serializable]
-public class TableRow
+public enum TableType
 {
-    public List<string> cells; // Use string so you can mark empty cells as ""
+    Table,
+    Matrix,
+    AugmentedMatrix
 }
-
 
 [System.Serializable]
 public class ImageData

@@ -9,7 +9,6 @@
         "message": "Addition means putting numbers together to make a bigger number. For example, if you have 7 apples and get 5 more, how many do you have?",
         "interaction": "MultipleChoice",
         "multipleChoice": {
-            "question": "TODO which one should be shown???",
             "answers": [
                 {
                     "id": "0",
@@ -23,7 +22,7 @@
                     "text": "12",
                     "imagePath": "",
                     "isCorrect": true,
-                    "feedback": "Correct! 7 + 5 = 12."
+                    "feedback": "That’s right! 7 + 5 equals 12."
                 },
                 {
                     "id": "2",
@@ -43,11 +42,6 @@
         }
     },
     {
-        "speaker": "teacher",
-        "message": "That’s right! 7 + 5 equals 12. We added the two numbers to find the total.",
-        "interaction": "Continue"
-    },
-    {
         "speaker": "assistant",
         "message": "And what if you have 15 apples and get 6 more, how many do you have?",
         "interaction": "MultipleChoice",
@@ -63,7 +57,8 @@
                 },
                 {
                     "text": "21",
-                    "isCorrect": true
+                    "isCorrect": true,
+                    "feedback": "Correct! 15 + 6 equals 21."
                 },
                 {
                     "text": "9",
@@ -73,13 +68,13 @@
         }
     },
     {
-        "speaker": "assistant",
-        "message": "That’s right! 7 + 5 equals 12. We added the two numbers to find the total.",
+        "speaker": "teacher",
+        "message": "Now let's look at subtraction. Subtraction means taking away.",
         "interaction": "Continue"
     },
     {
         "speaker": "teacher",
-        "message": "Now let's look at subtraction. Subtraction means taking away. If you have 10 balloons and 3 fly away, how many are left?",
+        "message": "If you have 10 balloons and 3 fly away, how many are left?",
         "interaction": "MultipleChoice",
         "multipleChoice": {
             "answers": [
@@ -89,7 +84,8 @@
                 },
                 {
                     "text": "7",
-                    "isCorrect": true
+                    "isCorrect": true,
+                    "feedback": "Exactly! 10 - 3 equals 7. Subtraction helps us find what’s left."
                 },
                 {
                     "text": "6",
@@ -101,11 +97,6 @@
                 }
             ]
         }
-    },
-    {
-        "speaker": "teacher",
-        "message": "Exactly! 10 - 3 equals 7. Subtraction helps us find what’s left.",
-        "interaction": "Continue"
     },
     {
         "speaker": "assistant",
@@ -129,7 +120,7 @@
     {
         "speaker": "assistant",
         "message": "Nice work! Let’s try a true or false question.",
-        "interaction": "Continue"
+        "interaction": "None"
     },
     {
         "speaker": "assistant",
@@ -151,7 +142,7 @@
     {
         "speaker": "assistant",
         "message": "That’s correct! 13 - 6 equals 7, not 8.",
-        "interaction": "Continue"
+        "interaction": "None"
     },
     {
         "speaker": "teacher",
@@ -205,6 +196,6 @@
     {
         "speaker": "teacher",
         "message": "Great job today! Keep practicing and math will become even easier.",
-        "interaction": "Continue"
+        "interaction": "None"
     }
 ]

@@ -16,6 +16,6 @@ public class PlatformerData
     {
         public string question;
         public string imagePath = ""; // Optional: path to the image (part of the question)
-        public MultipleChoiceOptions options;
+        public MultipleChoice multipleChoice;
     }
 }

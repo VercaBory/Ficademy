@@ -1,0 +1,154 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public class PairMatching : MonoBehaviour
+{
+    [SerializeField] private Transform leftColumn;
+    [SerializeField] private Transform rightColumn;
+    [SerializeField] private GameObject leftButtonPrefab;
+    [SerializeField] private GameObject rightButtonPrefab;
+
+    private Action onCompleteCallback;
+
+    private List<MatchItem> leftButtons = new();
+    private List<MatchItem> rightButtons = new();
+
+    private MatchItem selected = null;
+    private int matches = 0;
+    private bool selectingLeft = true;
+
+    public void Setup(Step step, Action onComplete)
+    {
+        onCompleteCallback = onComplete;
+        Populate(step.pairs);
+    }
+
+    private void Populate(Pair[] pairs)
+    {
+        var left = new List<Pair>(pairs);
+        var right = new List<Pair>(pairs);
+        Shuffle(left);
+        Shuffle(right);
+
+        foreach (var pair in left)
+        {
+            var item = CreateButton(pair.left, pair.left, leftButtonPrefab, leftColumn, true);
+            leftButtons.Add(item);
+        }
+
+        foreach (var pair in right)
+        {
+            var item = CreateButton(pair.left, pair.right, rightButtonPrefab, rightColumn, false);
+            rightButtons.Add(item);
+        }
+    }
+
+    private MatchItem CreateButton(string id, string text, GameObject prefab, Transform parent, bool isLeft)
+    {
+        var go = Instantiate(prefab, parent);
+        go.GetComponentInChildren<TextMeshProUGUI>().text = text;
+
+        var button = go.GetComponent<Button>();
+        var item = new MatchItem { button = button, id = id, isLeft = isLeft };
+        button.onClick.AddListener(() => OnButtonClick(item));
+        return item;
+    }
+
+    private void OnButtonClick(MatchItem clicked)
+    {
+        if (clicked.isMatched) return;
+
+        bool isLeft = leftButtons.Contains(clicked);
+
+        // First selection — accept anything
+        if (selected == null)
+        {
+            Highlight(clicked, Color.yellow);
+            selected = clicked;
+            selectingLeft = !isLeft; // flip to opposite side
+            return;
+        }
+
+        // Second selection — only from opposite column
+        if (isLeft == leftButtons.Contains(selected))
+        {
+            Debug.Log("Must select from opposite column!");
+            Highlight(selected, Color.white);
+            Highlight(clicked, Color.yellow);
+            selected = clicked;
+            selectingLeft = !isLeft;
+            return;
+        }
+
+        // Check for match
+        if (clicked.id == selected.id)
+        {
+            clicked.isMatched = true;
+            selected.isMatched = true;
+
+            // Mark as matched (disable buttons & gray them out)
+            SetMatched(clicked);
+            SetMatched(selected);
+
+            matches++;
+            if (matches == leftButtons.Count)
+            {
+                Debug.Log("All matched");
+                onCompleteCallback?.Invoke();
+            }
+        }
+        else
+        {
+            StartCoroutine(ShowMismatchFeedback(clicked, selected));
+        }
+
+        // Reset
+        selected = null;
+    }
+
+    private void Highlight(MatchItem item, Color color)
+    {
+        var image = item.button.GetComponent<Image>();
+        if (image != null)
+            image.color = color;
+    }
+
+    private void SetMatched(MatchItem item)
+    {
+        item.button.interactable = false;
+        Highlight(item, Color.white);
+        item.isMatched = true;
+    }
+
+    private IEnumerator ShowMismatchFeedback(MatchItem a, MatchItem b)
+    {
+        Highlight(a, Color.red);
+        Highlight(b, Color.red);
+
+        yield return new WaitForSeconds(0.3f);
+
+        Highlight(a, Color.white);
+        Highlight(b, Color.white);
+    }
+
+    private void Shuffle<T>(List<T> list)
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            int rand = UnityEngine.Random.Range(i, list.Count);
+            (list[i], list[rand]) = (list[rand], list[i]);
+        }
+    }
+
+    class MatchItem
+    {
+        public Button button;
+        public string id;
+        public bool isMatched = false;
+        public bool isLeft;
+    }
+}

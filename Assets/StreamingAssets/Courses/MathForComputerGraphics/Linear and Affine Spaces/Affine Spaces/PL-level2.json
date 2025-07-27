@@ -1,173 +1,302 @@
-{
-    "game": {
-        "level": 3,
-        "title": "Advanced Plane Landing: Arbitrary Rotation",
-        "description": "Help the airplane land on the runway by rotating around an arbitrary point, applying the correct transformations.",
-        "instructions": "Select the necessary transformations to rotate the plane around its center"
-    },
-    "geometry": {
-        "airplane": {
-            "initial_position": [
-                3,
-                2
-            ]
-        },
-        "runway": {
-            "initial_position": [
-                3,
-                2
-            ],
-            "rotation": 30
+[
+    {
+        "id": "intro",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "Help the airplane land on the runway by rotating around an arbitrary point, applying the correct transformations.",
+        "geometry": {
+            "isNewScene": true,
+            "properties": {
+                "gridBounds": {
+                    "x": -10.0,
+                    "y": 10.0,
+                    "z": -10.0,
+                    "w": 10.0
+                },
+                "origin": [
+                    0,
+                    0
+                ],
+                "showGridLines": true,
+                "showAxes": true,
+                "showNumbers": true,
+                "basisVectors": [
+                    [
+                        1,
+                        0
+                    ],
+                    [
+                        0,
+                        1
+                    ]
+                ],
+                "cellSize": 1.0,
+                "gridExtent": 10
+            },
+            "geometryObjects": {
+                "Add": [
+                    {
+                        "id": "runway1",
+                        "objectType": "Icon",
+                        "iconData": {
+                            "iconName": "runway",
+                            "tag": "Runway",
+                            "size": 1,
+                            "color": "white",
+                            "position": [
+                                3,
+                                2
+                            ],
+                            "rotation": 30
+                        }
+                    },
+                    {
+                        "id": "airplane1",
+                        "objectType": "Icon",
+                        "iconData": {
+                            "iconName": "airplane",
+                            "tag": "Airplane",
+                            "size": 1,
+                            "color": "white",
+                            "position": [
+                                3,
+                                2
+                            ],
+                            "rotation": 0
+                        }
+                    }
+                ]
+            }
         }
     },
-    "phases": [
-        {
-            "phase_type": "select_transformations",
-            "description": "Choose all the necessary transformations.",
-            "options": [
+    {
+        "id": "step1",
+        "contentType": "Geometry",
+        "interaction": "MultipleChoice",
+        "speaker": "teacher",
+        "message": "Choose all the transformations that you think are necessary to land the airplane.",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        },
+        "multipleChoice": {
+            "answers": [
                 {
                     "id": "rotation",
                     "text": "Rotation (origin)",
-                    "correct": true,
-                    "feedback": "Correct! You'll need rotation around the origin. Something else?"
+                    "isCorrect": true,
+                    "feedback": "Correct, you'll need rotation around the origin. Something else is needed?"
                 },
                 {
                     "id": "scaling",
                     "text": "Scaling",
-                    "correct": false,
+                    "isCorrect": false,
                     "feedback": "Scaling is not necessary for this task."
                 },
                 {
                     "id": "translation",
                     "text": "Translate to origin",
-                    "correct": true,
+                    "isCorrect": true,
                     "feedback": "Correct! You need to translate the plane to the origin before rotating."
                 },
                 {
                     "id": "translation",
                     "text": "Translate back",
-                    "correct": true,
+                    "isCorrect": true,
                     "feedback": "Correct! After rotation, translate the plane back to the original position."
                 }
-            ],
-            "selection_type": "multiple"
-        },
-        {
-            "phase_type": "apply_transformation",
-            "description": "Apply the first transformation: translation to the origin.",
-            "transformation": {
-                "type": "translation",
-                "parameter": {
-                    "parameter_type": "vector",
-                    "question": "What vector should you translate by?",
-                    "options": [
-                        {
-                            "id": "1",
-                            "text": "(3, 2)",
-                            "vector2D": [
-                                3,
-                                2
-                            ],
-                            "correct": false,
-                            "feedback": "That's wrong direction."
-                        },
-                        {
-                            "id": "2",
-                            "text": "(-3, 2)",
-                            "vector2D": [
-                                -3,
-                                2
-                            ],
-                            "correct": false,
-                            "feedback": "No, no. Try again."
-                        },
-                        {
-                            "id": "3",
-                            "text": "(-3, -2)",
-                            "vector2D": [
-                                -3,
-                                -2
-                            ],
-                            "correct": true,
-                            "feedback": "Correct, you should translate by (-3,-2)."
-                        }
-                    ]
-                }
-            }
-        },
-        {
-            "phase_type": "apply_transformation",
-            "description": "Apply the second transformation: rotation.",
-            "transformation": {
-                "type": "rotation",
-                "parameter": {
-                    "parameter_type": "angle",
-                    "question": "What angle should you rotate?",
-                    "options": [
-                        {
-                            "id": "angle_30",
-                            "text": "30°",
-                            "angle": 30,
-                            "correct": true,
-                            "feedback": "Correct! Rotate the plane by 30°."
-                        },
-                        {
-                            "id": "angle_-30",
-                            "text": "-30°",
-                            "angle": -30,
-                            "correct": false,
-                            "feedback": "I would try the other direction."
-                        }
-                    ]
-                }
-            }
-        },
-        {
-            "phase_type": "apply_transformation",
-            "description": "Apply the third transformation: translation back.",
-            "transformation": {
-                "type": "translation",
-                "parameter": {
-                    "parameter_type": "vector",
-                    "question": "What vector should you translate by?",
-                    "options": [
-                        {
-                            "id": "1",
-                            "text": "(3, 2)",
-                            "vector2D": [
-                                3,
-                                2
-                            ],
-                            "correct": true,
-                            "feedback": "Correct, you should translate by (-3,-2)."
-                        },
-                        {
-                            "id": "2",
-                            "text": "(-3, 2)",
-                            "vector2D": [
-                                -3,
-                                2
-                            ],
-                            "correct": false,
-                            "feedback": "No, no. Try again."
-                        },
-                        {
-                            "id": "3",
-                            "text": "(-3, -2)",
-                            "vector2D": [
-                                -3,
-                                -2
-                            ],
-                            "correct": false,
-                            "feedback": "That's wrong direction."
-                        }
-                    ]
-                }
-            }
-        },
-        {
-            "phase_type": "final_feedback",
-            "description": "Congratulations! You successfully landed the plane after rotating it around its center"
+            ]
         }
-    ]
-}
+    },
+    {
+        "id": "step2",
+        "contentType": "Geometry",
+        "interaction": "MultipleChoice",
+        "speaker": "teacher",
+        "message": "Apply the first transformation: translation to the origin.",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        },
+        "multipleChoice": {
+            "answers": [
+                {
+                    "id": "1",
+                    "text": "(3, 2)",
+                    "isCorrect": false,
+                    "feedback": "That's wrong direction.",
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                3,
+                                2
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "2",
+                    "text": "(-3, 2)",
+                    "isCorrect": false,
+                    "feedback": "No no, try again.",
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                -3,
+                                2
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "3",
+                    "text": "(-3, -2)",
+                    "isCorrect": true,
+                    "feedback": "Correct, you should translate by (-3,-2).",
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                -3,
+                                -2
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "id": "step3",
+        "contentType": "Geometry",
+        "interaction": "MultipleChoice",
+        "speaker": "teacher",
+        "message": "Apply the second transformation: rotation",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        },
+        "multipleChoice": {
+            "answers": [
+                {
+                    "id": "1",
+                    "text": "30°",
+                    "isCorrect": true,
+                    "feedback": "Correct! Rotate the plane by 30°.",
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Rotation",
+                            "parameters": [
+                                30
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "2",
+                    "text": "-30°",
+                    "isCorrect": false,
+                    "feedback": "I would try the other direction.",
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Rotation",
+                            "parameters": [
+                                -30
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "id": "step4",
+        "contentType": "Geometry",
+        "interaction": "MultipleChoice",
+        "speaker": "teacher",
+        "message": "Apply the third transformation: translation back.",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        },
+        "multipleChoice": {
+            "answers": [
+                {
+                    "id": "1",
+                    "text": "(3, 2)",
+                    "isCorrect": true,
+                    "feedback": "Correct, you should translate by (-3,-2).",
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                3,
+                                2
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "2",
+                    "text": "(-3, 2)",
+                    "isCorrect": false,
+                    "feedback": "No no, try again.",
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                -3,
+                                2
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "3",
+                    "text": "(-3, -2)",
+                    "isCorrect": false,
+                    "feedback": "That's wrong direction.",
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                -3,
+                                -2
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "id": "step5",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "Congratulations! You successfully landed the plane after rotating it around its center.",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {}
+        }
+    }
+]

@@ -2,20 +2,16 @@ using System.Collections.Generic;
 
 // Represents different types of activities that the student can see
 [System.Serializable]
-public enum Activity
+public enum ContentType
 {
     OnlyText, // Only showing a message, pairs with interaction Continue
-    MultipleChoice, // Multiple choice questions with answers
-    YesNo, // Use with MultipleChoiceOptionss with two answers: 0/1, yes/no, ano/ne, true/false
-    Pairing, // Pairing items (left and right columns)
-    Flashcards, // Flashcards with front and back text
-    Geometry, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
+    Geometry, // Pairs with interaction MultipleChoice, Continue, YesNo, ?Pairing? TODO
     Transformation, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
     Table, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
     Image,
     Link
 
-    // NOTE: all activities can contain a teacher message
+    // NOTE: every content can also include a teacher message
 }
 
 // Represents different types of interactions that the student can do
@@ -23,21 +19,22 @@ public enum Activity
 public enum Interaction // TODO use for step.interaction
 // NOTE: we need this class, because for Activities like Geometry, Transformation, Image etc. we might have different interactions
 {
+    None, // No interaction, just showing a message and continuing to the next step
     Continue, // Continue to the next step, no interaction, optional animation
     MultipleChoice, // Pick one of the 3-4 answers
-    YesNo, // Pick Yes or No
+    YesNo, // Pick Yes/No or 0/1 answer
     Pairing, // Pairing items (left and right columns)
     Flashcards // Flashcards with front and back text
 }
 
-[System.Serializable]
+/*[System.Serializable] // maybe not here and put the right variables dirrectly into step for each game (not every game has every interaction)
 public class ActivityData
 {
     public ActionData continueAction; // only for Interaction.Continue
     public List<Flashcard> flashcards;
     public List<Pair> pairs;
-    public List<MultipleChoiceOptions> MultipleChoiceOptionss;
-}
+    public List<MultipleChoice> MultipleChoice;
+}*/
 
 [System.Serializable]
 public class Flashcard
@@ -65,7 +62,7 @@ public class Pair
 }
 
 [System.Serializable]
-public class YesNoQuestion // primarili used for GuessWhat, for other complex games use MultipleChoiceOptions with two answers
+public class YesNoQuestion // primarili used for GuessWhat, for other complex games use MultipleChoice with two answers
 {
     public string questionText;
     public YesNoAnswer correctAnswer; // Only Yes, No, 0, or 1 allowed
@@ -79,7 +76,7 @@ public enum YesNoAnswer
 }
 
 [System.Serializable]
-public class MultipleChoiceOptions
+public class MultipleChoice
 {
     public List<Answer> answers;
     //public string layout;
@@ -90,12 +87,12 @@ public class MultipleChoiceOptions
 [System.Serializable]
 public class Answer
 {
-    public string id; // TODO maybe change everywhere to int
+    public string id = ""; // TODO maybe change everywhere to int
     public string text;
     public string imagePath = ""; // Optional: path to the image (part of the answer)
     public bool isCorrect;
     public string feedback;
-    public ActionData action; // action to perform when this answer is selected, e.g. transform grid, add new object...
+    public ActionData action = new ActionData(); // action to perform when this answer is selected, e.g. transform grid, add new object...
 }
 
 [System.Serializable]
