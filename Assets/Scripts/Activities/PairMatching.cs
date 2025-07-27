@@ -5,9 +5,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// NOTE: this is the right script to use for the Math Guide Pair Matching game.
-// TODO move to folder Activities
-
 public class PairMatching : MonoBehaviour
 {
     [SerializeField] private Transform leftColumn;

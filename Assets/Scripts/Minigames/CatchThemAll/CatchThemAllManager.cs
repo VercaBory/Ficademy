@@ -6,10 +6,9 @@ using TMPro;
 using System.IO;
 using Newtonsoft.Json;
 
-// TODO rename this file to PlaneLandingManager.cs when the old one is removed
-// TODO maybe I want to create PlaneLandingData with some metadata about the guide
+// TODO maybe I want to create CatchThemAllData with some metadata about the guide
 
-public class PlaneLandingManagerNew : MonoBehaviour
+public class CatchThemAllManager : MonoBehaviour
 {
     public StepFlowManager stepFlowManager;
     private string jsonFileName = "";

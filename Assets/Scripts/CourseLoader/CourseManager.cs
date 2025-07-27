@@ -76,7 +76,7 @@ public class CourseManager : MonoBehaviour
             return;
         }
 
-        foreach (var courseDir in Directory.GetDirectories(coursesPath)) // TODO maybe eventually add index.json for the course ordering and metadata
+        foreach (var courseDir in Directory.GetDirectories(coursesPath))
         {
             string indexPath = Path.Combine(courseDir, "index.json");
             if (!File.Exists(indexPath)) continue;

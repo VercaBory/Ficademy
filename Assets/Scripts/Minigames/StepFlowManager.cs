@@ -215,8 +215,6 @@ public class StepFlowManager : MonoBehaviour
                 InstantiateFlashcard(step);
                 break;
 
-            // TODO geometry, transformation, table, image, link but they are activities not interactions!
-
             default:
                 Debug.LogWarning("Unknown type of interaction");
                 awaitingResponse = false;

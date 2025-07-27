@@ -5,8 +5,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// TODO move to folder Activities
-
 public class FlashCardsManager : MonoBehaviour
 {
     public List<Flashcard> currentDeck;
