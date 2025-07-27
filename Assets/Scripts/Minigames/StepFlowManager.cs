@@ -96,7 +96,7 @@ public class StepFlowManager : MonoBehaviour
 
             HandleIncomingMessage(step);
             //yield return new WaitForSeconds(0.5f);
-            SpawnInteraction(step);
+            InstantiateStep(step);
             ScrollToBottomSmooth();
             //yield return new WaitForSeconds(0.5f);
 
@@ -145,7 +145,7 @@ public class StepFlowManager : MonoBehaviour
         }
     }
 
-    void SpawnInteraction(Step step) // TODO rename
+    void InstantiateStep(Step step) // TODO rename
     {
         awaitingResponse = true;
 
@@ -229,6 +229,7 @@ public class StepFlowManager : MonoBehaviour
         Debug.Log("Interaction spawned");
     }
 
+    // INTERACTION METHODS
     void InstantiateMultipleChoice(Step step)
     {
         ClearOldAnswerPanel();
@@ -289,6 +290,7 @@ public class StepFlowManager : MonoBehaviour
         ScrollToBottomSmooth();
     }
 
+    // CONTENT METHODS
     void InstantiateGeometry(Step step)
     {
         if (geometryManager == null)

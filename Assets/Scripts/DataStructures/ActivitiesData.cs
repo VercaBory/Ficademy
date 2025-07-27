@@ -87,7 +87,7 @@ public class MultipleChoice
 [System.Serializable]
 public class Answer
 {
-    public string id; // TODO maybe change everywhere to int
+    public string id = ""; // TODO maybe change everywhere to int
     public string text;
     public string imagePath = ""; // Optional: path to the image (part of the answer)
     public bool isCorrect;

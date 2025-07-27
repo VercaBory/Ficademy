@@ -7,6 +7,7 @@ using TMPro;
 using System.Numerics;
 using Newtonsoft.Json;
 
+// DELETE this file
 
 public class CatchThemAllManager : MonoBehaviour
 {

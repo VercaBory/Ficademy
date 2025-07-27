@@ -12,43 +12,42 @@ public class GameObjectPlacer : MonoBehaviour
     public GameObject starPrefab;
     public GameObject meteorPrefab;
 
-    public GameObject PlaceObject(GameObject parent, Vector3 pos, GameObject prefab, float angle = 0f) // TODO void?
+    public GameObject PlaceObject(GameObject instance, GameObject parent, Vector3 pos, float angle = 0f) // TODO void?
     {
-        GameObject instance = Instantiate(prefab);
         instance.transform.SetParent(parent.transform);
-        instance.transform.position = gridManager.PlaceInGrid(pos);
+        instance.transform.position = gridManager.PosToScreen(pos);
         instance.transform.rotation = Quaternion.Euler(0, 0, angle);
         instance.transform.localScale = new Vector3(0.5f, 0.5f, 1);
         return instance;
     }
     public GameObject PlaceIcon(GameObject parent, IconData iconData)
     {
-        GameObject iconInstance;
+        GameObject instance;
 
         if (iconData.tag == Tag.Star)
         {
-            iconInstance = Instantiate(starPrefab);
-            iconInstance.transform.SetParent(parent.transform);
+            instance = Instantiate(starPrefab);
+            instance.transform.SetParent(parent.transform);
         }
         else if (iconData.tag == Tag.Rocket)
         {
-            iconInstance = Instantiate(rocketPrefab);
-            iconInstance.transform.SetParent(parent.transform);
+            instance = Instantiate(rocketPrefab);
+            instance.transform.SetParent(parent.transform);
         }
         else if (iconData.tag == Tag.Runway)
         {
-            iconInstance = Instantiate(runwayPrefab);
-            iconInstance.transform.SetParent(parent.transform);
+            instance = Instantiate(runwayPrefab);
+            instance.transform.SetParent(parent.transform);
         }
         else if (iconData.tag == Tag.Airplane)
         {
-            iconInstance = Instantiate(airplanePrefab);
-            iconInstance.transform.SetParent(parent.transform);
+            instance = Instantiate(airplanePrefab);
+            instance.transform.SetParent(parent.transform);
         }
         else if (iconData.tag == Tag.Meteor)
         {
-            iconInstance = Instantiate(meteorPrefab);
-            iconInstance.transform.SetParent(parent.transform);
+            instance = Instantiate(meteorPrefab);
+            instance.transform.SetParent(parent.transform);
         }
         else
         {
@@ -57,7 +56,7 @@ public class GameObjectPlacer : MonoBehaviour
         }
 
         Vector2 pos = new Vector2(iconData.position[0], iconData.position[1]);
-        return PlaceObject(parent, pos, iconInstance, iconData.rotation);
+        return PlaceObject(instance, parent, pos, iconData.rotation);
     }
 
     // TODO: Add more advanced placement logic if needed

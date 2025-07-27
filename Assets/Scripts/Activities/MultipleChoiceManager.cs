@@ -102,7 +102,9 @@ public class MultipleChoiceManager : MonoBehaviour
         if (answer.action.actionType == ActionType.Transformation)
         {
             var transformationData = answer.action.transformationData;
-            //TODO
+            // TODO validity check?
+
+            geometryManager.HandleTransformation(transformationData, revertAfter: !answer.isCorrect);
         }
 
         // Handle the answer

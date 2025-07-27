@@ -50,13 +50,19 @@ public class GridManager : MonoBehaviour
         gridShiftedOrigin = gridRect.position + new Vector3(shiftX * cellSize, shiftY * cellSize, 0);
     }
 
-    public Vector3 PlaceInGrid(Vector2 gridCoords)
+    public Vector3 PosToScreen(Vector3 gridCoords)
     {
         UpdateOrigin();
-
-        // For custom basis: gridCoords.x * basisX + gridCoords.y * basisY
         Vector2 worldPos = gridCoords.x * basisVectorX + gridCoords.y * basisVectorY;
         return new Vector3(worldPos.x, worldPos.y, 0) * cellSize + gridShiftedOrigin;
+    }
+
+    public Vector3 VecToScreen(Vector3 gridVec)
+    {
+        UpdateOrigin();
+        Debug.Log($"Converting grid vector {gridVec} to screen position with cell size {cellSize}");
+        Debug.Log("New transformed position: " + (new Vector3(gridVec.x, gridVec.y, gridVec.z) * cellSize));
+        return new Vector3(gridVec.x, gridVec.y, gridVec.z) * cellSize;
     }
 
     public Vector4 GetBounds()
@@ -77,8 +83,8 @@ public class GridManager : MonoBehaviour
             if (x != 0 && ((int)x % skipStepX != 0)) continue;
             Vector2 start = x * basisVectorX + minY * basisVectorY;
             Vector2 end = x * basisVectorX + maxY * basisVectorY;
-            Vector3 startWorld = PlaceInGrid(new Vector2(x, minY));
-            Vector3 endWorld = PlaceInGrid(new Vector2(x, maxY));
+            Vector3 startWorld = PosToScreen(new Vector2(x, minY));
+            Vector3 endWorld = PosToScreen(new Vector2(x, maxY));
             float thickness = x == 0 ? 8 : 4;
             DrawGridLine(startWorld, endWorld, thickness, Color.black);
         }
@@ -88,8 +94,8 @@ public class GridManager : MonoBehaviour
             if (y != 0 && ((int)y % skipStepY != 0)) continue;
             Vector2 start = minX * basisVectorX + y * basisVectorY;
             Vector2 end = maxX * basisVectorX + y * basisVectorY;
-            Vector3 startWorld = PlaceInGrid(new Vector2(minX, y));
-            Vector3 endWorld = PlaceInGrid(new Vector2(maxX, y));
+            Vector3 startWorld = PosToScreen(new Vector2(minX, y));
+            Vector3 endWorld = PosToScreen(new Vector2(maxX, y));
             float thickness = y == 0 ? 8 : 4;
             DrawGridLine(startWorld, endWorld, thickness, Color.black);
         }

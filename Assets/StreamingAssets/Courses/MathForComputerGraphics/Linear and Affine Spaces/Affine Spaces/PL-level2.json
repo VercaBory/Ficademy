@@ -37,7 +37,7 @@
             "geometryObjects": {
                 "Add": [
                     {
-                        "id": "1",
+                        "id": "runway1",
                         "objectType": "Icon",
                         "iconData": {
                             "iconName": "runway",
@@ -52,7 +52,7 @@
                         }
                     },
                     {
-                        "id": "2",
+                        "id": "airplane1",
                         "objectType": "Icon",
                         "iconData": {
                             "iconName": "airplane",
@@ -126,14 +126,16 @@
                     "text": "(3, 2)",
                     "isCorrect": false,
                     "feedback": "That's wrong direction.",
-                    "transformation": {
-                        "id": "1",
-                        "objectId": "airplane1",
-                        "type": "Translation",
-                        "parameters": [
-                            3,
-                            2
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                3,
+                                2
+                            ]
+                        }
                     }
                 },
                 {
@@ -141,14 +143,16 @@
                     "text": "(-3, 2)",
                     "isCorrect": false,
                     "feedback": "No no, try again.",
-                    "transformation": {
-                        "id": "2",
-                        "objectId": "airplane1",
-                        "type": "Translation",
-                        "parameters": [
-                            -3,
-                            2
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                -3,
+                                2
+                            ]
+                        }
                     }
                 },
                 {
@@ -156,14 +160,16 @@
                     "text": "(-3, -2)",
                     "isCorrect": true,
                     "feedback": "Correct, you should translate by (-3,-2).",
-                    "transformation": {
-                        "id": "3",
-                        "objectId": "airplane1",
-                        "type": "Translation",
-                        "parameters": [
-                            -3,
-                            -2
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                -3,
+                                -2
+                            ]
+                        }
                     }
                 }
             ]
@@ -186,13 +192,15 @@
                     "text": "30°",
                     "isCorrect": true,
                     "feedback": "Correct! Rotate the plane by 30°.",
-                    "transformation": {
-                        "id": "1",
-                        "objectId": "airplane1",
-                        "type": "Rotation",
-                        "parameters": [
-                            30
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Rotation",
+                            "parameters": [
+                                30
+                            ]
+                        }
                     }
                 },
                 {
@@ -200,13 +208,15 @@
                     "text": "-30°",
                     "isCorrect": false,
                     "feedback": "I would try the other direction.",
-                    "transformation": {
-                        "id": "2",
-                        "objectId": "airplane1",
-                        "type": "Rotation",
-                        "parameters": [
-                            -30
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Rotation",
+                            "parameters": [
+                                -30
+                            ]
+                        }
                     }
                 }
             ]
@@ -229,14 +239,16 @@
                     "text": "(3, 2)",
                     "isCorrect": true,
                     "feedback": "Correct, you should translate by (-3,-2).",
-                    "transformation": {
-                        "id": "1",
-                        "objectId": "airplane1",
-                        "type": "Translation",
-                        "parameters": [
-                            3,
-                            2
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                3,
+                                2
+                            ]
+                        }
                     }
                 },
                 {
@@ -244,14 +256,16 @@
                     "text": "(-3, 2)",
                     "isCorrect": false,
                     "feedback": "No no, try again.",
-                    "transformation": {
-                        "id": "2",
-                        "objectId": "airplane1",
-                        "type": "Translation",
-                        "parameters": [
-                            -3,
-                            2
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                -3,
+                                2
+                            ]
+                        }
                     }
                 },
                 {
@@ -259,14 +273,16 @@
                     "text": "(-3, -2)",
                     "isCorrect": false,
                     "feedback": "That's wrong direction.",
-                    "transformation": {
-                        "id": "3",
-                        "objectId": "airplane1",
-                        "type": "Translation",
-                        "parameters": [
-                            -3,
-                            -2
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                -3,
+                                -2
+                            ]
+                        }
                     }
                 }
             ]

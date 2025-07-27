@@ -31,24 +31,6 @@
             "geometryObjects": {
                 "Add": [
                     {
-                        "id": "airplane1",
-                        "objectType": "Icon",
-                        "iconData": {
-                            "iconName": "airplane",
-                            "tag": "Airplane",
-                            "color": "white",
-                            "position": [
-                                0,
-                                0
-                            ],
-                            "rotation": 0,
-                            "scale": [
-                                1,
-                                1
-                            ]
-                        }
-                    },
-                    {
                         "id": "runway1",
                         "objectType": "Icon",
                         "iconData": {
@@ -60,6 +42,24 @@
                                 5
                             ],
                             "rotation": 30,
+                            "scale": [
+                                1,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "id": "airplane1",
+                        "objectType": "Icon",
+                        "iconData": {
+                            "iconName": "airplane",
+                            "tag": "Airplane",
+                            "color": "white",
+                            "position": [
+                                0,
+                                0
+                            ],
+                            "rotation": 0,
                             "scale": [
                                 1,
                                 1
@@ -126,13 +126,15 @@
                     "text": "30°",
                     "isCorrect": true,
                     "feedback": "Correct, 30 degrees rotation is needed.",
-                    "transformation": {
-                        "id": "TODO transformations angle_30",
-                        "objectId": "airplane1",
-                        "type": "Rotation",
-                        "parameters": [
-                            30
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Rotation",
+                            "parameters": [
+                                30
+                            ]
+                        }
                     }
                 },
                 {
@@ -140,13 +142,15 @@
                     "text": "45°",
                     "isCorrect": false,
                     "feedback": "Too much rotation, try again.",
-                    "transformation": {
-                        "id": "TODO transformations angle_45",
-                        "objectId": "airplane1",
-                        "type": "Rotation",
-                        "parameters": [
-                            45
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Rotation",
+                            "parameters": [
+                                45
+                            ]
+                        }
                     }
                 },
                 {
@@ -154,13 +158,15 @@
                     "text": "60°",
                     "isCorrect": false,
                     "feedback": "Too much rotation, try again.",
-                    "transformation": {
-                        "id": "TODO transformations angle_60",
-                        "objectId": "airplane1",
-                        "type": "Rotation",
-                        "parameters": [
-                            60
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "objectId": "airplane1",
+                            "type": "Rotation",
+                            "parameters": [
+                                60
+                            ]
+                        }
                     }
                 }
             ]
@@ -183,14 +189,17 @@
                     "text": "(4, 5)",
                     "isCorrect": true,
                     "feedback": "Correct, you should translate by (4,5).",
-                    "transformation": {
-                        "id": "vector_4_5",
-                        "objectId": "airplane1",
-                        "type": "Translation",
-                        "parameters": [
-                            4,
-                            5
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "id": "vector_4_5",
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                4,
+                                5
+                            ]
+                        }
                     }
                 },
                 {
@@ -198,14 +207,17 @@
                     "text": "(5, 5)",
                     "isCorrect": false,
                     "feedback": "Too far to the right, try again.",
-                    "transformation": {
-                        "id": "vector_5_5",
-                        "objectId": "airplane1",
-                        "type": "Translation",
-                        "parameters": [
-                            5,
-                            5
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "id": "vector_5_5",
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                5,
+                                5
+                            ]
+                        }
                     }
                 },
                 {
@@ -213,14 +225,17 @@
                     "text": "(3, 4)",
                     "isCorrect": false,
                     "feedback": "Not far enough, try again.",
-                    "transformation": {
-                        "id": "vector_3_4",
-                        "objectId": "airplane1",
-                        "type": "Translation",
-                        "parameters": [
-                            3,
-                            4
-                        ]
+                    "action": {
+                        "actionType": "Transformation",
+                        "transformationData": {
+                            "id": "vector_3_4",
+                            "objectId": "airplane1",
+                            "type": "Translation",
+                            "parameters": [
+                                3,
+                                4
+                            ]
+                        }
                     }
                 }
             ]

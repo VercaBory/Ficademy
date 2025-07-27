@@ -11,7 +11,7 @@ public class GeometryObjectPlotter : MonoBehaviour
     {
         GameObject point = Instantiate(pointPrefab);
         point.transform.SetParent(parent.transform);
-        point.transform.position = gridManager.PlaceInGrid(pos);
+        point.transform.position = gridManager.PosToScreen(pos);
         point.transform.localScale = new Vector3(0.5f, 0.5f, 1);
         SetColor(point, color);
         return point;
@@ -21,7 +21,7 @@ public class GeometryObjectPlotter : MonoBehaviour
     {
         GameObject line = Instantiate(linePrefab);
         line.transform.SetParent(parent.transform);
-        line.transform.position = gridManager.PlaceInGrid((beg + end) / 2);
+        line.transform.position = gridManager.PosToScreen((beg + end) / 2);
         line.transform.rotation = Quaternion.Euler(0, 0, Vector3.SignedAngle(Vector3.right, end - beg, Vector3.forward));
         RectTransform rt = line.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(Vector3.Distance(beg, end) * gridManager.cellSize, thickness);

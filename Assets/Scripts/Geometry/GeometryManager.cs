@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System;
+using System.Collections;
 
 public class GeometryManager : MonoBehaviour
 {
@@ -78,7 +79,6 @@ public class GeometryManager : MonoBehaviour
         // Remove Geometry Objects
         if (geometryData.geometryObjects.ContainsKey(ObjectAction.Remove))
         {
-            Debug.Log("TODO implement geometry object removal");
             foreach (var obj in geometryData.geometryObjects[ObjectAction.Remove])
             {
                 if (currentGeometryObjects.ContainsKey(obj.id))
@@ -93,6 +93,86 @@ public class GeometryManager : MonoBehaviour
             }
         }
     }
+
+    public void HandleTransformation(TransformationData transformationData, bool revertAfter = false)
+    {
+        if (transformationData == null || string.IsNullOrEmpty(transformationData.objectId))
+        {
+            Debug.LogError("Invalid transformation data or object ID is missing.");
+            return;
+        }
+
+        if (!currentGeometryObjects.ContainsKey(transformationData.objectId))
+        {
+            Debug.LogError($"Object with ID {transformationData.objectId} not found for transformation.");
+            return;
+        }
+
+        GameObject targetObject = currentGeometryObjects[transformationData.objectId];
+        ApplyTransformation(targetObject, transformationData);
+
+        if (revertAfter)
+        {
+            StartCoroutine(RevertTransformationAfterDelay(targetObject, transformationData, 0.5f));
+        }
+    }
+
+    private IEnumerator RevertTransformationAfterDelay(GameObject targetObject, TransformationData transformationData, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        ApplyTransformation(targetObject, transformationData, inverse: true);
+    }
+
+    public void ApplyTransformation(GameObject targetObject, TransformationData transformationData, bool inverse = false)
+    {
+        if (targetObject == null || transformationData == null)
+        {
+            Debug.LogError("Target object or transformation data is null.");
+            return;
+        }
+
+        switch (transformationData.type)
+        {
+            case TransformationType.Identity:
+                Debug.Log("Identity -> no action needed");
+                break;
+            case TransformationType.Translation:
+                if (transformationData.parameters.Count >= 2)
+                {
+                    Vector3 translation = gridManager.VecToScreen(new Vector3(transformationData.parameters[0], transformationData.parameters[1], 0));
+                    Debug.Log($"Applying translation: {translation}");
+                    translation = inverse ? -translation : translation;
+                    targetObject.transform.position += translation;
+                }
+                break;
+
+            case TransformationType.Rotation:
+                if (transformationData.parameters.Count >= 1)
+                {
+                    float angle = inverse ? -transformationData.parameters[0] : transformationData.parameters[0];
+                    targetObject.transform.Rotate(Vector3.forward, angle);
+                }
+                break;
+
+            case TransformationType.Scaling:
+                if (transformationData.parameters.Count >= 2)
+                {
+                    float x = transformationData.parameters[0];
+                    float y = transformationData.parameters[1];
+                    Vector2 scale = inverse ? new Vector2(1f / x, 1f / y) : new Vector2(x, y);
+                    targetObject.transform.localScale = new Vector3(scale.x, scale.y, 1f);
+                }
+                break;
+
+            // TODO Handle other transformation types like Shearing, Custom, Trajectory, etc.
+
+            default:
+                Debug.LogWarning($"Transformation type {transformationData.type} is not implemented yet.");
+                break;
+        }
+
+    }
+
     public void PlotObjects(List<GeometryObject> objects)
     {
         foreach (var obj in objects)

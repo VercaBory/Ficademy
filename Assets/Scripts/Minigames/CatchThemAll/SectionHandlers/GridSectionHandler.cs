@@ -202,7 +202,7 @@ public static class GridSectionHandler
             float y = SimpleFunctionParser.Evaluate(option.curve_def, minX);
             //UnityEngine.Vector3 labelPos = new UnityEngine.Vector3(0, y, 0);
             y = Mathf.Clamp(y, minY, maxY - 1f);
-            UnityEngine.Vector3 labelPos = gridComponent.placeInGrid(new UnityEngine.Vector3(minX, y + 0.5f, 1));
+            UnityEngine.Vector3 labelPos = gridComponent.ToScreen(new UnityEngine.Vector3(minX, y + 0.5f, 1));
             Debug.Log("y: " + y + " labelPos: " + labelPos.x + " " + labelPos.y);
 
             // Generate the label
