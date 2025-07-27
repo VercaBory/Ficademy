@@ -107,7 +107,8 @@ public class StepFlowManager : MonoBehaviour
 
     public void HandleIncomingMessage(Step step)
     {
-        if (step.contentType == ContentType.Geometry && step.geometry != null && !step.geometry.isNewScene)
+        if (step.contentType == ContentType.Transformation ||
+           (step.contentType == ContentType.Geometry && step.geometry != null && !step.geometry.isNewScene))
         {
             ChangeMessage(step.message);
         }
@@ -115,8 +116,6 @@ public class StepFlowManager : MonoBehaviour
         {
             AddMessage(step.message, step.speaker);
         }
-
-
     }
 
     public void AddMessage(string text, string speaker)
@@ -157,12 +156,11 @@ public class StepFlowManager : MonoBehaviour
                 //awaitingResponse = false;
                 break;
             case ContentType.Geometry:
-                InstantiateGeometry(step);
+                HandleGeometry(step);
                 //awaitingResponse = false;
                 break;
             case ContentType.Transformation:
-                // TODO implement transformation
-                Debug.LogWarning("Transformation content type is not implemented yet.");
+                HandleTransformation(step);
                 break;
             case ContentType.Table:
                 // TODO implement table
@@ -291,7 +289,7 @@ public class StepFlowManager : MonoBehaviour
     }
 
     // CONTENT METHODS
-    void InstantiateGeometry(Step step)
+    void HandleGeometry(Step step)
     {
         if (geometryManager == null)
         {
@@ -318,6 +316,17 @@ public class StepFlowManager : MonoBehaviour
 
         geometryManager.HandleGeometryScene(step.geometry);
 
+    }
+
+    void HandleTransformation(Step step)
+    {
+        if (step.transformation == null)
+        {
+            Debug.LogWarning("No transformation data provided.");
+            return;
+        }
+
+        geometryManager.HandleTransformation(step.transformation, revertAfter: false);
     }
 
     private IEnumerator Delay(float seconds = 5f)

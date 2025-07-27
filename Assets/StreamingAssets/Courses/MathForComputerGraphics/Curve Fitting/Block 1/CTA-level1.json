@@ -396,6 +396,54 @@
         "contentType": "Geometry",
         "interaction": "Continue",
         "speaker": "teacher",
-        "message": "Mission complete! You've mastered trajectory estimation!"
+        "message": "Mission complete! You've mastered trajectory estimation!",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {
+                "Add": [
+                    {
+                        "id": "fB",
+                        "objectType": "Function",
+                        "functionData": {
+                            "expression": "0.2458x^2 + 1.522x - 1.834",
+                            "usage": "Plot2D",
+                            "label": "Curve B",
+                            "objectsErrorType": "Vertical"
+                        }
+                    }
+                ],
+                "Remove": [
+                    {
+                        "id": "fA"
+                    },
+                    {
+                        "id": "fC"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "id": "step8",
+        "contentType": "Transformation",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "TODO text",
+        "transformation": {
+            "id": "launch",
+            "objectId": "rocket1",
+            "type": "Trajectory",
+            "trajectoryData": {
+                "expression": "0.2458x^2 + 1.522x - 1.834",
+                "domainEnd": 1
+            }
+        }
+    },
+    {
+        "id": "step8",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "speaker": "teacher",
+        "message": "Well done!"
     }
 ]

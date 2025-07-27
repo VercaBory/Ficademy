@@ -140,7 +140,6 @@ public class GeometryManager : MonoBehaviour
                 if (transformationData.parameters.Count >= 2)
                 {
                     Vector3 translation = gridManager.VecToScreen(new Vector3(transformationData.parameters[0], transformationData.parameters[1], 0));
-                    Debug.Log($"Applying translation: {translation}");
                     translation = inverse ? -translation : translation;
                     targetObject.transform.position += translation;
                 }
@@ -154,7 +153,7 @@ public class GeometryManager : MonoBehaviour
                 }
                 break;
 
-            case TransformationType.Scaling:
+            case TransformationType.Scaling: // TODO test this
                 if (transformationData.parameters.Count >= 2)
                 {
                     float x = transformationData.parameters[0];
@@ -164,7 +163,46 @@ public class GeometryManager : MonoBehaviour
                 }
                 break;
 
-            // TODO Handle other transformation types like Shearing, Custom, Trajectory, etc.
+            case TransformationType.Shearing: // TODO
+                if (transformationData.parameters.Count >= 2)
+                {
+                    float shx = transformationData.parameters[0];
+                    float shy = transformationData.parameters[1];
+                    Vector2 shear = inverse ? new Vector2(-shx, -shy) : new Vector2(shx, shy);
+                    // TODO Apply shearing logic here (Unity does not have built-in shear transform)
+                }
+                break;
+
+            case TransformationType.Custom:
+                //TODO implement custom matrix transformations
+                if (transformationData.parameters.Count >= 4)
+                {
+                    float a = transformationData.parameters[0];
+                    float b = transformationData.parameters[1];
+                    float c = transformationData.parameters[2];
+                    float d = transformationData.parameters[3];
+                    // TODO Apply custom matrix transformation logic here
+                }
+                break;
+
+            case TransformationType.Trajectory:
+                if (transformationData.trajectoryData == null)
+                {
+                    Debug.LogWarning("Trajectory data is missing.");
+                    return;
+                }
+
+                Debug.Log("Starting trajectory animation for object: " + targetObject.name);
+
+                StartCoroutine(AnimateObjectAlongTrajectory(targetObject, transformationData.trajectoryData,
+                    onComplete: () =>
+                    {
+                        Debug.Log("Trajectory animation completed.");
+                    }));
+                break;
+
+            // TODO Handle other transformation types?
+
 
             default:
                 Debug.LogWarning($"Transformation type {transformationData.type} is not implemented yet.");
@@ -259,4 +297,36 @@ public class GeometryManager : MonoBehaviour
     }
 
     // TODO: Add methods to clear the grid, add geometry objects, plot functions, etc.
+
+    private IEnumerator AnimateObjectAlongTrajectory(GameObject obj, FunctionData trajectoryData,
+    Action onComplete = null)
+    {
+        Debug.Log($"Animating object {obj.name} along trajectory: {trajectoryData.expression}");
+        float step = 0.1f;
+        float delay = 0.05f;
+
+        Vector3 startPosition = gridManager.ScreenToPos(obj.transform.position);
+        float x = startPosition.x;
+        Vector3 previousPos = startPosition;
+
+        while (x <= trajectoryData.domainEnd)
+        {
+            float y = SimpleFunctionParser.Evaluate(trajectoryData.expression, x);
+            Vector3 localPos = new Vector3(x, y, startPosition.z);
+            obj.transform.position = gridManager.PosToScreen(localPos);
+
+            Vector3 direction = localPos - previousPos;
+            if (direction.magnitude > 0.001f)
+            {
+                obj.transform.up = direction;
+            }
+
+            previousPos = localPos;
+            x += step;
+            yield return new WaitForSeconds(delay);
+        }
+
+        onComplete?.Invoke();
+    }
+
 }

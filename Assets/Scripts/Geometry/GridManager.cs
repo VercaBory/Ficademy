@@ -57,6 +57,16 @@ public class GridManager : MonoBehaviour
         return new Vector3(worldPos.x, worldPos.y, 0) * cellSize + gridShiftedOrigin;
     }
 
+    public Vector2 ScreenToPos(Vector3 screenPos)
+    {
+        UpdateOrigin();
+        Vector2 localPos = (screenPos - gridShiftedOrigin) / cellSize;
+        return new Vector2(
+            Vector2.Dot(localPos, basisVectorX),
+            Vector2.Dot(localPos, basisVectorY)
+        );
+    }
+
     public Vector3 VecToScreen(Vector3 gridVec)
     {
         UpdateOrigin();
