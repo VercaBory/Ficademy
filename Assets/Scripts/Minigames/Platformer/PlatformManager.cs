@@ -32,7 +32,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
 
     public float correctAnswerDelay = 0.5f;
     public float wrongAnswerDelay = 1.5f;
-    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 2/platformer-dummy.json"; // TODO smazat
+    private string jsonFileName = "";
     private List<PlatformerData.Step> steps = new();
     private int currentQuestionIndex = 0;
 

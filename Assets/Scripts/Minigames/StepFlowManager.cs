@@ -19,7 +19,6 @@ public class StepFlowManager : MonoBehaviour
     public GameObject verticalAnswerPanelPrefab;
     public GameObject matchPairsPrefab;
     public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
-    public GameObject continueButtonPrefab; // TODO smazat a pouzivat navigationPanel
     public GameObject functionGraphPrefab;
     public GameObject geometryPrefab; // has RectTransform
 
