@@ -252,7 +252,7 @@ public class StepFlowManager : MonoBehaviour
         var matchUI = panel.GetComponentInChildren<PairMatching>();
         matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
-            AddMessage("All pairs matched!", "assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
+            //AddMessage("All pairs matched!", "assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
             NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
             {
                 awaitingResponse = false;

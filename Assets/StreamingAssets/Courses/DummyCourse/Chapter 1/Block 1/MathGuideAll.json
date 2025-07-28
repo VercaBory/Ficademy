@@ -1,0 +1,436 @@
+[
+    {
+        "speaker": "teacher",
+        "message": "Hi there! Let's dive into some math. Today, we’re going to explore addition and subtraction within 20.",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "teacher",
+        "message": "Addition means putting numbers together to make a bigger number. For example, if you have 7 apples and get 5 more, how many do you have?",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "id": "0",
+                    "text": "10",
+                    "imagePath": "",
+                    "isCorrect": false,
+                    "feedback": "Not quite. Try adding 7 and 5 again."
+                },
+                {
+                    "id": "1",
+                    "text": "12",
+                    "imagePath": "",
+                    "isCorrect": true,
+                    "feedback": "That’s right! 7 + 5 equals 12."
+                },
+                {
+                    "id": "2",
+                    "text": "11",
+                    "imagePath": "",
+                    "isCorrect": false,
+                    "feedback": "That's not right. Remember to add both numbers."
+                },
+                {
+                    "id": "3",
+                    "text": "13",
+                    "imagePath": "",
+                    "isCorrect": false,
+                    "feedback": "No, that's too high. Try again."
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "assistant",
+        "message": "Let’s review some quick facts with flashcards.",
+        "interaction": "Flashcards",
+        "flashcards": [
+            {
+                "frontText": "What is 9 + 6?",
+                "backText": "15"
+            },
+            {
+                "frontText": "What is 14 - 5?",
+                "backText": "9"
+            },
+            {
+                "frontText": "What is 8 + 4?",
+                "backText": "12"
+            }
+        ]
+    },
+    {
+        "speaker": "assistant",
+        "message": "Nice work! Let’s try a true or false question.",
+        "interaction": "None"
+    },
+    {
+        "speaker": "assistant",
+        "message": "True or False: 13 - 6 = 8.",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "text": "True",
+                    "isCorrect": false
+                },
+                {
+                    "text": "False",
+                    "isCorrect": true
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "assistant",
+        "message": "That’s correct! 13 - 6 equals 7, not 8.",
+        "interaction": "None"
+    },
+    {
+        "speaker": "teacher",
+        "message": "Now, match these pairs together",
+        "interaction": "Pairing",
+        "pairs": [
+            {
+                "id": 0,
+                "left": "4+15",
+                "right": "19"
+            },
+            {
+                "id": 1,
+                "left": "6-5",
+                "right": "1"
+            },
+            {
+                "id": 2,
+                "left": "8+7",
+                "right": "15"
+            },
+            {
+                "id": 3,
+                "left": "8-6",
+                "right": "2"
+            }
+        ]
+    },
+    {
+        "speaker": "teacher",
+        "message": "Let’s finish with a yes or no question.",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "teacher",
+        "message": "Is 18 greater than 15?",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "text": "yes",
+                    "isCorrect": true
+                },
+                {
+                    "text": "no",
+                    "isCorrect": false
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "teacher",
+        "message": "Great job today! Keep practicing and math will become even easier.",
+        "interaction": "None"
+    },
+    {
+        "speaker": "teacher",
+        "message": "Test: table manager with highlighted cells",
+        "contentType": "Table",
+        "interaction": "Continue",
+        "table": {
+            "header": [
+                "Column 1",
+                "Column 2",
+                "Column 3"
+            ],
+            "data": [
+                [
+                    "one",
+                    "two",
+                    "three"
+                ],
+                [
+                    "eleven",
+                    "twelve",
+                    "thirteen"
+                ],
+                [
+                    "twenty one",
+                    "twenty two",
+                    "twenty three"
+                ]
+            ],
+            "tableType": "Table",
+            "highlightedCells": [
+                2,
+                6,
+                7
+            ]
+        }
+    },
+    {
+        "speaker": "teacher",
+        "message": "Test: table manager with matrix",
+        "contentType": "Table",
+        "interaction": "Continue",
+        "table": {
+            "data": [
+                [
+                    "5",
+                    "6",
+                    "45896"
+                ],
+                [
+                    "25.44",
+                    "-45.5",
+                    "0"
+                ],
+                [
+                    "1.4",
+                    "sqrt(4)",
+                    "6.3"
+                ]
+            ],
+            "tableType": "AugmentedMatrix",
+            "augmentedColumnsCount": 1
+        }
+    },
+    {
+        "speaker": "teacher",
+        "message": "First, let's look at a simple function: f(x) = x^2 + 3x + 2. This is a quadratic function.",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "geometry": {
+            "isNewScene": true,
+            "properties": {
+                "origin": [
+                    0,
+                    0
+                ],
+                "showGridLines": true,
+                "showAxes": true,
+                "showNumbers": true,
+                "basisVectors": [
+                    [
+                        1,
+                        0
+                    ],
+                    [
+                        0,
+                        1
+                    ]
+                ],
+                "gridBounds": {
+                    "x": -5.0,
+                    "y": 5.0,
+                    "z": -5.0,
+                    "w": 5.0
+                }
+            },
+            "geometryObjects": {
+                "Add": [
+                    {
+                        "id": "f",
+                        "objectType": "Function",
+                        "functionData": {
+                            "expression": "x^2 + 3x + 2",
+                            "usage": "Plot2D",
+                            "label": "f(x)"
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "speaker": "teacher",
+        "message": "And this function: f(x) = -x^2 + 3x + 2 is also a quadratic function.",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {
+                "Add": [
+                    {
+                        "id": "f",
+                        "objectType": "Function",
+                        "functionData": {
+                            "expression": "-x^2 + 3x + 2",
+                            "usage": "Plot2D",
+                            "label": "f(x)"
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "speaker": "teacher",
+        "message": "Now choose which of the following functions is also quadratic.",
+        "contentType": "Geometry",
+        "geometry": {
+            "isNewScene": true,
+            "properties": {},
+            "geometryObjects": {}
+        },
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "randomizeAnswers": false,
+            "answers": [
+                {
+                    "id": "a0",
+                    "text": "y = 1",
+                    "isCorrect": false,
+                    "feedback": "No no, this is a constant function.",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "g",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "1",
+                                            "usage": "Plot2D",
+                                            "label": "g"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "h"
+                                    },
+                                    {
+                                        "id": "i"
+                                    },
+                                    {
+                                        "id": "j"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "a1",
+                    "text": "y = 2x - 1",
+                    "isCorrect": false,
+                    "feedback": "No no, this is a linear function.",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "h",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "2x - 1",
+                                            "usage": "Plot2D",
+                                            "label": "h"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "g"
+                                    },
+                                    {
+                                        "id": "i"
+                                    },
+                                    {
+                                        "id": "j"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "a2",
+                    "text": "y = x² - 2",
+                    "isCorrect": true,
+                    "feedback": "Well Done!",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "i",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "x^2 - 2",
+                                            "usage": "Plot2D",
+                                            "label": "i"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "g"
+                                    },
+                                    {
+                                        "id": "h"
+                                    },
+                                    {
+                                        "id": "j"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "a3",
+                    "text": "y = exp(2) - 5",
+                    "isCorrect": false,
+                    "feedback": "No no, this is an exponential function.",
+                    "action": {
+                        "actionType": "Geometric",
+                        "geometricData": {
+                            "isNewScene": false,
+                            "geometryObjects": {
+                                "Add": [
+                                    {
+                                        "id": "j",
+                                        "objectType": "Function",
+                                        "functionData": {
+                                            "expression": "exp(2) - 5",
+                                            "usage": "Plot2D",
+                                            "label": "j"
+                                        }
+                                    }
+                                ],
+                                "Remove": [
+                                    {
+                                        "id": "g"
+                                    },
+                                    {
+                                        "id": "h"
+                                    },
+                                    {
+                                        "id": "i"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+]

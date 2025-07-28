@@ -233,6 +233,7 @@ public class GeometryManager : MonoBehaviour
                     break;
 
                 case GeometryObjectType.Image:
+                    Debug.LogWarning("Image plotting is not implemented yet.");
                     //TODO gameObject = objectPlacer.PlaceImage(this.geometryPanel.gameObject, obj.imageData);
                     break;
 
@@ -240,14 +241,17 @@ public class GeometryManager : MonoBehaviour
                     var start = new Vector2(obj.vectorData.pointA[0], obj.vectorData.pointA[1]);
                     var end = new Vector2(obj.vectorData.pointB[0], obj.vectorData.pointB[1]);
                     gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
+                    Debug.LogWarning("Vector arrowhead plotting is not implemented yet.");
                     // TODO plot vector arrowhead
                     break;
 
                 case GeometryObjectType.Circle:
+                    Debug.LogWarning("Circle plotting is not implemented yet.");
                     // TODO gameObject = objectPlacer.PlaceCircle(this.geometryPanel.gameObject, obj.circleData);
                     break;
 
                 case GeometryObjectType.Polygon:
+                    Debug.LogWarning("Polygon plotting is not implemented yet.");
                     //TODO gameObject = objectPlacer.PlacePolygon(this.geometryPanel.gameObject, obj.polygonData);
                     break;
 

@@ -1,0 +1,258 @@
+[
+    {
+        "speaker": "Teacher",
+        "message": "In computer graphics, it's crucial to distinguish between points and vectors.",
+        "contentType": "OnlyText",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "Teacher",
+        "message": "Points describe location. Vectors describe direction and magnitude (displacement).",
+        "contentType": "OnlyText",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "Teacher",
+        "message": "Here is a point A and a point B. The arrow between them is a vector.",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "geometry": {
+            "isNewScene": true,
+            "geometryObjects": {
+                "Add": [
+                    {
+                        "id": "A",
+                        "objectType": "Point",
+                        "pointData": {
+                            "position": [
+                                1,
+                                1
+                            ],
+                            "label": "A"
+                        }
+                    },
+                    {
+                        "id": "B",
+                        "objectType": "Point",
+                        "pointData": {
+                            "position": [
+                                4,
+                                3
+                            ],
+                            "label": "B"
+                        }
+                    },
+                    {
+                        "id": "v",
+                        "objectType": "Vector",
+                        "vectorData": {
+                            "start": [
+                                1,
+                                1
+                            ],
+                            "end": [
+                                4,
+                                3
+                            ],
+                            "label": "v"
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "speaker": "Teacher",
+        "message": "The vector v = B - A points from A to B. It's not a position, it's a direction.",
+        "contentType": "OnlyText",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "Teacher",
+        "message": "Now let’s check your understanding. Which of these represents a position?",
+        "contentType": "OnlyText",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "id": "a",
+                    "text": "(2, 5)",
+                    "isCorrect": true
+                },
+                {
+                    "id": "b",
+                    "text": "(−1, 0) → (2, 5)",
+                    "isCorrect": false
+                },
+                {
+                    "id": "c",
+                    "text": "(3, 4) − (1, 1)",
+                    "isCorrect": false
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "Teacher",
+        "message": "Great. And now – which of these is a vector?",
+        "contentType": "OnlyText",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "id": "a",
+                    "text": "(4, 4)",
+                    "isCorrect": false
+                },
+                {
+                    "id": "b",
+                    "text": "→AB",
+                    "isCorrect": true
+                },
+                {
+                    "id": "c",
+                    "text": "(0, 0)",
+                    "isCorrect": false
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "Teacher",
+        "message": "Let’s match the object to its role.",
+        "contentType": "OnlyText",
+        "interaction": "Pairing",
+        "pairs": [
+            {
+                "left": "Point",
+                "right": "Location in space"
+            },
+            {
+                "left": "Vector",
+                "right": "Displacement or direction"
+            },
+            {
+                "left": "(3, 1)",
+                "right": "Point coordinates"
+            },
+            {
+                "left": "[2, -1]",
+                "right": "Vector components"
+            }
+        ]
+    },
+    {
+        "speaker": "Teacher",
+        "message": "Important: adding vectors makes sense, but adding points doesn’t!",
+        "contentType": "OnlyText",
+        "interaction": "Continue"
+    },
+    {
+        "speaker": "Teacher",
+        "message": "Try this: Which operation is valid?",
+        "contentType": "OnlyText",
+        "interaction": "MultipleChoice",
+        "multipleChoice": {
+            "answers": [
+                {
+                    "id": "a",
+                    "text": "Point + Point",
+                    "isCorrect": false,
+                    "feedback": "Doesn't make geometric sense!"
+                },
+                {
+                    "id": "b",
+                    "text": "Point + Vector",
+                    "isCorrect": true,
+                    "feedback": "Correct – this moves a point!"
+                },
+                {
+                    "id": "c",
+                    "text": "Vector − Point",
+                    "isCorrect": false,
+                    "feedback": "Nope, that’s not valid."
+                }
+            ]
+        }
+    },
+    {
+        "speaker": "Teacher",
+        "message": "Flashcards: Identify whether it’s a point or a vector.",
+        "contentType": "OnlyText",
+        "interaction": "Flashcards",
+        "flashcards": [
+            {
+                "frontText": "(0, 0)",
+                "backText": "Point"
+            },
+            {
+                "frontText": "→AB",
+                "backText": "Vector"
+            },
+            {
+                "frontText": "[2, 1]",
+                "backText": "Vector"
+            },
+            {
+                "frontText": "(3, 5)",
+                "backText": "Point"
+            }
+        ]
+    },
+    {
+        "speaker": "Teacher",
+        "message": "Let's reinforce with geometry: This red point is moved by a vector. Watch the animation.",
+        "contentType": "Geometry",
+        "interaction": "Continue",
+        "geometry": {
+            "isNewScene": false,
+            "geometryObjects": {
+                "Add": [
+                    {
+                        "id": "MovePoint",
+                        "objectType": "Point",
+                        "pointData": {
+                            "position": [
+                                2,
+                                2
+                            ],
+                            "label": "Start"
+                        }
+                    },
+                    {
+                        "id": "MoveVector",
+                        "objectType": "Arrow",
+                        "arrowData": {
+                            "start": [
+                                2,
+                                2
+                            ],
+                            "end": [
+                                5,
+                                4
+                            ],
+                            "label": "v"
+                        }
+                    },
+                    {
+                        "id": "EndPoint",
+                        "objectType": "Point",
+                        "pointData": {
+                            "position": [
+                                5,
+                                4
+                            ],
+                            "label": "End"
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "speaker": "Teacher",
+        "message": "So remember: Points tell you where something is. Vectors tell you how to move it.",
+        "contentType": "OnlyText",
+        "interaction": "Continue"
+    }
+]
