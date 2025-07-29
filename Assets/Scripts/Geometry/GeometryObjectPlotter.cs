@@ -29,7 +29,7 @@ public class GeometryObjectPlotter : MonoBehaviour
         float diameter = 2 * radius * cellSize;
         //circle.transform.localScale = new Vector3(diameter, diameter, 1);
         RectTransform rt = circle.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(diameter, diameter); // Set width and height based on cell size
+        rt.sizeDelta = new Vector2(diameter, diameter); // Set width and height based on cell size*/
         SetColor(circle, color); // TODO fix this
         return circle;
     }
