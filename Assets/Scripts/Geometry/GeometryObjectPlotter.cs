@@ -30,7 +30,24 @@ public class GeometryObjectPlotter : MonoBehaviour
         //circle.transform.localScale = new Vector3(diameter, diameter, 1);
         RectTransform rt = circle.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(diameter, diameter); // Set width and height based on cell size*/
-        SetColor(circle, color); // TODO fix this
+
+        // Find the child GameObject named "Rectangle" inside the circle prefab
+        GameObject circleImage = circle.transform.Find("Rectangle")?.gameObject;
+        if (circleImage == null)
+        {
+            Debug.LogWarning("Child GameObject 'Rectangle' not found in circle prefab.");
+        }
+        if (!filled)
+        {
+            SetColor(circleImage, new Color(color.r, color.g, color.b, 0.0f)); // transparent color
+            SetStroke(circleImage, color, 4f); // Set stroke color and width
+        }
+        else
+        {
+            SetColor(circleImage, color); // TODO fix this
+            SetStroke(circleImage, color, 0f); // No stroke for filled circle
+        }
+
         return circle;
     }
 
@@ -56,7 +73,26 @@ public class GeometryObjectPlotter : MonoBehaviour
         var figmaImage = gameObject.GetComponentInChildren<UnityFigmaBridge.Runtime.UI.FigmaImage>(); // TODO pro point ani circle to nefunguje, protoze to obarvuje rodice ale nedostane se to az ke skutecne objectu point
         if (figmaImage != null)
         {
+            Debug.Log("Current color: " + figmaImage.FillColor);
             figmaImage.FillColor = color;
+        }
+        else
+        {
+            Debug.LogWarning("FigmaImage component not found on " + gameObject.name + ". Color setting might not work as expected.");
+        }
+    }
+
+    private void SetStroke(GameObject gameObject, Color color, float thickness)
+    {
+        var figmaImage = gameObject.GetComponentInChildren<UnityFigmaBridge.Runtime.UI.FigmaImage>();
+        if (figmaImage != null)
+        {
+            figmaImage.StrokeColor = color;
+            figmaImage.StrokeWidth = thickness;
+        }
+        else
+        {
+            Debug.LogWarning("FigmaImage component not found on " + gameObject.name + ". Stroke setting might not work as expected.");
         }
     }
 
