@@ -113,6 +113,7 @@ public class CircleData
     public List<float> center;
     public float radius = 1f;
     public bool filled = true;
+    public Color color = Color.blue;
 }
 
 [System.Serializable]

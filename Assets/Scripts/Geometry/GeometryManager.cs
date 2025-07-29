@@ -246,8 +246,8 @@ public class GeometryManager : MonoBehaviour
                     break;
 
                 case GeometryObjectType.Circle:
-                    Debug.LogWarning("Circle plotting is not implemented yet.");
-                    // TODO gameObject = objectPlacer.PlaceCircle(this.geometryPanel.gameObject, obj.circleData);
+                    var center = new Vector2(obj.circleData.center[0], obj.circleData.center[1]);
+                    gameObject = objectPlotter.PlotCircle(this.geometryPanel.gameObject, center, obj.circleData.radius, obj.circleData.color, obj.circleData.filled);
                     break;
 
                 case GeometryObjectType.Polygon:

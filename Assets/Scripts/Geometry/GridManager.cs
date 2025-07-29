@@ -32,6 +32,23 @@ public class GridManager : MonoBehaviour
         UpdateOrigin();
     }
 
+    public void SetGridSize(float minX, float maxX, float minY, float maxY)
+    {
+        this.minX = minX;
+        this.maxX = maxX;
+        this.minY = minY;
+        this.maxY = maxY;
+        UpdateCellSize();
+        UpdateOrigin();
+    }
+
+    public void SetBasisVectors(Vector2 basisX, Vector2 basisY)
+    {
+        this.basisVectorX = basisX.normalized;
+        this.basisVectorY = basisY.normalized;
+        UpdateCellSize();
+        UpdateOrigin();
+    }
     private void UpdateCellSize()
     {
         float gridWidth = maxX - minX;
@@ -41,6 +58,10 @@ public class GridManager : MonoBehaviour
         cellSize = Mathf.Min(cellSizeX, cellSizeY);
     }
 
+    public float GetCellSize()
+    {
+        return cellSize;
+    }
     private void UpdateOrigin()
     {
         float gridWidth = maxX - minX;

@@ -35,3 +35,4 @@ public class ExternalLink
     public string url;
     public string label; // display name
 }
+

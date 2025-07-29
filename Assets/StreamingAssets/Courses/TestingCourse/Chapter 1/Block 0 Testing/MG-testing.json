@@ -2,6 +2,56 @@
     "title": "Testing File",
     "steps": [
         {
+            "speaker": "teacher",
+            "message": "testing",
+            "interaction": "Continue",
+            "contentType": "Geometry",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "origin": [
+                        0,
+                        0
+                    ],
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "basisVectors": [
+                        [
+                            1,
+                            0
+                        ],
+                        [
+                            0,
+                            1
+                        ]
+                    ],
+                    "gridBounds": {
+                        "x": -5.0,
+                        "y": 5.0,
+                        "z": -5.0,
+                        "w": 5.0
+                    }
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "circle",
+                            "objectType": "Circle",
+                            "circleData": {
+                                "center": [
+                                    2,
+                                    1
+                                ],
+                                "radius": 3,
+                                "filled": true
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
             "speaker": "assistant",
             "message": "testing",
             "contentType": "Geometry",
