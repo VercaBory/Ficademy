@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 
+[System.Serializable]
 public class PlaneLandingData
 {
     /*[System.Serializable]
@@ -11,8 +12,10 @@ public class PlaneLandingData
         public FinalFeedback final_feedback;
     }*/
 
-    // TODO wrapper around steps and then some metadata
-    public List<Step> steps; // list of steps in the guide
+    public string title;
+    public string description;
+    public string pathToSources; // Folder where images, videos etc. are stored // TODO implement this
+    public List<Step> steps;
 
 
 }

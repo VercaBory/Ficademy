@@ -1,303 +1,306 @@
-[
-    {
-        "speaker": "teacher",
-        "message": "In mathematics, we often describe sets of points in different ways.",
-        "contentType": "OnlyText",
-        "interaction": "Continue"
-    },
-    {
-        "speaker": "teacher",
-        "message": "Sometimes we state a rule that all points must follow — that's called implicit definition.",
-        "contentType": "OnlyText",
-        "interaction": "Continue"
-    },
-    {
-        "speaker": "assistant",
-        "message": "It’s like saying ‘you are an adult if you're over 18.’",
-        "contentType": "OnlyText",
-        "interaction": "Continue"
-    },
-    {
-        "speaker": "teacher",
-        "message": "Or with point set, we can say that all points that satisfy the equation x² + y² = 1 form a circle.",
-        "contentType": "OnlyText",
-        "interaction": "Continue"
-    },
-    {
-        "speaker": "teacher",
-        "message": "x - y + 2 = 0 is an implicit definition of a ____.",
-        "contentType": "OnlyText",
-        "interaction": "MultipleChoice",
-        "multipleChoice": {
-            "answers": [
-                {
-                    "text": "parabola",
-                    "isCorrect": false
-                },
-                {
-                    "text": "hyperbola",
-                    "isCorrect": false
-                },
-                {
-                    "text": "line",
-                    "isCorrect": true
-                },
-                {
-                    "text": "point",
-                    "isCorrect": false
-                }
-            ]
-        }
-    },
-    {
-        "speaker": "teacher",
-        "message": "Match explicit point sets with their descriptions",
-        "contentType": "OnlyText",
-        "interaction": "Pairing",
-        "pairs": [
-            {
-                "id": 0,
-                "left": "x+2y-3=0",
-                "right": "line"
-            },
-            {
-                "id": 1,
-                "left": "x² + y² = 5",
-                "right": "circle"
-            },
-            {
-                "id": 2,
-                "left": "x² - y² = 4",
-                "right": "hyperbola"
-            },
-            {
-                "id": 3,
-                "left": "x² - 4y = 0",
-                "right": "parabola"
-            }
-        ]
-    },
-    {
-        "speaker": "teacher",
-        "message": "Now let’s take a look if we can find the right definition for this line:",
-        "interaction": "Continue",
-        "contentType": "Geometry",
-        "geometry": {
-            "isNewScene": true,
-            "properties": {
-                "origin": [
-                    0,
-                    0
-                ],
-                "showGridLines": true,
-                "showAxes": true,
-                "showNumbers": true,
-                "gridBounds": {
-                    "x": -5,
-                    "y": 5,
-                    "z": -5,
-                    "w": 5
-                }
-            },
-            "geometryObjects": {
-                "Add": [
+{
+    "title": "Implicit Definition of Point Set",
+    "steps": [
+        {
+            "speaker": "teacher",
+            "message": "In mathematics, we often describe sets of points in different ways.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "Sometimes we state a rule that all points must follow — that's called implicit definition.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "assistant",
+            "message": "It’s like saying ‘you are an adult if you're over 18.’",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "Or with point set, we can say that all points that satisfy the equation x² + y² = 1 form a circle.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "x - y + 2 = 0 is an implicit definition of a ____.",
+            "contentType": "OnlyText",
+            "interaction": "MultipleChoice",
+            "multipleChoice": {
+                "answers": [
                     {
-                        "id": "line1",
-                        "objectType": "Function",
-                        "functionData": {
-                            "expression": "-0.5x + 1.5",
-                            "label": "x + 2y - 3 = 0"
-                        }
+                        "text": "parabola",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "hyperbola",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "line",
+                        "isCorrect": true
+                    },
+                    {
+                        "text": "point",
+                        "isCorrect": false
                     }
                 ]
             }
-        }
-    },
-    {
-        "speaker": "teacher",
-        "message": "We know the implicit definition doesn’t tell us where to start, or how to move — it just says: if (x, y) satisfies this, then it's on the line.",
-        "contentType": "Geometry",
-        "interaction": "Continue",
-        "geometry": {
-            "isNewScene": false,
-            "geometryObjects": {}
-        }
-    },
-    {
-        "speaker": "teacher",
-        "message": "Does point A = [3, 2] lay on the line x+2y-3=0?",
-        "interaction": "MultipleChoice",
-        "contentType": "Geometry",
-        "geometry": {
-            "isNewScene": false,
-            "geometryObjects": {}
         },
-        "multipleChoice": {
-            "answers": [
+        {
+            "speaker": "teacher",
+            "message": "Match explicit point sets with their descriptions",
+            "contentType": "OnlyText",
+            "interaction": "Pairing",
+            "pairs": [
                 {
-                    "text": "Yes",
-                    "isCorrect": false,
-                    "feedback": "No, because 3 + 2×2 = 7, and 7 ≠ 3."
+                    "id": 0,
+                    "left": "x+2y-3=0",
+                    "right": "line"
                 },
                 {
-                    "text": "No",
-                    "isCorrect": true,
-                    "feedback": "Correct! This point doesn’t satisfy the equation.",
-                    "action": {
-                        "actionType": "Geometric",
-                        "geometricData": {
-                            "isNewScene": false,
-                            "geometryObjects": {
-                                "Add": [
-                                    {
-                                        "id": "ptB",
-                                        "objectType": "Point",
-                                        "pointData": {
-                                            "position": [
-                                                5,
-                                                1
-                                            ],
-                                            "label": "B"
+                    "id": 1,
+                    "left": "x² + y² = 5",
+                    "right": "circle"
+                },
+                {
+                    "id": 2,
+                    "left": "x² - y² = 4",
+                    "right": "hyperbola"
+                },
+                {
+                    "id": 3,
+                    "left": "x² - 4y = 0",
+                    "right": "parabola"
+                }
+            ]
+        },
+        {
+            "speaker": "teacher",
+            "message": "Now let’s take a look if we can find the right definition for this line:",
+            "interaction": "Continue",
+            "contentType": "Geometry",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "origin": [
+                        0,
+                        0
+                    ],
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "gridBounds": {
+                        "x": -5,
+                        "y": 5,
+                        "z": -5,
+                        "w": 5
+                    }
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "line1",
+                            "objectType": "Function",
+                            "functionData": {
+                                "expression": "-0.5x + 1.5",
+                                "label": "x + 2y - 3 = 0"
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "We know the implicit definition doesn’t tell us where to start, or how to move — it just says: if (x, y) satisfies this, then it's on the line.",
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": false,
+                "geometryObjects": {}
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "Does point A = [3, 2] lay on the line x+2y-3=0?",
+            "interaction": "MultipleChoice",
+            "contentType": "Geometry",
+            "geometry": {
+                "isNewScene": false,
+                "geometryObjects": {}
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "Yes",
+                        "isCorrect": false,
+                        "feedback": "No, because 3 + 2×2 = 7, and 7 ≠ 3."
+                    },
+                    {
+                        "text": "No",
+                        "isCorrect": true,
+                        "feedback": "Correct! This point doesn’t satisfy the equation.",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Add": [
+                                        {
+                                            "id": "ptB",
+                                            "objectType": "Point",
+                                            "pointData": {
+                                                "position": [
+                                                    5,
+                                                    1
+                                                ],
+                                                "label": "B"
+                                            }
                                         }
-                                    }
-                                ]
+                                    ]
+                                }
                             }
                         }
                     }
-                }
-            ]
-        }
-    },
-    {
-        "speaker": "teacher",
-        "message": "Does point B = [5, -1] lay on the line x+2y-3=0?",
-        "interaction": "MultipleChoice",
-        "contentType": "Geometry",
-        "geometry": {
-            "isNewScene": false,
-            "geometryObjects": {}
+                ]
+            }
         },
-        "multipleChoice": {
-            "answers": [
-                {
-                    "text": "Yes",
-                    "isCorrect": true,
-                    "feedback": "Well done! 5 - 2 - 3 = 0."
-                },
-                {
-                    "text": "No",
-                    "isCorrect": false,
-                    "feedback": "Not quite — this point actually *does* satisfy the equation."
-                }
-            ]
-        }
-    },
-    {
-        "speaker": "assistant",
-        "message": "Fun fact: Implicit definitions of point sets don’t have to be equations — inequalities work too!",
-        "contentType": "OnlyText",
-        "interaction": "Continue"
-    },
-    {
-        "speaker": "teacher",
-        "message": "For example: x² + y² ≤ 4 means all points inside or on the circle with radius 2.",
-        "interaction": "Continue",
-        "contentType": "Geometry",
-        "geometry": {
-            "isNewScene": true,
-            "properties": {
-                "origin": [
-                    0,
-                    0
-                ],
-                "showGridLines": true,
-                "showAxes": true,
-                "showNumbers": true,
-                "gridBounds": {
-                    "x": -3,
-                    "y": 3,
-                    "z": -3,
-                    "w": 3
-                }
+        {
+            "speaker": "teacher",
+            "message": "Does point B = [5, -1] lay on the line x+2y-3=0?",
+            "interaction": "MultipleChoice",
+            "contentType": "Geometry",
+            "geometry": {
+                "isNewScene": false,
+                "geometryObjects": {}
             },
-            "geometryObjects": {
-                "Add": [
+            "multipleChoice": {
+                "answers": [
                     {
-                        "id": "circleFill",
-                        "objectType": "Circle",
-                        "circleData": {
-                            "center": [
-                                0,
-                                0
-                            ],
-                            "radius": 2,
-                            "filled": true
-                        }
+                        "text": "Yes",
+                        "isCorrect": true,
+                        "feedback": "Well done! 5 - 2 - 3 = 0."
+                    },
+                    {
+                        "text": "No",
+                        "isCorrect": false,
+                        "feedback": "Not quite — this point actually *does* satisfy the equation."
                     }
                 ]
             }
-        }
-    },
-    {
-        "speaker": "teacher",
-        "message": "Does point [1,1] belong to the set defined by x² + y² ≤ 4?",
-        "contentType": "OnlyText",
-        "interaction": "MultipleChoice",
-        "multipleChoice": {
-            "answers": [
-                {
-                    "text": "Yes",
-                    "isCorrect": true,
-                    "feedback": "Yes, because 1² + 1² = 2 ≤ 4"
+        },
+        {
+            "speaker": "assistant",
+            "message": "Fun fact: Implicit definitions of point sets don’t have to be equations — inequalities work too!",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "For example: x² + y² ≤ 4 means all points inside or on the circle with radius 2.",
+            "interaction": "Continue",
+            "contentType": "Geometry",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "origin": [
+                        0,
+                        0
+                    ],
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "gridBounds": {
+                        "x": -3,
+                        "y": 3,
+                        "z": -3,
+                        "w": 3
+                    }
                 },
-                {
-                    "text": "No",
-                    "isCorrect": false,
-                    "feedback": "Actually, it does — 1² + 1² = 2, which is less than 4."
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "circleFill",
+                            "objectType": "Circle",
+                            "circleData": {
+                                "center": [
+                                    0,
+                                    0
+                                ],
+                                "radius": 2,
+                                "filled": true
+                            }
+                        }
+                    ]
                 }
-            ]
-        }
-    },
-    {
-        "speaker": "teacher",
-        "message": "Can you guess which equation generated each set?",
-        "contentType": "Image",
-        "interaction": "MultipleChoice",
-        "multipleChoice": {
-            "answers": [
-                {
-                    "text": "Left is ≤, Right is =",
-                    "isCorrect": false
-                },
-                {
-                    "text": "Left is =, Right is ≤",
-                    "isCorrect": true
-                },
-                {
-                    "text": "Both are =",
-                    "isCorrect": false
-                }
-            ]
-        }
-    },
-    {
-        "speaker": "assistant",
-        "message": "Let’s finish up with a short recap",
-        "contentType": "OnlyText",
-        "interaction": "Flashcards",
-        "flashcards": [
-            {
-                "frontText": "What is an implicit definition of a point set?",
-                "backText": "A condition (like an equation or inequality) that all points in the set satisfy"
-            },
-            {
-                "frontText": "How do you check if a point belongs to a set defined implicitly?",
-                "backText": "Substitute the point’s coordinates into the condition. If it satisfies it, the point belongs."
-            },
-            {
-                "frontText": "What kind of sets can be described implicitly?",
-                "backText": "Lines, curves, surfaces — even regions using equations or inequalities."
             }
-        ]
-    }
-]
+        },
+        {
+            "speaker": "teacher",
+            "message": "Does point [1,1] belong to the set defined by x² + y² ≤ 4?",
+            "contentType": "OnlyText",
+            "interaction": "MultipleChoice",
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "Yes",
+                        "isCorrect": true,
+                        "feedback": "Yes, because 1² + 1² = 2 ≤ 4"
+                    },
+                    {
+                        "text": "No",
+                        "isCorrect": false,
+                        "feedback": "Actually, it does — 1² + 1² = 2, which is less than 4."
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "Can you guess which equation generated each set?",
+            "contentType": "Image",
+            "interaction": "MultipleChoice",
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "Left is ≤, Right is =",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "Left is =, Right is ≤",
+                        "isCorrect": true
+                    },
+                    {
+                        "text": "Both are =",
+                        "isCorrect": false
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "assistant",
+            "message": "Let’s finish up with a short recap",
+            "contentType": "OnlyText",
+            "interaction": "Flashcards",
+            "flashcards": [
+                {
+                    "frontText": "What is an implicit definition of a point set?",
+                    "backText": "A condition (like an equation or inequality) that all points in the set satisfy"
+                },
+                {
+                    "frontText": "How do you check if a point belongs to a set defined implicitly?",
+                    "backText": "Substitute the point’s coordinates into the condition. If it satisfies it, the point belongs."
+                },
+                {
+                    "frontText": "What kind of sets can be described implicitly?",
+                    "backText": "Lines, curves, surfaces — even regions using equations or inequalities."
+                }
+            ]
+        }
+    ]
+}

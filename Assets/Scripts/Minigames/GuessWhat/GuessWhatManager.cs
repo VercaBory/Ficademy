@@ -33,7 +33,6 @@ public class GuessWhatManager : MonoBehaviour
 
     [Header("Term Selector")]
     public TermSelector termSelector;
-    private bool isRetrying = false;
 
     public void OnChangeAnswerClicked() => OnChangeMyAnswer(); // Asign to the button in the changeAnswerPanel
 
@@ -48,17 +47,18 @@ public class GuessWhatManager : MonoBehaviour
         //yesNoPanel.SetActive(false);
         changeAnswerPanel.SetActive(false);
         finishPanel.SetActive(false);
-        LoadQuestions();
+        LoadJson();
         termSelector.ShowTerms(terms);
     }
 
-    void LoadQuestions()
+    void LoadJson()
     {
         string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            terms = JsonConvert.DeserializeObject<List<GuessWhatData.TermData>>(json);
+            GuessWhatData jsonData = JsonConvert.DeserializeObject<GuessWhatData>(json);
+            terms = jsonData.terms;
         }
         else
         {

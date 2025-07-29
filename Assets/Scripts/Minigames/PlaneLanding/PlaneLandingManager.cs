@@ -18,23 +18,25 @@ public class PlaneLandingManager : MonoBehaviour
         {
             jsonFileName = LectureSessionManager.jsonToLoad;
         }
-        List<Step> steps = LoadJson();
+
+        PlaneLandingData jsonData = LoadJson();
+        List<Step> steps = jsonData.steps;
         Debug.Log("Loaded steps: " + steps.Count);
         stepFlowManager.Initialize(steps);
         stepFlowManager.StartStepFlow();
     }
 
-    List<Step> LoadJson()
+    PlaneLandingData LoadJson()
     {
         string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
         if (!File.Exists(path))
         {
             Debug.LogError("JSON not found: " + path);
-            return new List<Step>();
+            return new PlaneLandingData();
         }
 
         string json = File.ReadAllText(path);
-        return JsonConvert.DeserializeObject<List<Step>>(json);
+        return JsonConvert.DeserializeObject<PlaneLandingData>(json);
     }
 
 

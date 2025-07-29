@@ -44,7 +44,6 @@ public class StepFlowManager : MonoBehaviour
     public TableManager tableManager;
 
     [Header("Step Flow Settings")]
-    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
     private List<Step> steps;
     private int currentStep;
     private bool awaitingResponse;
@@ -72,20 +71,6 @@ public class StepFlowManager : MonoBehaviour
         }
         StartCoroutine(PlaySteps());
     }
-
-    /*void LoadJson()
-    {
-        string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
-        if (File.Exists(path))
-        {
-            string json = File.ReadAllText(path);
-            steps = JsonConvert.DeserializeObject<List<Step>>(json);
-        }
-        else
-        {
-            Debug.LogError("JSON not found: " + path);
-        }
-    }*/
 
     IEnumerator PlaySteps()
     {

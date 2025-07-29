@@ -1,0 +1,113 @@
+{
+    "description": "Testing File",
+    "steps": [
+        {
+            "type": "text",
+            "speaker": "teacher",
+            "message": "Welcome! Today we’re diving into quadratic functions. Ready?",
+            "interaction": "continue"
+        },
+        {
+            "type": "text",
+            "speaker": "teacher",
+            "message": "Quadratic functions have the standard form y = ax² + bx + c.",
+            "interaction": "continue"
+        },
+        {
+            "type": "text",
+            "speaker": "teacher",
+            "message": "Here’s an example of a quadratic function: x² + 4x + 3",
+            "interaction": "function",
+            "functionDefinition": "x^2 + 4x + 3"
+        },
+        {
+            "type": "text",
+            "speaker": "teacher",
+            "message": "What shape does a quadratic function graph usually have?",
+            "interaction": "MultipleChoice",
+            "options": [
+                "Line",
+                "Circle",
+                "Parabola",
+                "Hyperbola"
+            ],
+            "correctIndex": 2
+        },
+        {
+            "type": "text",
+            "speaker": "teacher",
+            "message": "Right! It’s a parabola. Now match each part with its meaning.",
+            "interaction": "match_pairs",
+            "pairs": [
+                {
+                    "left": "Vertex",
+                    "right": "Highest or lowest point of the parabola"
+                },
+                {
+                    "left": "Axis of Symmetry",
+                    "right": "Vertical line that splits the parabola evenly"
+                },
+                {
+                    "left": "Roots",
+                    "right": "Where the graph crosses the x-axis"
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "speaker": "teacher",
+            "message": "Let's test your understanding with some flashcards.",
+            "interaction": "flashcard",
+            "flashcards": [
+                {
+                    "frontText": "What is the standard form of a quadratic function?",
+                    "backText": "y = ax² + bx + c",
+                    "status": "New"
+                },
+                {
+                    "frontText": "What does 'a' control in the equation?",
+                    "backText": "The direction and width of the parabola",
+                    "status": "Unsure"
+                },
+                {
+                    "frontText": "What are the solutions of a quadratic function called?",
+                    "backText": "Roots or zeros",
+                    "status": "DontKnow"
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "speaker": "teacher",
+            "message": "Awesome! If a parabola opens upward, is the vertex a minimum?",
+            "interaction": "yesno",
+            "correctAnswer": "yes"
+        },
+        {
+            "type": "text",
+            "speaker": "teacher",
+            "message": "Try solving this quadratic function:",
+            "interaction": "function",
+            "functionDefinition": "x^2 - 5x + 6"
+        },
+        {
+            "type": "text",
+            "speaker": "teacher",
+            "message": "What are the roots of x² - 5x + 6 = 0?",
+            "interaction": "MultipleChoice",
+            "options": [
+                "x = 2 and x = 3",
+                "x = -2 and x = -3",
+                "x = 5 and x = 6",
+                "x = 1 and x = 6"
+            ],
+            "correctIndex": 0
+        },
+        {
+            "type": "text",
+            "speaker": "teacher",
+            "message": "You did great! Keep practicing and quadratics will become easy!",
+            "interaction": "continue"
+        }
+    ]
+}

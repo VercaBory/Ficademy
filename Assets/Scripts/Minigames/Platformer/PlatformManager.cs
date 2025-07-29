@@ -83,7 +83,8 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            steps = JsonConvert.DeserializeObject<List<PlatformerData.Step>>(json);
+            PlatformerData jsonData = JsonConvert.DeserializeObject<PlatformerData>(json);
+            steps = jsonData.steps;
         }
         else
         {

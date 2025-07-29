@@ -1,0 +1,52 @@
+{
+    "title": "Testing File",
+    "steps": [
+        {
+            "speaker": "assistant",
+            "message": "testing",
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "origin": [
+                        0,
+                        0
+                    ],
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "basisVectors": [
+                        [
+                            1,
+                            0
+                        ],
+                        [
+                            0,
+                            1
+                        ]
+                    ],
+                    "gridBounds": {
+                        "x": -5.0,
+                        "y": 5.0,
+                        "z": -5.0,
+                        "w": 5.0
+                    }
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "f",
+                            "objectType": "Function",
+                            "functionData": {
+                                "expression": "x^2 + 3x + 2",
+                                "usage": "Plot2D",
+                                "label": "f(x)"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

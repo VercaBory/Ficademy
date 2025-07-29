@@ -25,7 +25,7 @@ public class CelebrationEffect : MonoBehaviour
 
             // Animate flying outward
             Vector3 targetPos = spawnPos + randomDirection * spreadRadius;
-            float elapsed = 0f;
+            //float elapsed = 0f;
             float rotateSpeed = Random.Range(180f, 360f) * (Random.value > 0.5f ? 1 : -1);
 
             // Use coroutine inside coroutine for animation
