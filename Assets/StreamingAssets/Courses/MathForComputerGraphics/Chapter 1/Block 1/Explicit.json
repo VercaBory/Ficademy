@@ -1,4 +1,378 @@
 {
     "title": "Explicit Definition of Point Set",
-    "steps": []
+    "pathToSources": "Courses/MathForComputerGraphics/Chapter 1/Block 1/",
+    "steps": [
+        {
+            "speaker": "teacher",
+            "message": "Sometimes, we want to describe how to generate the points in a set. For that, we use an explicit definition.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "assistant",
+            "message": "Think of a vending machine: you put in a value (like x), and it gives you a result (like y).",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "For example, the typical definition of a quadratic function y = x² expresses y directly in terms of x. That’s an explicit rule — it tells us how to compute points by putting in x values.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "Let’s take a look at how explicit definition of a line helps us draw the points step by step.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "Fill in this table for the line y = x + 2. Start with x = -1.",
+            "contentType": "Table",
+            "interaction": "MultipleChoice",
+            "table": {
+                "header": [
+                    "x",
+                    "y"
+                ],
+                "data": [
+                    [
+                        "-1",
+                        ""
+                    ],
+                    [
+                        "2",
+                        ""
+                    ],
+                    [
+                        "4",
+                        ""
+                    ]
+                ],
+                "highlightedCells": [
+                    1
+                ]
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "0",
+                        "isCorrect": false,
+                        "feedback": "Check again. y = x + 2 when x = -1."
+                    },
+                    {
+                        "text": "1",
+                        "isCorrect": true,
+                        "feedback": "Correct! -1 + 2 = 1."
+                    },
+                    {
+                        "text": "2",
+                        "isCorrect": false
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "Now compute y when x = 2.",
+            "contentType": "Table",
+            "interaction": "MultipleChoice",
+            "table": {
+                "header": [
+                    "x",
+                    "y"
+                ],
+                "data": [
+                    [
+                        "-1",
+                        "1"
+                    ],
+                    [
+                        "2",
+                        ""
+                    ],
+                    [
+                        "4",
+                        ""
+                    ]
+                ],
+                "highlightedCells": [
+                    3
+                ]
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "4",
+                        "isCorrect": true,
+                        "feedback": "Yes! y = 2 + 2 = 4"
+                    },
+                    {
+                        "text": "5",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "1",
+                        "isCorrect": false
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "And now for x = 4.",
+            "contentType": "Table",
+            "interaction": "MultipleChoice",
+            "table": {
+                "header": [
+                    "x",
+                    "y"
+                ],
+                "data": [
+                    [
+                        "-1",
+                        "1"
+                    ],
+                    [
+                        "2",
+                        "4"
+                    ],
+                    [
+                        "4",
+                        ""
+                    ]
+                ],
+                "highlightedCells": [
+                    5
+                ]
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "6",
+                        "isCorrect": true,
+                        "feedback": "Exactly! y = 4 + 2 = 6"
+                    },
+                    {
+                        "text": "7",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "2",
+                        "isCorrect": false
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "Very well...",
+            "contentType": "Table",
+            "interaction": "Continue",
+            "table": {
+                "header": [
+                    "x",
+                    "y"
+                ],
+                "data": [
+                    [
+                        "-1",
+                        "1"
+                    ],
+                    [
+                        "2",
+                        "4"
+                    ],
+                    [
+                        "4",
+                        "6"
+                    ]
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "You’ve just plotted three points that lie on the line defined by y = x + 2.",
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "origin": [
+                        0,
+                        0
+                    ],
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "gridBounds": {
+                        "x": -1,
+                        "y": 9,
+                        "z": -1,
+                        "w": 9
+                    }
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "line",
+                            "objectType": "Function",
+                            "functionData": {
+                                "expression": "x + 2"
+                            }
+                        },
+                        {
+                            "id": "pt1",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    -1,
+                                    1
+                                ],
+                                "label": "A"
+                            }
+                        },
+                        {
+                            "id": "pt2",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    2,
+                                    4
+                                ],
+                                "label": "B"
+                            }
+                        },
+                        {
+                            "id": "pt1",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    -1,
+                                    1
+                                ],
+                                "label": "A"
+                            }
+                        },
+                        {
+                            "id": "pt2",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    2,
+                                    4
+                                ],
+                                "label": "B"
+                            }
+                        },
+                        {
+                            "id": "pt3",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    4,
+                                    6
+                                ],
+                                "label": "C"
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "We can generate as many points as we want this way — the rule gives us the whole set.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "Here’s another way to write an explicit definition using set notation:",
+            "contentType": "Latex",
+            "interaction": "Continue",
+            "latexDef": "S = \\{[x, x+2]\\,|\\,x \\in \\mathbb{R}\\}"
+        },
+        {
+            "speaker": "assistant",
+            "message": "This tells us: the set S contains all points of the form [x, x+2], for every real number x.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "assistant",
+            "message": "Explicit definitions are like a recipe — you feed it x, and it tells you exactly where the point goes.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "Let’s match some explicit definitions to what they describe",
+            "contentType": "OnlyText",
+            "interaction": "Pairing",
+            "pairs": [
+                {
+                    "id": 0,
+                    "left": "S = { ([, x²] }",
+                    "right": "Parabola"
+                },
+                {
+                    "id": 1,
+                    "left": "S = { [x, 3x + 1] }",
+                    "right": "Line"
+                },
+                {
+                    "id": 2,
+                    "left": "S = { [x, sin(x)] }",
+                    "right": "Wave"
+                },
+                {
+                    "id": 3,
+                    "left": "S = { (x, 1/x) }",
+                    "right": "Hyperbola"
+                }
+            ]
+        },
+        {
+            "speaker": "assistant",
+            "message": "Let’s finish up with a short recap",
+            "contentType": "OnlyText",
+            "interaction": "Flashcards",
+            "flashcards": [
+                {
+                    "frontText": "What is an explicit definition of a set of points?",
+                    "backText": "A rule that tells you exactly how to generate the points, often by expressing one coordinate in terms of the other(s)."
+                },
+                {
+                    "frontText": "Is this explicit definition? x² + y² = 1",
+                    "backText": "No"
+                },
+                {
+                    "frontText": "Is this explicit definition? ‘All points where x is 0, and y ranges from 1 to 5’",
+                    "backText": "Yes"
+                },
+                {
+                    "frontText": "An explicit rule tells me ___",
+                    "backText": "… how to generate each point in the set."
+                },
+                {
+                    "frontText": "Is this explicit definition? y = x²",
+                    "backText": "Yes"
+                },
+                {
+                    "frontText": "Is this explicit definition? S = {(1,2), (3,4), (5,6)}",
+                    "backText": "Yes"
+                },
+                {
+                    "frontText": "How does explicit definition differ from implicit?",
+                    "backText": "Explicit defines how to calculate points. Implicit defines a condition the points must satisfy."
+                },
+                {
+                    "frontText": "But… what happens when this recipe becomes too complicated?",
+                    "backText": "That’s where parametric definitions come into play. We’ll see that next."
+                }
+            ]
+        }
+    ]
 }

@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using TMPro;
 using System.IO;
 using Newtonsoft.Json;
+using System.Text.RegularExpressions;
 
 
 public class StepFlowManager : MonoBehaviour
@@ -23,7 +24,6 @@ public class StepFlowManager : MonoBehaviour
     public GameObject geometryPrefab; // has RectTransform
     public GameObject imagePanelPrefab;
     public GameObject composedActivityPanelPrefab; // stores the panel for content besides geometry (helps to instantiate multiple choice, yes/no, etc.)
-
     //public FlashCardsManager flashcardPrefab; // TODO tohle asi udelat jako object ve flashcardPrefab (identicky tomu jak je to u matchPairdPrefab)
 
 
@@ -147,6 +147,9 @@ public class StepFlowManager : MonoBehaviour
                 currentActivityPanel = messageContainer; // Reset
                 // Just a message, no interaction
                 //awaitingResponse = false;
+                break;
+            case ContentType.Latex:
+                InstantiateLatex(step);
                 break;
             case ContentType.Geometry:
                 HandleGeometry(step);
@@ -326,7 +329,9 @@ public class StepFlowManager : MonoBehaviour
             return;
         }
 
-        tableManager.Setup(step.table, messageContainer);
+        GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
+        currentActivityPanel = activityPanel.transform;
+        tableManager.Setup(step.table, activityPanel.transform);
     }
 
     void InstantiateImage(Step step)
@@ -348,11 +353,7 @@ public class StepFlowManager : MonoBehaviour
         string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources + step.imageData.imageName);
         if (File.Exists(imgPath))
         {
-            Debug.Log("Image file found: " + imgPath);
-            byte[] imgData = File.ReadAllBytes(imgPath);
-            Texture2D tex = new Texture2D(2, 2);
-            tex.LoadImage(imgData);
-            imageComponent.texture = tex;
+            SetImage(imageComponent, imgPath);
         }
         else
         {
@@ -361,6 +362,92 @@ public class StepFlowManager : MonoBehaviour
         }
 
     }
+
+    void SetImage(RawImage imageComponent, string imgPath)
+    {
+        Debug.Log("Image file found: " + imgPath);
+        byte[] imgData = File.ReadAllBytes(imgPath);
+        Texture2D tex = new Texture2D(2, 2);
+        tex.LoadImage(imgData);
+        imageComponent.texture = tex;
+
+        // Maintain aspect ratio and prevent upscaling
+        RectTransform rt = imageComponent.GetComponent<RectTransform>();
+        float aspect = (float)tex.width / tex.height;
+        float maxHeight = rt.rect.height;
+        float maxWidth = rt.rect.width;
+
+        float displayWidth = tex.width;
+        float displayHeight = tex.height;
+
+        // Only shrink if image is larger than the display area
+        if (tex.width > maxWidth || tex.height > maxHeight)
+        {
+            float widthRatio = maxWidth / tex.width;
+            float heightRatio = maxHeight / tex.height;
+            float scale = Mathf.Min(widthRatio, heightRatio);
+            displayWidth = tex.width * scale;
+            displayHeight = tex.height * scale;
+        }
+
+        Debug.Log($"Setting image size: {displayWidth}x{displayHeight}");
+
+        rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, displayWidth);
+        rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, displayHeight);
+
+        // TODO Set heigh of the parent panel to match the image height
+        RectTransform parentRect = currentActivityPanel.GetComponent<RectTransform>();
+        if (parentRect != null)
+        {
+            float parentHeight = displayHeight + 20f; // Add some padding
+            parentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, parentHeight);
+        }
+        else
+        {
+            Debug.LogWarning("Parent RectTransform not found for current activity panel.");
+        }
+    }
+
+    void InstantiateLatex(Step step)
+    {
+        /*
+        // TODO try this out
+        if (string.IsNullOrEmpty(step.latexDef))
+        {
+            Debug.LogWarning("No LaTeX definition provided.");
+            return;
+        }
+
+        string imagePath = Path.Combine(Application.streamingAssetsPath, pathToSources, "latex_output.png");
+        LatexRenderer.RenderLatex(step.latexDef, imagePath); // Render image to StreamingAssets path
+
+        GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
+        currentActivityPanel = activityPanel.transform;
+        GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
+        var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
+        imageComponent.texture = LoadTexture(imagePath); // Load rendered PNG to Texture2D*/
+
+        // WOKRING VERSION
+        Debug.Log("Latex content type");
+        string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources, "latex_output.png");
+        LatexRenderer.RenderLatex(step.latexDef, imgPath);
+        Debug.Log("Latex rendered to image: " + imgPath);
+        GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
+        currentActivityPanel = activityPanel.transform;
+        GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
+        var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
+        if (File.Exists(imgPath))
+        {
+            SetImage(imageComponent, imgPath);
+        }
+        else
+        {
+            Debug.LogError("Image file not found: " + imgPath);
+            return;
+        }
+
+    }
+
     private IEnumerator Delay(float seconds = 5f)
     {
         yield return new WaitForSeconds(seconds);
