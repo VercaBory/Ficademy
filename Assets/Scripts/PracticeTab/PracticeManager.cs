@@ -75,11 +75,11 @@ public class PracticeManager : MonoBehaviour
             string json = File.ReadAllText(blockIndexPath);
             BlockIndex block = JsonConvert.DeserializeObject<BlockIndex>(json);
 
-            ShowExercises(blockPath, block);
+            AddExerciseButtons(blockPath, block);
         }
     }
 
-    void ShowExercises(string blockPath, BlockIndex block)
+    void AddExerciseButtons(string blockPath, BlockIndex block)
     {
         foreach (var exercise in block.practice)
         {
@@ -87,38 +87,7 @@ public class PracticeManager : MonoBehaviour
             btn.GetComponentInChildren<TMP_Text>().text = exercise.lectureName;
 
             string lectureJsonFullPath = Path.Combine(blockPath, exercise.jsonFileName);
-            btn.GetComponent<Button>().onClick.AddListener(() => StartLecture(exercise, lectureJsonFullPath));
-        }
-    }
-
-    void StartLecture(LectureMetaData lecture, string fullJsonPath)
-    {
-        Debug.Log($"Starting lecture: {lecture.lectureName} of type {lecture.lectureType} from {fullJsonPath}");
-
-        // Save the file to load
-        LectureSessionManager.jsonToLoad = fullJsonPath;
-
-        // Load scene based on type
-        switch (lecture.lectureType)
-        {
-            case "MathGuide":
-                SceneManager.LoadScene("MathGuideScene");
-                break;
-            case "GuessWhat":
-                SceneManager.LoadScene("GuessWhatScene");
-                break;
-            case "Platformer":
-                SceneManager.LoadScene("PlatformerScene");
-                break;
-            case "PlaneLanding":
-                SceneManager.LoadScene("PlaneLandingScene");
-                break;
-            case "CatchThemAll":
-                SceneManager.LoadScene("CatchThemAllScene");
-                break;
-            default:
-                Debug.LogError("Unknown lecture type: " + lecture.lectureType);
-                break;
+            btn.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartLecture(exercise, lectureJsonFullPath));
         }
     }
 }
