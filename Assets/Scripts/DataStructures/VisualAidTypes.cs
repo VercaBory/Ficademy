@@ -22,7 +22,7 @@ public enum TableType
 [System.Serializable]
 public class ImageData
 {
-    public string imagePath; // path to the image file
+    public string imageName; // i.e. image.png (NOTE: path is relative to the pathToSources in the course data)
     public string description; // optional notes
 
 

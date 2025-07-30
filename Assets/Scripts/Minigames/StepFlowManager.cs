@@ -21,6 +21,8 @@ public class StepFlowManager : MonoBehaviour
     public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
     public GameObject functionGraphPrefab;
     public GameObject geometryPrefab; // has RectTransform
+    public GameObject imagePanelPrefab;
+    public GameObject composedActivityPanelPrefab; // stores the panel for content besides geometry (helps to instantiate multiple choice, yes/no, etc.)
 
     //public FlashCardsManager flashcardPrefab; // TODO tohle asi udelat jako object ve flashcardPrefab (identicky tomu jak je to u matchPairdPrefab)
 
@@ -45,6 +47,7 @@ public class StepFlowManager : MonoBehaviour
 
     [Header("Step Flow Settings")]
     private List<Step> steps;
+    private string pathToSources;
     private int currentStep;
     private bool awaitingResponse;
     List<string> positiveEvaluations = new List<string> { "Great job!", "Well done!", "Correct!" };
@@ -60,6 +63,11 @@ public class StepFlowManager : MonoBehaviour
         currentActivityPanel = messageContainer;
         currentTeacherMessage = null;
         navigationPanel.SetActive(false);
+    }
+
+    public void SetPathToSources(string path)
+    {
+        pathToSources = path;
     }
 
     public void StartStepFlow()
@@ -151,8 +159,7 @@ public class StepFlowManager : MonoBehaviour
                 InstantiateTable(step);
                 break;
             case ContentType.Image:
-                // TODO implement image
-                Debug.LogWarning("Image content type is not implemented yet.");
+                InstantiateImage(step);
                 break;
             case ContentType.Link:
                 // TODO implement link
@@ -320,6 +327,39 @@ public class StepFlowManager : MonoBehaviour
         }
 
         tableManager.Setup(step.table, messageContainer);
+    }
+
+    void InstantiateImage(Step step)
+    {
+        if (step.imageData.imageName == null || step.imageData.imageName == "")
+        {
+            Debug.LogWarning("No image path provided.");
+            return;
+        }
+
+
+        // TODO implement image instantiation
+        // GameObject imageObject = Instantiate(imagePrefab, messageContainer);
+        // imageObject.GetComponent<Image>().sprite = LoadSpriteFromPath(step.imagePath);
+        GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
+        currentActivityPanel = activityPanel.transform;
+        GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
+        var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
+        string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources + step.imageData.imageName);
+        if (File.Exists(imgPath))
+        {
+            Debug.Log("Image file found: " + imgPath);
+            byte[] imgData = File.ReadAllBytes(imgPath);
+            Texture2D tex = new Texture2D(2, 2);
+            tex.LoadImage(imgData);
+            imageComponent.texture = tex;
+        }
+        else
+        {
+            Debug.LogError("Image file not found: " + imgPath);
+            return;
+        }
+
     }
     private IEnumerator Delay(float seconds = 5f)
     {

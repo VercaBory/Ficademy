@@ -30,7 +30,7 @@ public class GridProperties // TODO implement all this
     };
     /*public float cellSize = 1.0f;
     public int gridExtent = 10;*/
-    public Vector4 gridBounds = new Vector4(-5.0f, 5.0f, -5.0f, 5.0f); // (minX, maxX, minY, maxY)
+    public Vector4 gridBounds = new Vector4(-10.0f, 10.0f, -5.0f, 5.0f); // (minX, maxX, minY, maxY)
 
     // TODO rangeX, rangeY
 
@@ -93,7 +93,7 @@ public class PointData
     public bool draggable = false;        // Can the user move this point?
     public bool highlight = false;        // Visually emphasize the point
     public List<float> coordinates;       // (x, y) or (x, y, z)
-    public Color color = Color.blue;
+    public Color color = Color.cyan;
 }
 
 
@@ -113,7 +113,7 @@ public class CircleData
     public List<float> center;
     public float radius = 1f;
     public bool filled = true;
-    public Color color = Color.blue;
+    public Color color = new Color32(0xD7, 0xD7, 0x42, 0xCC);
 }
 
 [System.Serializable]
@@ -133,7 +133,7 @@ public class VectorData
     public bool normalize = false; // show only direction, ignore magnitude
     public string label = "";
     public bool showArrowhead = true;
-    public Color color = Color.blue;
+    public Color color = new Color32(0x8E, 0xCA, 0xE6, 0xFF);
     public int thickness = 4;
 }
 
@@ -167,7 +167,7 @@ public class FunctionData
     public float domainEnd = 10f;
     public float step = 0.1f;
     public string label = "f(x)";
-    public Color color = Color.blue;
+    public Color color = new Color32(0x21, 0x9E, 0xBC, 0xFF);
     public ErrorType playerErrorType = ErrorType.NoError; // How to visualize the error (distance from player to the curve), if any
     public ErrorType objectsErrorType = ErrorType.NoError; // How to visualize the error (distance from game objects to the curve), if any
 }

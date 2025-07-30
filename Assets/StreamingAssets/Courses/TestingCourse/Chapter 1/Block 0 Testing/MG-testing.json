@@ -1,10 +1,21 @@
 {
     "title": "Testing File",
+    "pathToSources": "Courses/TestingCourse/Chapter 1/Block 0 Testing/",
     "steps": [
         {
             "speaker": "teacher",
             "message": "testing",
             "interaction": "Continue",
+            "contentType": "Image",
+            "imageData": {
+                "imageName": "image.png",
+                "description": "This is a test image."
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "testing",
+            "interaction": "MultipleChoice",
             "contentType": "Geometry",
             "geometry": {
                 "isNewScene": true,
@@ -27,8 +38,8 @@
                         ]
                     ],
                     "gridBounds": {
-                        "x": -5.0,
-                        "y": 5.0,
+                        "x": -8.0,
+                        "y": 8.0,
                         "z": -5.0,
                         "w": 5.0
                     }
@@ -49,6 +60,22 @@
                         }
                     ]
                 }
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "This is a circle",
+                        "isCorrect": true
+                    },
+                    {
+                        "text": "This is a square",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "This is a triangle",
+                        "isCorrect": false
+                    }
+                ]
             }
         },
         {

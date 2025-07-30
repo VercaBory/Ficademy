@@ -1,3 +1,5 @@
+using Microsoft.Unity.VisualStudio.Editor;
+
 [System.Serializable]
 public class Step
 {
@@ -15,4 +17,5 @@ public class Step
     public GeometrySceneData geometry; // Data for ContentType.Geometry (multiple options of interactions here)
     public TransformationData transformation; // Data for ContentType.Transformation (multiple options of interactions here)
     public TableData table; // Data for ContentType.Table (multiple options of interactions here)
+    public ImageData imageData; // Data for ContentType.Image
 }

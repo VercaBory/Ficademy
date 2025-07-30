@@ -54,7 +54,7 @@ public class GeometryManager : MonoBehaviour
         float minY = properties.gridBounds.z;
         float maxY = properties.gridBounds.w;
         // TODO udelat tam to doplneni aby grid byl vzdy az po okraj (resp. klidne muze pretekat)
-        float margin = 2f;
+        float margin = 0.5f;
         if (properties.origin != null && properties.origin.Count >= 2)
         {
             minX += properties.origin[0];
