@@ -18,4 +18,5 @@ public class Step
     public TransformationData transformation; // Data for ContentType.Transformation (multiple options of interactions here)
     public TableData table; // Data for ContentType.Table (multiple options of interactions here)
     public ImageData imageData; // Data for ContentType.Image
+    public string latexDef; // Data for ContentType.MathExpression (used in Geometry and Transformation)
 }

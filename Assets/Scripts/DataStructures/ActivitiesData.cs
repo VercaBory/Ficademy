@@ -5,6 +5,7 @@ using System.Collections.Generic;
 public enum ContentType
 {
     OnlyText, // Only showing a message, pairs with interaction Continue
+    Latex,
     Geometry, // Pairs with interaction MultipleChoice, Continue, YesNo, ?Pairing? TODO
     Transformation, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
     Table, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
