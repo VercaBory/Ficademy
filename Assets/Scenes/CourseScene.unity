@@ -179,7 +179,7 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 4
+  m_ChildAlignment: 1
   m_StartCorner: 0
   m_StartAxis: 0
   m_CellSize: {x: 300, y: 150}
@@ -243,6 +243,11 @@ MonoBehaviour:
   coursesPanel: {fileID: 788613967}
   practicePanel: {fileID: 1530010614}
   factSheetsPanel: {fileID: 1251512454}
+--- !u!1 &250244724 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6197240930636631, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
+  m_PrefabInstance: {fileID: 1966006742}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &273651700
 GameObject:
   m_ObjectHideFlags: 0
@@ -258,7 +263,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &273651701
 RectTransform:
   m_ObjectHideFlags: 0
@@ -393,7 +398,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMin.x
@@ -401,11 +406,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 300
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_SizeDelta.y
@@ -463,6 +468,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: LectureButton (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 3501313758134584328, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7459545117138385601, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_text
       value: todo
@@ -515,7 +524,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMin.x
@@ -523,11 +532,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 300
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_SizeDelta.y
@@ -584,6 +593,10 @@ PrefabInstance:
     - target: {fileID: 3501313758134584328, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_Name
       value: LectureButton (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 3501313758134584328, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459545117138385601, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_text
@@ -747,8 +760,8 @@ RectTransform:
   m_Children:
   - {fileID: 2124532645}
   - {fileID: 1687617633}
-  - {fileID: 851032024}
   - {fileID: 1778454699}
+  - {fileID: 851032024}
   m_Father: {fileID: 1986185726}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -951,7 +964,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMin.x
@@ -959,11 +972,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 300
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_SizeDelta.y
@@ -1020,6 +1033,10 @@ PrefabInstance:
     - target: {fileID: 3501313758134584328, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_Name
       value: LectureButton (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 3501313758134584328, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459545117138385601, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_text
@@ -1533,7 +1550,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1530010615
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1548,6 +1565,7 @@ RectTransform:
   m_Children:
   - {fileID: 1966006743}
   - {fileID: 9197080}
+  - {fileID: 2093764091}
   m_Father: {fileID: 1986185726}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -1577,7 +1595,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMin.x
@@ -1585,11 +1603,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 300
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 463010845403334756, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_SizeDelta.y
@@ -1646,6 +1664,10 @@ PrefabInstance:
     - target: {fileID: 3501313758134584328, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_Name
       value: LectureButton
+      objectReference: {fileID: 0}
+    - target: {fileID: 3501313758134584328, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459545117138385601, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
       propertyPath: m_text
@@ -1834,7 +1856,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2385418635674970874, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
       propertyPath: m_text
-      value: Here will one day be a list of exercises for you to practice :)
+      value: Ups. Nothing to practice :(
       objectReference: {fileID: 0}
     - target: {fileID: 3419346955923877558, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
       propertyPath: m_Pivot.x
@@ -1886,15 +1908,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3419346955923877558, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 3419346955923877558, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 3419346955923877558, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 3419346955923877558, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -1902,7 +1924,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3419346955923877558, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -77
+      value: -238
       objectReference: {fileID: 0}
     - target: {fileID: 3419346955923877558, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -2215,6 +2237,58 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1512186779670055443, guid: 8b79e7d1f47b3db4681505f2a4f97718, type: 3}
   m_PrefabInstance: {fileID: 2022493552}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2093764090
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2093764091}
+  - component: {fileID: 2093764092}
+  m_Layer: 0
+  m_Name: PracticeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2093764091
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2093764090}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1530010615}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2093764092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2093764090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7deb437ce4b0264db5ded796d02009d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  coursesRootPath: Courses
+  lectureButtonPrefab: {fileID: 3501313758134584328, guid: 73e74e2011b497b439a027f1d835707b, type: 3}
+  practiceListParent: {fileID: 9197079}
+  practiceTabMessage: {fileID: 250244724}
 --- !u!1 &2124532644
 GameObject:
   m_ObjectHideFlags: 0

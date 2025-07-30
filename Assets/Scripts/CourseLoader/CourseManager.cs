@@ -6,35 +6,6 @@ using System.IO;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-[System.Serializable]
-public class CourseIndex
-{
-    public string courseName;
-    public List<string> chapters;
-}
-
-[System.Serializable]
-public class ChapterIndex
-{
-    public string chapterName;
-    public List<string> blocks;
-}
-
-[System.Serializable]
-public class BlockIndex
-{
-    public string blockName;
-    public List<LectureMetaData> lectures;
-}
-
-[System.Serializable]
-public class LectureMetaData
-{
-    public string lectureName;
-    public string jsonFileName;  // just the file name, e.g. "platformer.json"
-    public string lectureType;
-}
-
 public class CourseManager : MonoBehaviour
 {
     public string coursesRootPath = "Courses"; // folder under StreamingAssets

@@ -19,4 +19,14 @@ public class MainMenuController : MonoBehaviour
         practicePanel.SetActive(tab == NavigationTab.Practice);
         factSheetsPanel.SetActive(tab == NavigationTab.FactSheets);
     }
+
+    public NavigationTab GetCurrentTab()
+    {
+        if (homePanel.activeSelf) return NavigationTab.Home;
+        if (coursesPanel.activeSelf) return NavigationTab.Courses;
+        if (practicePanel.activeSelf) return NavigationTab.Practice;
+        if (factSheetsPanel.activeSelf) return NavigationTab.FactSheets;
+
+        return NavigationTab.Home; // Default case
+    }
 }
