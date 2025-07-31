@@ -67,7 +67,7 @@ public class YesNoQuestion // primarili used for GuessWhat, for other complex ga
 {
     public string questionText;
     public YesNoAnswer correctAnswer; // Only Yes, No, 0, or 1 allowed
-    public string correctiveFeedback;
+    public string correctiveFeedback = "";
 }
 
 public enum YesNoAnswer
@@ -92,7 +92,7 @@ public class Answer
     public string text;
     public string imagePath = ""; // Optional: path to the image (part of the answer)
     public bool isCorrect;
-    public string feedback;
+    public string feedback = "";
     public ActionData action = new ActionData(); // action to perform when this answer is selected, e.g. transform grid, add new object...
 }
 

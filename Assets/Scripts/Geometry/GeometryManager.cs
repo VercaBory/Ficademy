@@ -220,7 +220,7 @@ public class GeometryManager : MonoBehaviour
             {
                 case GeometryObjectType.Point:
                     var position = new Vector2(obj.pointData.position[0], obj.pointData.position[1]);
-                    gameObject = objectPlotter.PlotPoint(this.geometryPanel.gameObject, position, obj.pointData.color);
+                    gameObject = objectPlotter.PlotPoint(this.geometryPanel.gameObject, position, obj.pointData.color, obj.pointData.label);
                     break;
                 case GeometryObjectType.Line:
                     var pointA = new Vector2(obj.lineData.pointA[0], obj.lineData.pointA[1]);

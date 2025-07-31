@@ -9,13 +9,39 @@ public class GeometryObjectPlotter : MonoBehaviour
     public GameObject filledCirclePrefab;
     public GridManager gridManager;
 
-    public GameObject PlotPoint(GameObject parent, Vector3 pos, Color color)
+    public GameObject PlotPoint(GameObject parent, Vector3 pos, Color color, string label = "")
     {
         GameObject point = Instantiate(pointPrefab);
         point.transform.SetParent(parent.transform);
         point.transform.position = gridManager.PosToScreen(pos);
         point.transform.localScale = new Vector3(0.5f, 0.5f, 1); // TODO why 0.5??
         SetColor(point, color);
+
+        if (!string.IsNullOrEmpty(label))
+        {
+            // Create a new GameObject for the label
+            GameObject labelObj = new GameObject("PointLabel");
+            labelObj.transform.SetParent(point.transform);
+            labelObj.transform.localPosition = new Vector3(0, 0.6f, 0); // Slightly above the point
+            labelObj.transform.localScale = Vector3.one;
+
+            // Add TextMeshProUGUI component
+            var tmp = labelObj.AddComponent<TMPro.TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.fontSize = 52;
+            tmp.fontStyle = TMPro.FontStyles.Bold;
+            tmp.font = Resources.Load<TMPro.TMP_FontAsset>("Fonts & Materials/Jua SDF");
+            tmp.color = color;
+            tmp.alignment = TMPro.TextAlignmentOptions.Center;
+
+            // Set pivot to (0,1)
+            var rectTransform = labelObj.GetComponent<RectTransform>();
+            if (rectTransform != null)
+            {
+                rectTransform.pivot = new Vector2(0f, 1f);
+            }
+        }
+
         return point;
     }
 

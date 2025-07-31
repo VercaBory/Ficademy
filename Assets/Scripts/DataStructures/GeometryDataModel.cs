@@ -92,8 +92,7 @@ public class PointData
     public string label = "";             // Optional label, like "A", "P", etc.
     public bool draggable = false;        // Can the user move this point?
     public bool highlight = false;        // Visually emphasize the point
-    public List<float> coordinates;       // (x, y) or (x, y, z)
-    public Color color = Color.cyan;
+    public Color color = new Color(0x00, 0xA3, 0xFF, 0xFF);
 }
 
 
@@ -112,7 +111,7 @@ public class CircleData
 {
     public List<float> center;
     public float radius = 1f;
-    public bool filled = true;
+    public bool filled = false;
     public Color color = new Color32(0xD7, 0xD7, 0x42, 0xCC);
 }
 

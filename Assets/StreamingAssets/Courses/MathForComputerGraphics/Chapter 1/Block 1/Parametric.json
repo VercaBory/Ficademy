@@ -1,4 +1,484 @@
 {
     "title": "Parametric Definition of Point Set",
-    "steps": []
+    "pathToSources": "Courses/MathForComputerGraphics/Chapter 1/Block 1/",
+    "steps": [
+        {
+            "speaker": "teacher",
+            "message": "We already know that explicit definitions let us compute points using formulas like y = x².",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "But sometimes, neither x nor y is independent — both depend on a third variable. This is where parametric definitions come in.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "A parametric definition expresses each coordinate as a function of a third variable — called the parameter.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "For example the expression x = cos(t), y = sin(t) describes a circle.",
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "origin": [
+                        0,
+                        0
+                    ],
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "gridBounds": {
+                        "x": -1.5,
+                        "y": 1.5,
+                        "z": -1.5,
+                        "w": 1.5
+                    }
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "circleParam",
+                            "objectType": "Circle",
+                            "circleData": {
+                                "center": [
+                                    0,
+                                    0
+                                ],
+                                "radius": 1
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "And the parameter t helps us generate points on the circle.",
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "origin": [
+                        0,
+                        0
+                    ],
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "gridBounds": {
+                        "x": -1.5,
+                        "y": 1.5,
+                        "z": -1.5,
+                        "w": 1.5
+                    }
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "circleParam",
+                            "objectType": "Circle",
+                            "circleData": {
+                                "center": [
+                                    0,
+                                    0
+                                ],
+                                "radius": 1
+                            }
+                        },
+                        {
+                            "id": "point1",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    0.7071,
+                                    0.7071
+                                ],
+                                "label": "t = π/4"
+                            }
+                        },
+                        {
+                            "id": "point2",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    -1,
+                                    0
+                                ],
+                                "label": "t = -π"
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "Which of these is a parametric definition?",
+            "contentType": "OnlyText",
+            "interaction": "MultipleChoice",
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "y = 2x + 1",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "x² + y² = 9",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "x = t, y = t²",
+                        "isCorrect": true
+                    },
+                    {
+                        "text": "y = sin(x)",
+                        "isCorrect": false
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "TODO TODO TODO vyzkouset jiny font, co podporuje vic unicode znaku: {(x = t, y = t²) | t ∈ ℝ}",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "Let’s generate some points using:",
+            "contentType": "Latex",
+            "interaction": "Continue",
+            "latexDef": "S = \\{[t, t²]\\,|\\,t \\in \\mathbb{R}\\}"
+        },
+        {
+            "speaker": "teacher",
+            "message": "We’ll fill out the values step by step. First: what is y when t = -2?",
+            "contentType": "Table",
+            "interaction": "MultipleChoice",
+            "table": {
+                "header": [
+                    "t",
+                    "x",
+                    "y"
+                ],
+                "data": [
+                    [
+                        "-2",
+                        "-2",
+                        ""
+                    ],
+                    [
+                        "-1",
+                        "",
+                        ""
+                    ],
+                    [
+                        "0",
+                        "",
+                        "0"
+                    ],
+                    [
+                        "1",
+                        "1",
+                        "1"
+                    ]
+                ],
+                "highlightedCells": [
+                    2
+                ]
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "2",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "4",
+                        "isCorrect": true,
+                        "feedback": "Correct! y = (-2)² = 4."
+                    },
+                    {
+                        "text": "-4",
+                        "isCorrect": false
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "Next: what are x and y when t = -1?",
+            "contentType": "Table",
+            "interaction": "MultipleChoice",
+            "table": {
+                "header": [
+                    "t",
+                    "x",
+                    "y"
+                ],
+                "data": [
+                    [
+                        "-2",
+                        "-2",
+                        "4"
+                    ],
+                    [
+                        "-1",
+                        "",
+                        ""
+                    ],
+                    [
+                        "0",
+                        "",
+                        "0"
+                    ],
+                    [
+                        "1",
+                        "1",
+                        "1"
+                    ]
+                ],
+                "highlightedCells": [
+                    4,
+                    5
+                ]
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "x = -1, y = 1",
+                        "isCorrect": true,
+                        "feedback": "Great! t = -1 gives x = -1, y = 1"
+                    },
+                    {
+                        "text": "x = 1, y = -1",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "x = -1, y = -1",
+                        "isCorrect": false
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "We’ll fill out the values step by step.",
+            "contentType": "Table",
+            "interaction": "MultipleChoice",
+            "table": {
+                "header": [
+                    "t",
+                    "x",
+                    "y"
+                ],
+                "data": [
+                    [
+                        "-2",
+                        "-2",
+                        "4"
+                    ],
+                    [
+                        "-1",
+                        "-1",
+                        "1"
+                    ],
+                    [
+                        "0",
+                        "",
+                        "0"
+                    ],
+                    [
+                        "1",
+                        "1",
+                        "1"
+                    ]
+                ],
+                "highlightedCells": [
+                    7
+                ]
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "-1",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "1",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "0",
+                        "isCorrect": true,
+                        "feedback": "Correct! y = (0)² = 0."
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "Well done, we just generated points for a parabola, without using y = x², but through parameter t.",
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "origin": [
+                        0,
+                        0
+                    ],
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "gridBounds": {
+                        "x": -3,
+                        "y": 3,
+                        "z": -1,
+                        "w": 5
+                    }
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "parabolaParam",
+                            "objectType": "Function",
+                            "functionData": {
+                                "expression": "x^2"
+                            }
+                        },
+                        {
+                            "id": "pt-2",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    -2,
+                                    4
+                                ]
+                            }
+                        },
+                        {
+                            "id": "pt-1",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    -1,
+                                    1
+                                ]
+                            }
+                        },
+                        {
+                            "id": "pt0",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    0,
+                                    0
+                                ]
+                            }
+                        },
+                        {
+                            "id": "pt1",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    1,
+                                    1
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "Match the parametric rule with its resulting shape",
+            "contentType": "OnlyText",
+            "interaction": "Pairing",
+            "pairs": [
+                {
+                    "id": 0,
+                    "left": "x = t, y = t",
+                    "right": "Diagonal line"
+                },
+                {
+                    "id": 1,
+                    "left": "x = cos(t), y = sin(t)",
+                    "right": "Circle"
+                },
+                {
+                    "id": 2,
+                    "left": "x = t, y = t²",
+                    "right": "Parabola"
+                },
+                {
+                    "id": 3,
+                    "left": "x = t, y = e^t",
+                    "right": "Exponential curve"
+                }
+            ]
+        },
+        {
+            "speaker": "teacher",
+            "message": "Can the parametric form describe motion along a curve?",
+            "contentType": "OnlyText",
+            "interaction": "MultipleChoice",
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "Yes",
+                        "isCorrect": true
+                    },
+                    {
+                        "text": "No",
+                        "isCorrect": false
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "Can a parametric definition use t values from -∞ to ∞?",
+            "contentType": "OnlyText",
+            "interaction": "MultipleChoice",
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "Yes",
+                        "isCorrect": true
+                    },
+                    {
+                        "text": "No",
+                        "isCorrect": false
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "assistant",
+            "message": "Let’s finish up with a short recap",
+            "contentType": "OnlyText",
+            "interaction": "Flashcards",
+            "flashcards": [
+                {
+                    "frontText": "What is a parameter in parametric equations?",
+                    "backText": "It’s an independent variable (often t) that defines both x and y."
+                },
+                {
+                    "frontText": "True or false: Parametric definitions always produce curves.",
+                    "backText": "False. They can define lines, circles, spirals… even 3D shapes."
+                }
+            ]
+        }
+    ]
 }
