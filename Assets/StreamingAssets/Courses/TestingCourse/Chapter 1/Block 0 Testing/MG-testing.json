@@ -89,34 +89,9 @@
             "speaker": "assistant",
             "message": "testing",
             "contentType": "Geometry",
-            "interaction": "Continue",
+            "interaction": "MultipleChoice",
             "geometry": {
-                "isNewScene": true,
-                "properties": {
-                    "origin": [
-                        0,
-                        0
-                    ],
-                    "showGridLines": true,
-                    "showAxes": true,
-                    "showNumbers": true,
-                    "basisVectors": [
-                        [
-                            1,
-                            0
-                        ],
-                        [
-                            0,
-                            1
-                        ]
-                    ],
-                    "gridBounds": {
-                        "x": -5.0,
-                        "y": 5.0,
-                        "z": -5.0,
-                        "w": 5.0
-                    }
-                },
+                "isNewScene": false,
                 "geometryObjects": {
                     "Add": [
                         {
@@ -130,6 +105,22 @@
                         }
                     ]
                 }
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "TODO",
+                        "isCorrect": true
+                    },
+                    {
+                        "text": "xx",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "yy",
+                        "isCorrect": false
+                    }
+                ]
             }
         }
     ]

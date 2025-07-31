@@ -222,7 +222,10 @@ public class StepFlowManager : MonoBehaviour
     // INTERACTION METHODS
     void InstantiateMultipleChoice(Step step)
     {
-        ClearOldAnswerPanel();
+        if (step.contentType == ContentType.Geometry && step.geometry != null && !step.geometry.isNewScene)
+        {
+            ClearOldAnswerPanel();
+        }
 
         GameObject panel = InstantiateAnswerPanel(step);
 
