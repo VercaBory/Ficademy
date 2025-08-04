@@ -9,14 +9,14 @@ using Newtonsoft.Json;
 public class CourseManager : MonoBehaviour
 {
     public string coursesRootPath = "Courses"; // folder under StreamingAssets
-
-    public GameObject courseButtonPrefab;
-    public GameObject chapterButtonPrefab;
-    public GameObject lectureButtonPrefab;
+    public Transform courseParent;
+    public GameObject lessonCardPrefab;
     public GameObject blockDelimiterPrefab;
-    public GameObject courseListParent;
-    public GameObject lectureListParent;
+    public GameObject courseGridPrefab;
     public GameObject backButton;
+
+    private Dictionary<string, CourseProgress> courseProgress = new Dictionary<string, CourseProgress>();
+    //private CourseProgress courseProgress; // TODO only for current course
 
     private List<(string path, CourseIndex course)> loadedCourses = new();
 
@@ -28,12 +28,10 @@ public class CourseManager : MonoBehaviour
 
     void LoadCourses()
     {
-        courseListParent.SetActive(true);
-        lectureListParent.SetActive(false);
         backButton.SetActive(false);
 
         // Clear UI
-        foreach (Transform child in courseListParent.transform)
+        foreach (Transform child in courseParent)
         {
             Destroy(child.gameObject);
         }
@@ -47,17 +45,24 @@ public class CourseManager : MonoBehaviour
             return;
         }
 
+        GameObject courseList = Instantiate(courseGridPrefab, courseParent);
+
         foreach (var courseDir in Directory.GetDirectories(coursesPath))
         {
             string indexPath = Path.Combine(courseDir, "index.json");
             if (!File.Exists(indexPath)) continue;
 
+            // Load course index
             string json = File.ReadAllText(indexPath);
             CourseIndex course = JsonConvert.DeserializeObject<CourseIndex>(json);
             loadedCourses.Add((courseDir, course));
 
+            // Load course progress
+            CourseProgress progress = ProgressTracking.LoadProgress(course.courseName);
+            courseProgress[course.courseName] = progress;
+
             // Create button
-            GameObject btn = Instantiate(courseButtonPrefab, courseListParent.transform);
+            GameObject btn = Instantiate(lessonCardPrefab, courseList.transform);
             btn.GetComponentInChildren<TMP_Text>().text = course.courseName;
             btn.GetComponent<Button>().onClick.AddListener(() => ShowChapters(courseDir, course));
         }
@@ -65,10 +70,8 @@ public class CourseManager : MonoBehaviour
 
     void ShowChapters(string coursePath, CourseIndex course)
     {
-        courseListParent.SetActive(true);
-        lectureListParent.SetActive(false);
 
-        foreach (Transform child in courseListParent.transform)
+        foreach (Transform child in courseParent.transform)
         {
             Destroy(child.gameObject);
         }
@@ -77,6 +80,8 @@ public class CourseManager : MonoBehaviour
         backButton.SetActive(true);
         backButton.GetComponent<Button>().onClick.RemoveAllListeners();
         backButton.GetComponent<Button>().onClick.AddListener(() => LoadCourses());
+
+        GameObject courseList = Instantiate(courseGridPrefab, courseParent);
 
         foreach (var chapterFolder in course.chapters)
         {
@@ -87,18 +92,30 @@ public class CourseManager : MonoBehaviour
             string json = File.ReadAllText(chapterIndexPath);
             ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(json);
 
-            GameObject btn = Instantiate(chapterButtonPrefab, courseListParent.transform);
-            btn.GetComponentInChildren<TMP_Text>().text = chapter.chapterName;
-            btn.GetComponent<Button>().onClick.AddListener(() => ShowLectures(chapterPath, chapter, coursePath));
+            GameObject chapterCard = Instantiate(lessonCardPrefab, courseList.transform);
+            chapterCard.GetComponentInChildren<TMP_Text>().text = chapter.chapterName;
+            chapterCard.GetComponent<Button>().onClick.AddListener(() => ShowLectures(chapterPath, chapter, coursePath));
+
+            // Progress Tracking
+            if (courseProgress.ContainsKey(course.courseName) &&
+                courseProgress[course.courseName].chaptersProgress != null &&
+                courseProgress[course.courseName].chaptersProgress.ContainsKey(chapter.chapterName))
+            {
+                ChapterProgress progress = courseProgress[course.courseName].chaptersProgress[chapter.chapterName];
+                ProgressTracking.UpdateProgress(progress, chapterCard);
+            }
+            else
+            {
+                ProgressTracking.UpdateProgress(new ChapterProgress(), chapterCard);
+            }
+
         }
     }
 
     void ShowLectures(string chapterPath, ChapterIndex chapter, string coursePath)
     {
-        courseListParent.SetActive(false);
-        lectureListParent.SetActive(true);
 
-        foreach (Transform child in lectureListParent.transform)
+        foreach (Transform child in courseParent)
         {
             Destroy(child.gameObject);
         }
@@ -108,8 +125,10 @@ public class CourseManager : MonoBehaviour
         backButton.GetComponent<Button>().onClick.RemoveAllListeners();
         backButton.GetComponent<Button>().onClick.AddListener(() => ShowChapters(coursePath, loadedCourses.Find(c => c.path == coursePath).course));
 
+
         for (int i = 0; i < chapter.blocks.Count; i++)
         {
+            GameObject courseList = Instantiate(courseGridPrefab, courseParent);
             string blockFolder = chapter.blocks[i];
             string blockPath = Path.Combine(chapterPath, blockFolder);
             string blockIndexPath = Path.Combine(blockPath, "index.json");
@@ -121,15 +140,19 @@ public class CourseManager : MonoBehaviour
 
             foreach (var lecture in block.lectures)
             {
-                GameObject btn = Instantiate(lectureButtonPrefab, lectureListParent.transform);
-                btn.GetComponentInChildren<TMP_Text>().text = lecture.lectureName;
-
+                GameObject lessonCard = Instantiate(lessonCardPrefab, courseList.transform);
+                lessonCard.GetComponentInChildren<TMP_Text>().text = lecture.lectureName;
                 string lectureJsonFullPath = Path.Combine(blockPath, lecture.jsonFileName);
-                btn.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartLecture(lecture, lectureJsonFullPath));
+                lessonCard.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartLecture(lecture, lectureJsonFullPath));
+
+                // Load chapter progress
+                // TODO LessonProgress progress = courseProgress[course.courseName].chaptersProgress[chapter.chapterName].lessonsProgress[lecture.lectureName];
+                // TODO ProgressTracking.UpdateProgress(progress, chapterCard);
+
             }
             if (i < chapter.blocks.Count - 1)
             {
-                Instantiate(blockDelimiterPrefab, lectureListParent.transform);
+                Instantiate(blockDelimiterPrefab, courseParent);
             }
         }
     }

@@ -16,6 +16,4 @@ public class PlaneLandingData
     public string description;
     public string pathToSources; // Folder where images, videos etc. are stored // TODO implement this
     public List<Step> steps;
-
-
 }

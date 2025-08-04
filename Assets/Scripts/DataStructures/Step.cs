@@ -1,4 +1,3 @@
-using Microsoft.Unity.VisualStudio.Editor;
 
 [System.Serializable]
 public class Step

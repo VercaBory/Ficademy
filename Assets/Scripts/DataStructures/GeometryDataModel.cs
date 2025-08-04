@@ -141,7 +141,7 @@ public class IconData
 {
     public string iconName; // e.g. "rocket", "star", "meteor"
     public Tag tag;
-    public string color = "white"; // Color of the icon, e.g. "red", "blue"
+    //public string color = "white"; // Color of the icon, e.g. "red", "blue"
     public List<float> position; // Position in the grid
     public float rotation = 0f; // Rotation angle in degrees
     public List<float> scale;
@@ -175,7 +175,7 @@ public class FunctionData
 public enum FunctionUsage
 {
     Plot2D,           // Render as curve on 2D graph
-    ShowExpression,   // Just display the symbolic form
+    //ShowExpression,   // Just display the symbolic form // asi smazat, nakonec je tam typ Latex
     UseAsTrajectory,  // Treat as path for object movement
 
     // future extensions:
