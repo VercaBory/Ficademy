@@ -18,6 +18,7 @@ public class CourseIndex
 public class ChapterIndex
 {
     public string chapterName;
+    public string description = "";
     public List<string> blocks;
 }
 
@@ -33,6 +34,7 @@ public class BlockIndex
 public class LectureMetaData
 {
     public string lectureName;
+    public string description = "";
     public string jsonFileName;  // just the file name, e.g. "platformer.json"
     public string lectureType;
 }

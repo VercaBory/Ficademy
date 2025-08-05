@@ -45,31 +45,56 @@ public static class ProgressTracking
             return;
         }
 
-        // Update chapter completion status
-        Debug.LogWarning($"UpdateProgree for chapter not finished yet.");
-        chapterCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = progress.completed ? "Completed" : "In Progress";
-        chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = progress.completed ? "Review" : "Continue";
-        // TODO also text "start" if not started
-
         // Compute percentage of completed lessons
         int totalLessons = progress.lessonsProgress.Count;
         int completedLessons = progress.completedLessons;
         float percentage = totalLessons > 0 ? (float)completedLessons / totalLessons * 100 : 0;
-        Debug.Log($"Chapter '{progress.completed}' progress: {completedLessons}/{totalLessons} ({percentage:F2}%)");
 
         // Update status bar
         float width = chapterCard.transform.Find("ProgressBar").gameObject.GetComponent<RectTransform>().sizeDelta.x;
         GameObject progressRect = chapterCard.transform.Find("ProgressBar").gameObject;
         RectTransform rectTransform = progressRect.GetComponent<RectTransform>();
         rectTransform.sizeDelta = new Vector2(percentage * width, rectTransform.sizeDelta.y);
+
+        // Update chapter completion status
+        if (percentage == 0)
+        {
+            chapterCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "";
+            chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Start";
+        }
+        else if (percentage == 100)
+        {
+            chapterCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "Done";
+            chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Review";
+        }
+        else
+        {
+            chapterCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "In Progress";
+            chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Continue";
+        }
     }
 
     public static void UpdateProgress(LessonProgress progress, GameObject lessonCard)
     {
         if (lessonCard == null) return;
 
+        // Update status bar
+        float width = lessonCard.transform.Find("ProgressBar").gameObject.GetComponent<RectTransform>().sizeDelta.x;
+        GameObject progressRect = lessonCard.transform.Find("ProgressBar").gameObject;
+        RectTransform rectTransform = progressRect.GetComponent<RectTransform>();
+        int percentage = progress.completed ? 100 : 0;
+        rectTransform.sizeDelta = new Vector2(percentage * width, rectTransform.sizeDelta.y);
+
         // Update chapter completion status
-        //TODO find label? courseCard.GetComponentInChildren<TMP_Text>().text = progress.completed ? "Completed" : "In Progress";
-        Debug.LogWarning($"Updated progress for chapters not implemented yet.");
+        if (progress.completed)
+        {
+            lessonCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "Done";
+            lessonCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Review";
+        }
+        else
+        {
+            lessonCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "";
+            lessonCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Start";
+        }
     }
 }

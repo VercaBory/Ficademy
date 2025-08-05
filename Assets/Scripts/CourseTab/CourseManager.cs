@@ -93,8 +93,10 @@ public class CourseManager : MonoBehaviour
             ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(json);
 
             GameObject chapterCard = Instantiate(lessonCardPrefab, courseList.transform);
-            chapterCard.GetComponentInChildren<TMP_Text>().text = chapter.chapterName;
-            chapterCard.GetComponent<Button>().onClick.AddListener(() => ShowLectures(chapterPath, chapter, coursePath));
+            chapterCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = chapter.chapterName;
+            chapterCard.GetComponent<Button>().onClick.AddListener(() =>
+                                ShowLectures(course, chapterPath, chapter, coursePath));
+            chapterCard.transform.Find("Description").GetComponent<TMP_Text>().text = chapter.description;
 
             // Progress Tracking
             if (courseProgress.ContainsKey(course.courseName) &&
@@ -112,7 +114,7 @@ public class CourseManager : MonoBehaviour
         }
     }
 
-    void ShowLectures(string chapterPath, ChapterIndex chapter, string coursePath)
+    void ShowLectures(CourseIndex course, string chapterPath, ChapterIndex chapter, string coursePath)
     {
 
         foreach (Transform child in courseParent)
@@ -141,13 +143,25 @@ public class CourseManager : MonoBehaviour
             foreach (var lecture in block.lectures)
             {
                 GameObject lessonCard = Instantiate(lessonCardPrefab, courseList.transform);
-                lessonCard.GetComponentInChildren<TMP_Text>().text = lecture.lectureName;
+                lessonCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = lecture.lectureName;
                 string lectureJsonFullPath = Path.Combine(blockPath, lecture.jsonFileName);
                 lessonCard.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartLecture(lecture, lectureJsonFullPath));
+                lessonCard.transform.Find("Description").GetComponent<TMP_Text>().text = chapter.description;
 
-                // Load chapter progress
-                // TODO LessonProgress progress = courseProgress[course.courseName].chaptersProgress[chapter.chapterName].lessonsProgress[lecture.lectureName];
-                // TODO ProgressTracking.UpdateProgress(progress, chapterCard);
+                // Progress Tracking
+                if (courseProgress.ContainsKey(course.courseName) &&
+                    courseProgress[course.courseName].chaptersProgress != null &&
+                    courseProgress[course.courseName].chaptersProgress.ContainsKey(chapter.chapterName) &&
+                    courseProgress[course.courseName].chaptersProgress[chapter.chapterName].lessonsProgress != null &&
+                    courseProgress[course.courseName].chaptersProgress[chapter.chapterName].lessonsProgress.ContainsKey(lecture.lectureName))
+                {
+                    LessonProgress progress = courseProgress[course.courseName].chaptersProgress[chapter.chapterName].lessonsProgress[lecture.lectureName];
+                    ProgressTracking.UpdateProgress(progress, lessonCard);
+                }
+                else
+                {
+                    ProgressTracking.UpdateProgress(new LessonProgress(), lessonCard);
+                }
 
             }
             if (i < chapter.blocks.Count - 1)
