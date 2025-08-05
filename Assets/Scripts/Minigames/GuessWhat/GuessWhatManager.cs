@@ -82,6 +82,8 @@ public class GuessWhatManager : MonoBehaviour
         if (currentQuestionIndex >= currentTerm.questions.Count)
         {
             ShowFinalMessage();
+            Debug.Log("All steps done");
+            LectureSessionManager.OnLectureCompleted();
             yield break;
         }
 

@@ -21,7 +21,6 @@ public class PlaneLandingManager : MonoBehaviour
 
         PlaneLandingData jsonData = LoadJson();
         List<Step> steps = jsonData.steps;
-        Debug.Log("Loaded steps: " + steps.Count);
         stepFlowManager.Initialize(steps);
         stepFlowManager.SetPathToSources(jsonData.pathToSources);
         stepFlowManager.StartStepFlow();

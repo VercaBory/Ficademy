@@ -12,16 +12,6 @@
         {
             "speaker": "teacher",
             "message": "testing",
-            "interaction": "Continue",
-            "contentType": "Image",
-            "imageData": {
-                "imageName": "image.png",
-                "description": "This is a test image."
-            }
-        },
-        {
-            "speaker": "teacher",
-            "message": "testing",
             "interaction": "MultipleChoice",
             "contentType": "Geometry",
             "geometry": {
@@ -80,44 +70,6 @@
                     },
                     {
                         "text": "This is a triangle",
-                        "isCorrect": false
-                    }
-                ]
-            }
-        },
-        {
-            "speaker": "assistant",
-            "message": "testing",
-            "contentType": "Geometry",
-            "interaction": "MultipleChoice",
-            "geometry": {
-                "isNewScene": false,
-                "geometryObjects": {
-                    "Add": [
-                        {
-                            "id": "f",
-                            "objectType": "Function",
-                            "functionData": {
-                                "expression": "x^2 + 3x + 2",
-                                "usage": "Plot2D",
-                                "label": "f(x)"
-                            }
-                        }
-                    ]
-                }
-            },
-            "multipleChoice": {
-                "answers": [
-                    {
-                        "text": "TODO",
-                        "isCorrect": true
-                    },
-                    {
-                        "text": "xx",
-                        "isCorrect": false
-                    },
-                    {
-                        "text": "yy",
                         "isCorrect": false
                     }
                 ]

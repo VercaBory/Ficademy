@@ -15,9 +15,9 @@ public class CourseManager : MonoBehaviour
     public GameObject courseGridPrefab;
     public GameObject backButton;
 
+    private CourseIndex currentCourse;
     private Dictionary<string, CourseProgress> courseProgress = new Dictionary<string, CourseProgress>();
     //private CourseProgress courseProgress; // TODO only for current course
-
     private List<(string path, CourseIndex course)> loadedCourses = new();
 
     void Start()
@@ -47,7 +47,7 @@ public class CourseManager : MonoBehaviour
 
         GameObject courseList = Instantiate(courseGridPrefab, courseParent);
 
-        foreach (var courseDir in Directory.GetDirectories(coursesPath))
+        foreach (var courseDir in Directory.GetDirectories(coursesPath)) // TODO remove when implemented courses switching through dropdown
         {
             string indexPath = Path.Combine(courseDir, "index.json");
             if (!File.Exists(indexPath)) continue;
@@ -55,20 +55,38 @@ public class CourseManager : MonoBehaviour
             // Load course index
             string json = File.ReadAllText(indexPath);
             CourseIndex course = JsonConvert.DeserializeObject<CourseIndex>(json);
+
+            // If a new ID was generated, persist it, otherwise generate a new id
+            string oldId = course.id;
+            course.EnsureId();
+            if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(course.id))
+            {
+                string updatedJson = JsonConvert.SerializeObject(course, Formatting.Indented);
+                File.WriteAllText(indexPath, updatedJson);
+            }
+
+            // Set course path
+            course.Path = courseDir;
+
+            // Add course 
             loadedCourses.Add((courseDir, course));
 
             // Load course progress
-            CourseProgress progress = ProgressTracking.LoadProgress(course.courseName);
-            courseProgress[course.courseName] = progress;
+            CourseProgress progress = ProgressTracking.LoadProgress(course.id);
+            courseProgress[course.id] = progress;
 
             // Create button
             GameObject btn = Instantiate(lessonCardPrefab, courseList.transform);
-            btn.GetComponentInChildren<TMP_Text>().text = course.courseName;
-            btn.GetComponent<Button>().onClick.AddListener(() => ShowChapters(courseDir, course));
+            btn.GetComponentInChildren<TMP_Text>().text = course.name;
+            btn.GetComponent<Button>().onClick.AddListener(() =>
+            {
+                currentCourse = course;
+                ShowChapters(course);
+            });
         }
     }
 
-    void ShowChapters(string coursePath, CourseIndex course)
+    void ShowChapters(CourseIndex course)
     {
 
         foreach (Transform child in courseParent.transform)
@@ -85,38 +103,53 @@ public class CourseManager : MonoBehaviour
 
         foreach (var chapterFolder in course.chapters)
         {
-            string chapterPath = Path.Combine(coursePath, chapterFolder);
+            // Load json
+            string chapterPath = Path.Combine(course.Path, chapterFolder);
             string chapterIndexPath = Path.Combine(chapterPath, "index.json");
             if (!File.Exists(chapterIndexPath)) continue;
-
             string json = File.ReadAllText(chapterIndexPath);
             ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(json);
 
+            // If a new ID was generated, persist it, otherwise generate a new id
+            string oldId = chapter.id;
+            chapter.EnsureId();
+            if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(chapter.id))
+            {
+                string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
+                File.WriteAllText(chapterIndexPath, updatedJson);
+            }
+
+            // Set private fields
+            chapter.CourseID = course.id;
+            chapter.Path = chapterPath;
+
+            // Create Chapter Card
             GameObject chapterCard = Instantiate(lessonCardPrefab, courseList.transform);
-            chapterCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = chapter.chapterName;
-            chapterCard.GetComponent<Button>().onClick.AddListener(() =>
-                                ShowLectures(course, chapterPath, chapter, coursePath));
+            chapterCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = chapter.name;
+            chapterCard.GetComponent<Button>().onClick.AddListener(() => ShowLectures(chapter));
             chapterCard.transform.Find("Description").GetComponent<TMP_Text>().text = chapter.description;
 
             // Progress Tracking
-            if (courseProgress.ContainsKey(course.courseName) &&
-                courseProgress[course.courseName].chaptersProgress != null &&
-                courseProgress[course.courseName].chaptersProgress.ContainsKey(chapter.chapterName))
+            if (courseProgress.ContainsKey(course.id) &&
+                courseProgress[course.id].chaptersProgress != null &&
+                courseProgress[course.id].chaptersProgress.ContainsKey(chapter.id))
             {
-                ChapterProgress progress = courseProgress[course.courseName].chaptersProgress[chapter.chapterName];
-                ProgressTracking.UpdateProgress(progress, chapterCard);
+                ChapterProgress progress = courseProgress[course.id].chaptersProgress[chapter.id];
+                ProgressTracking.UpdateStatus(progress, chapterCard);
             }
             else
             {
-                ProgressTracking.UpdateProgress(new ChapterProgress(), chapterCard);
+                ProgressTracking.UpdateStatus(new ChapterProgress(), chapterCard);
             }
 
         }
     }
 
-    void ShowLectures(CourseIndex course, string chapterPath, ChapterIndex chapter, string coursePath)
+    void ShowLectures(ChapterIndex chapter)
     {
+        // TODO pass course or use currentCourse?
 
+        Debug.Log("ShowLectures");
         foreach (Transform child in courseParent)
         {
             Destroy(child.gameObject);
@@ -125,42 +158,74 @@ public class CourseManager : MonoBehaviour
         // Show back button and assign event
         backButton.SetActive(true);
         backButton.GetComponent<Button>().onClick.RemoveAllListeners();
-        backButton.GetComponent<Button>().onClick.AddListener(() => ShowChapters(coursePath, loadedCourses.Find(c => c.path == coursePath).course));
+        backButton.GetComponent<Button>().onClick.AddListener(() => ShowChapters(currentCourse));
 
 
         for (int i = 0; i < chapter.blocks.Count; i++)
         {
-            GameObject courseList = Instantiate(courseGridPrefab, courseParent);
+            // Load json
             string blockFolder = chapter.blocks[i];
-            string blockPath = Path.Combine(chapterPath, blockFolder);
+            string blockPath = Path.Combine(chapter.Path, blockFolder);
             string blockIndexPath = Path.Combine(blockPath, "index.json");
-
             if (!File.Exists(blockIndexPath)) continue;
-
             string json = File.ReadAllText(blockIndexPath);
             BlockIndex block = JsonConvert.DeserializeObject<BlockIndex>(json);
 
+            // If a new ID was generated, persist it, otherwise generate a new id
+            string oldId = block.id;
+            block.EnsureId();
+            bool needsUpdate = false;
+            if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(block.id))
+            {
+                needsUpdate = true;
+                // string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented);
+                // File.WriteAllText(blockIndexPath, updatedJson);
+            }
+
+            // Set private fields
+            block.CourseID = chapter.CourseID;
+            block.ChapterID = chapter.id;
+            block.Path = blockPath;
+
+            // Create course list
+            GameObject courseList = Instantiate(courseGridPrefab, courseParent);
+
             foreach (var lecture in block.lectures)
             {
+                // If a new ID was generated, persist it, otherwise generate a new id
+                string oldid = lecture.id;
+                lecture.EnsureId();
+                if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(lecture.id))
+                {
+                    needsUpdate = true;
+                }
+
+                // Set private fields
+                lecture.CourseID = block.CourseID;
+                lecture.ChapterID = block.ChapterID;
+                lecture.BlockID = block.id;
+                // TODO? lecture.Path = 
+
+                // Load json
                 GameObject lessonCard = Instantiate(lessonCardPrefab, courseList.transform);
-                lessonCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = lecture.lectureName;
-                string lectureJsonFullPath = Path.Combine(blockPath, lecture.jsonFileName);
+                lessonCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = lecture.name;
+                string lectureJsonFullPath = Path.Combine(block.Path, lecture.jsonFileName);
                 lessonCard.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartLecture(lecture, lectureJsonFullPath));
                 lessonCard.transform.Find("Description").GetComponent<TMP_Text>().text = chapter.description;
 
                 // Progress Tracking
-                if (courseProgress.ContainsKey(course.courseName) &&
-                    courseProgress[course.courseName].chaptersProgress != null &&
-                    courseProgress[course.courseName].chaptersProgress.ContainsKey(chapter.chapterName) &&
-                    courseProgress[course.courseName].chaptersProgress[chapter.chapterName].lessonsProgress != null &&
-                    courseProgress[course.courseName].chaptersProgress[chapter.chapterName].lessonsProgress.ContainsKey(lecture.lectureName))
+                if (courseProgress.ContainsKey(currentCourse.id) &&
+                    courseProgress[currentCourse.id].chaptersProgress != null &&
+                    courseProgress[currentCourse.id].chaptersProgress.ContainsKey(chapter.id) &&
+                    courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress != null &&
+                    courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress.ContainsKey(lecture.id))
                 {
-                    LessonProgress progress = courseProgress[course.courseName].chaptersProgress[chapter.chapterName].lessonsProgress[lecture.lectureName];
-                    ProgressTracking.UpdateProgress(progress, lessonCard);
+                    LessonProgress progress = courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress[lecture.id];
+                    ProgressTracking.UpdateStatus(progress, lessonCard);
                 }
                 else
                 {
-                    ProgressTracking.UpdateProgress(new LessonProgress(), lessonCard);
+                    ProgressTracking.UpdateStatus(new LessonProgress(), lessonCard);
                 }
 
             }
@@ -168,6 +233,14 @@ public class CourseManager : MonoBehaviour
             {
                 Instantiate(blockDelimiterPrefab, courseParent);
             }
+
+            if (needsUpdate)
+            {
+                string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented);
+                File.WriteAllText(blockIndexPath, updatedJson);
+            }
         }
     }
+
+
 }

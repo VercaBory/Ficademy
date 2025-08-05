@@ -84,7 +84,6 @@ public class StepFlowManager : MonoBehaviour
     {
         while (currentStep < steps.Count)
         {
-            Debug.Log($"Playing step {currentStep + 1} of {steps.Count}");
             Step step = steps[currentStep];
 
             HandleIncomingMessage(step);
@@ -96,6 +95,9 @@ public class StepFlowManager : MonoBehaviour
             yield return new WaitUntil(() => !awaitingResponse);
             currentStep++;
         }
+
+        Debug.Log("All steps done");
+        LectureSessionManager.OnLectureCompleted();
     }
 
     public void HandleIncomingMessage(Step step)
@@ -186,7 +188,6 @@ public class StepFlowManager : MonoBehaviour
                 break;
 
             case Interaction.Continue:
-                Debug.Log("Continue interaction");
                 NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
                 {
                     awaitingResponse = false;
@@ -196,17 +197,14 @@ public class StepFlowManager : MonoBehaviour
                 break;
 
             case Interaction.MultipleChoice:
-                Debug.Log("MultipleChoice interaction");
                 InstantiateMultipleChoice(step);
                 break;
 
             case Interaction.Pairing:
-                Debug.Log("Pairing interaction");
                 InstantiateMatchPairs(step);
                 break;
 
             case Interaction.Flashcards:
-                Debug.Log("Flashcards interaction");
                 InstantiateFlashcard(step);
                 break;
 

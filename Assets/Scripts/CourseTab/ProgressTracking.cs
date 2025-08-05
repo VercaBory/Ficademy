@@ -7,9 +7,11 @@ using TMPro;
 
 public static class ProgressTracking
 {
+    private static string progressRootPath = "Progress"; // folder under StreamingAssets
     private static string GetFilePath(string courseId)
     {
-        return Path.Combine(Application.persistentDataPath, $"{courseId}_progress.json");
+        return Path.Combine(Application.streamingAssetsPath, progressRootPath, $"{courseId}_progress.json");
+        //return Path.Combine(Application.persistentDataPath, $"{courseId}_progress.json");
     }
 
     public static CourseProgress LoadProgress(string courseId)
@@ -37,7 +39,8 @@ public static class ProgressTracking
         Debug.Log($"Saved progress for course '{data.courseId}' to {path}");
     }
 
-    public static void UpdateProgress(ChapterProgress progress, GameObject chapterCard)
+
+    public static void UpdateStatus(ChapterProgress progress, GameObject chapterCard)
     {
         if (chapterCard == null)
         {
@@ -74,7 +77,7 @@ public static class ProgressTracking
         }
     }
 
-    public static void UpdateProgress(LessonProgress progress, GameObject lessonCard)
+    public static void UpdateStatus(LessonProgress progress, GameObject lessonCard)
     {
         if (lessonCard == null) return;
 

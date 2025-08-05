@@ -251,5 +251,8 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         // Finish screen
         finishScreen.SetActive(true);
         // TODO later maybe loading screen or something
+
+        Debug.Log("All steps done");
+        LectureSessionManager.OnLectureCompleted();
     }
 }
