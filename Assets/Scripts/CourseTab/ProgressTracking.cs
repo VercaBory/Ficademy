@@ -40,7 +40,7 @@ public static class ProgressTracking
     }
 
 
-    public static void UpdateStatus(ChapterProgress progress, GameObject chapterCard)
+    public static void UpdateCard(ChapterProgress progress, GameObject chapterCard)
     {
         if (chapterCard == null)
         {
@@ -68,7 +68,7 @@ public static class ProgressTracking
         else if (percentage == 1)
         {
             chapterCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "Done";
-            chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Review";
+            chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Repeat";
         }
         else
         {
@@ -77,7 +77,7 @@ public static class ProgressTracking
         }
     }
 
-    public static void UpdateStatus(ExerciseProgress progress, GameObject lessonCard)
+    public static void UpdateCard(ExerciseProgress progress, GameObject lessonCard)
     {
         if (lessonCard == null) return;
 
@@ -92,12 +92,29 @@ public static class ProgressTracking
         if (progress.completed)
         {
             lessonCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "Done";
-            lessonCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Review";
+            lessonCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Repeat";
         }
         else
         {
             lessonCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "";
             lessonCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Start";
         }
+    }
+
+    public static void HideProgressBar(GameObject chapterCard)
+    {
+        if (chapterCard == null)
+        {
+            Debug.LogWarning("Chapter card is null, cannot update.");
+            return;
+        }
+
+        // Hide status bar
+        chapterCard.transform.Find("ProgressBarFull").gameObject.SetActive(false);
+        chapterCard.transform.Find("ProgressBar").gameObject.SetActive(false);
+
+        // Set text
+        chapterCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "";
+        chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Enter";
     }
 }

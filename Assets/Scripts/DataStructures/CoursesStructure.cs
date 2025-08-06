@@ -12,6 +12,7 @@ public class CourseIndex
 {
     public string id;
     public string name;
+    public string description = "";
     public List<string> chapters;
 
     // Private fields

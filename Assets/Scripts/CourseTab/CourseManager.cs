@@ -76,13 +76,15 @@ public class CourseManager : MonoBehaviour
             courseProgress[course.id] = progress;
 
             // Create button
-            GameObject btn = Instantiate(lessonCardPrefab, courseList.transform);
-            btn.GetComponentInChildren<TMP_Text>().text = course.name;
-            btn.GetComponent<Button>().onClick.AddListener(() =>
+            GameObject courseCard = Instantiate(lessonCardPrefab, courseList.transform);
+            courseCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = course.name;
+            courseCard.transform.Find("Description").GetComponent<TMP_Text>().text = course.description;
+            courseCard.GetComponent<Button>().onClick.AddListener(() =>
             {
                 currentCourse = course;
                 ShowChapters(course);
             });
+            ProgressTracking.HideProgressBar(courseCard);
         }
     }
 
@@ -135,11 +137,11 @@ public class CourseManager : MonoBehaviour
                         courseProgress[course.id].chaptersProgress.ContainsKey(chapter.id))
             {
                 ChapterProgress progress = courseProgress[course.id].chaptersProgress[chapter.id];
-                ProgressTracking.UpdateStatus(progress, chapterCard);
+                ProgressTracking.UpdateCard(progress, chapterCard);
             }
             else
             {
-                ProgressTracking.UpdateStatus(new ChapterProgress(), chapterCard);
+                ProgressTracking.UpdateCard(new ChapterProgress(), chapterCard);
             }
 
         }
@@ -222,11 +224,11 @@ public class CourseManager : MonoBehaviour
                     courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress.ContainsKey(lecture.id))
                 {
                     ExerciseProgress progress = courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress[lecture.id];
-                    ProgressTracking.UpdateStatus(progress, lessonCard);
+                    ProgressTracking.UpdateCard(progress, lessonCard);
                 }
                 else
                 {
-                    ProgressTracking.UpdateStatus(new ExerciseProgress(), lessonCard);
+                    ProgressTracking.UpdateCard(new ExerciseProgress(), lessonCard);
                 }
 
                 totalLessons++;

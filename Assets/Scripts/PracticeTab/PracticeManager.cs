@@ -176,7 +176,7 @@ public class PracticeManager : MonoBehaviour
             if (lessonProgress.completed)
             {
                 btn.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "Done";
-                btn.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Review";
+                btn.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Repeat";
             }
             else
             {
