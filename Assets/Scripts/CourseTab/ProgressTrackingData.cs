@@ -16,6 +16,7 @@ public class ChapterProgress
     public bool completed = false;
     public Dictionary<string, LessonProgress> lessonsProgress = new Dictionary<string, LessonProgress>();
     public int completedLessons = 0;
+    public int totalLessons = 0;
 
 }
 

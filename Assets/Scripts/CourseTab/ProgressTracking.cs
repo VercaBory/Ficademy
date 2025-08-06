@@ -49,12 +49,12 @@ public static class ProgressTracking
         }
 
         // Compute percentage of completed lessons
-        int totalLessons = progress.lessonsProgress.Count;
+        int totalLessons = progress.totalLessons;
         int completedLessons = progress.completedLessons;
-        float percentage = totalLessons > 0 ? (float)completedLessons / totalLessons * 100 : 0;
+        float percentage = totalLessons > 0 ? (float)completedLessons / totalLessons * 1 : 0;
 
         // Update status bar
-        float width = chapterCard.transform.Find("ProgressBar").gameObject.GetComponent<RectTransform>().sizeDelta.x;
+        float width = chapterCard.transform.Find("ProgressBarFull").gameObject.GetComponent<RectTransform>().sizeDelta.x;
         GameObject progressRect = chapterCard.transform.Find("ProgressBar").gameObject;
         RectTransform rectTransform = progressRect.GetComponent<RectTransform>();
         rectTransform.sizeDelta = new Vector2(percentage * width, rectTransform.sizeDelta.y);
@@ -65,7 +65,7 @@ public static class ProgressTracking
             chapterCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "";
             chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Start";
         }
-        else if (percentage == 100)
+        else if (percentage == 1)
         {
             chapterCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "Done";
             chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Review";
@@ -82,10 +82,10 @@ public static class ProgressTracking
         if (lessonCard == null) return;
 
         // Update status bar
-        float width = lessonCard.transform.Find("ProgressBar").gameObject.GetComponent<RectTransform>().sizeDelta.x;
+        float width = lessonCard.transform.Find("ProgressBarFull").gameObject.GetComponent<RectTransform>().sizeDelta.x;
         GameObject progressRect = lessonCard.transform.Find("ProgressBar").gameObject;
         RectTransform rectTransform = progressRect.GetComponent<RectTransform>();
-        int percentage = progress.completed ? 100 : 0;
+        int percentage = progress.completed ? 1 : 0;
         rectTransform.sizeDelta = new Vector2(percentage * width, rectTransform.sizeDelta.y);
 
         // Update chapter completion status

@@ -131,8 +131,8 @@ public class CourseManager : MonoBehaviour
 
             // Progress Tracking
             if (courseProgress.ContainsKey(course.id) &&
-                courseProgress[course.id].chaptersProgress != null &&
-                courseProgress[course.id].chaptersProgress.ContainsKey(chapter.id))
+                        courseProgress[course.id].chaptersProgress != null &&
+                        courseProgress[course.id].chaptersProgress.ContainsKey(chapter.id))
             {
                 ChapterProgress progress = courseProgress[course.id].chaptersProgress[chapter.id];
                 ProgressTracking.UpdateStatus(progress, chapterCard);
@@ -161,6 +161,7 @@ public class CourseManager : MonoBehaviour
         backButton.GetComponent<Button>().onClick.AddListener(() => ShowChapters(currentCourse));
 
 
+        int totalLessons = 0;
         for (int i = 0; i < chapter.blocks.Count; i++)
         {
             // Load json
@@ -211,7 +212,7 @@ public class CourseManager : MonoBehaviour
                 lessonCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = lecture.name;
                 string lectureJsonFullPath = Path.Combine(block.Path, lecture.jsonFileName);
                 lessonCard.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartLecture(lecture, lectureJsonFullPath));
-                lessonCard.transform.Find("Description").GetComponent<TMP_Text>().text = chapter.description;
+                lessonCard.transform.Find("Description").GetComponent<TMP_Text>().text = lecture.description;
 
                 // Progress Tracking
                 if (courseProgress.ContainsKey(currentCourse.id) &&
@@ -228,6 +229,7 @@ public class CourseManager : MonoBehaviour
                     ProgressTracking.UpdateStatus(new LessonProgress(), lessonCard);
                 }
 
+                totalLessons++;
             }
             if (i < chapter.blocks.Count - 1)
             {
@@ -240,6 +242,28 @@ public class CourseManager : MonoBehaviour
                 File.WriteAllText(blockIndexPath, updatedJson);
             }
         }
+
+        // Ensure course progress exists
+        if (!courseProgress.ContainsKey(currentCourse.id) || courseProgress[currentCourse.id] == null)
+        {
+            courseProgress[currentCourse.id] = new CourseProgress { courseId = currentCourse.id };
+        }
+
+        // Ensure chapter progress exists
+        if (courseProgress[currentCourse.id].chaptersProgress == null)
+        {
+            courseProgress[currentCourse.id].chaptersProgress = new Dictionary<string, ChapterProgress>();
+        }
+        if (!courseProgress[currentCourse.id].chaptersProgress.ContainsKey(chapter.id))
+        {
+            courseProgress[currentCourse.id].chaptersProgress[chapter.id] = new ChapterProgress();
+        }
+
+        // Set totalLessons
+        courseProgress[currentCourse.id].chaptersProgress[chapter.id].totalLessons = totalLessons;
+
+        // Save Progress
+        ProgressTracking.SaveProgress(courseProgress[currentCourse.id]);
     }
 
 
