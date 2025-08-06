@@ -249,7 +249,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         yield return new WaitForSeconds(2f);
 
         // Finish screen
-        finishScreen.SetActive(true);
+        // finishScreen.SetActive(true);
         // TODO later maybe loading screen or something
 
         Debug.Log("All steps done");

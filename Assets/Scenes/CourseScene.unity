@@ -1292,6 +1292,55 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3419346955923877558, guid: 4068b38f4b8b9a1488358ee2671d2cae, type: 3}
   m_PrefabInstance: {fileID: 883899142}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &914320728
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 914320729}
+  - component: {fileID: 914320730}
+  m_Layer: 0
+  m_Name: UIManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &914320729
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914320728}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 960, y: 540}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &914320730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914320728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fe6e36460fd32b458fde93287273cba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lessonFinishedPanelPrefab: {fileID: 3166868376810208642, guid: 1bcb0b261cc88174299f31111e472fe7, type: 3}
 --- !u!114 &1003380561 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1504892035001234616, guid: c4d05f964a6aa0d40a0c513d68c962b8, type: 3}
@@ -3084,5 +3133,6 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 377769533}
+  - {fileID: 914320729}
   - {fileID: 780513689}
   - {fileID: 1114991373}

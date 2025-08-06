@@ -63,8 +63,9 @@ public static class LectureSessionManager
 
     public static void OnLectureCompleted()
     {
-        // Show congratulation UI (implement this as needed, e.g., enable a Canvas, etc.)
-        // Example: UIManager.Instance.ShowCongratulationsScreen();
+        // Show congratulation UI 
+        UIManager.Instance.ShowCongratulationsScreen();
+        // TODO nice to have: set stars
 
         // Save progress
         MarkCompleted();
@@ -76,7 +77,7 @@ public static class LectureSessionManager
         {
             Debug.LogWarning("Uncomplete info about lesson identidication. Lesson cannot marked as completed.");
         }
-        Debug.Log("WIP Marking Lesson as Completed");
+        Debug.Log("Marking Lesson as Completed");
         // Load progress
         var progress = ProgressTracking.LoadProgress(courseID);
 
