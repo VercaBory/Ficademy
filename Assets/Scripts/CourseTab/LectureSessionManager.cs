@@ -15,24 +15,26 @@ public static class LectureSessionManager
     private static string chapterID;
     private static string blockID;
     private static string lectureID;
+    private static bool isLecture = true; // states whether it is a lecture or practice
 
-    public static void SetLectureContext(string course, string chapter, string block, string lecture)
+    public static void SetLectureContext(string course, string chapter, string block, string lecture, bool isLecture)
     {
         courseID = course;
         chapterID = chapter;
         blockID = block;
         lectureID = lecture;
+        LectureSessionManager.isLecture = isLecture;
         Debug.Log("Lecture context:" + ", " + course + ", " + chapter + ", " + block + ", " + lecture);
     }
 
-    public static void StartLecture(LectureMetaData lecture, string fullJsonPath)
+    public static void StartExercise(LectureMetaData lecture, string fullJsonPath, bool isLecture = true)
     {
         Debug.Log($"Starting lecture: {lecture.name} of type {lecture.lectureType} from {fullJsonPath}");
 
         // Save the file to load
         LectureSessionManager.jsonToLoad = fullJsonPath;
         // Set context
-        SetLectureContext(lecture.CourseID, lecture.ChapterID, lecture.BlockID, lecture.id);
+        SetLectureContext(lecture.CourseID, lecture.ChapterID, lecture.BlockID, lecture.id, isLecture);
 
         // Load scene based on type
         switch (lecture.lectureType)
@@ -65,10 +67,10 @@ public static class LectureSessionManager
         // Example: UIManager.Instance.ShowCongratulationsScreen();
 
         // Save progress
-        MarkLessonCompleted();
+        MarkCompleted();
     }
 
-    public static void MarkLessonCompleted()
+    public static void MarkCompleted()
     {
         if (courseID == null || chapterID == null || blockID == null || lectureID == null)
         {
@@ -84,35 +86,59 @@ public static class LectureSessionManager
             progress.chaptersProgress[chapterID] = new ChapterProgress();
         }
 
-        var chapterProgress = progress.chaptersProgress[chapterID];
+        ChapterProgress chapterProgress = progress.chaptersProgress[chapterID];
 
-        // Ensure lesson exists
-        if (chapterProgress == null ||
-            chapterProgress.lessonsProgress == null ||
-            !chapterProgress.lessonsProgress.ContainsKey(lectureID))
+        ExerciseProgress exerciceProgress;
+        if (isLecture)
         {
-            chapterProgress.lessonsProgress[lectureID] = new LessonProgress();
+            // Ensure lesson exists
+            if (chapterProgress == null ||
+                chapterProgress.lessonsProgress == null ||
+                !chapterProgress.lessonsProgress.ContainsKey(lectureID))
+            {
+                chapterProgress.lessonsProgress[lectureID] = new ExerciseProgress();
+            }
+
+            exerciceProgress = chapterProgress.lessonsProgress[lectureID];
+        }
+        else
+        {
+            // Ensure practice exists
+            if (chapterProgress == null ||
+                chapterProgress.practiceProgress == null ||
+                !chapterProgress.practiceProgress.ContainsKey(lectureID))
+            {
+                chapterProgress.practiceProgress[lectureID] = new ExerciseProgress();
+            }
+
+            exerciceProgress = chapterProgress.practiceProgress[lectureID];
         }
 
-        var lessonProgress = chapterProgress.lessonsProgress[lectureID];
-
-        // Mark lesson as completed
-        if (!lessonProgress.completed)
+        if (exerciceProgress == null)
         {
-            lessonProgress.completed = true;
-            chapterProgress.completedLessons++;
+            Debug.LogWarning("This should not happen (exerciceProgress == null).");
         }
-        lessonProgress.lastVisited = System.DateTime.UtcNow.ToString("o");
+
+        // Mark exercise as completed
+        if (!exerciceProgress.completed)
+        {
+            exerciceProgress.completed = true;
+            if (isLecture) // only lectures should be counted into completedLessons
+            {
+                chapterProgress.completedLessons++;
+            }
+        }
+        exerciceProgress.lastVisited = System.DateTime.UtcNow.ToString("o");
 
         // Check if all lessons are completed
-        if (chapterProgress.completedLessons == chapterProgress.lessonsProgress.Count)
+        /*if (chapterProgress.completedLessons == chapterProgress.lessonsProgress.Count)
         {
             if (!chapterProgress.completed)
             {
                 chapterProgress.completed = true;
                 progress.completedChapters++;
             }
-        }
+        }*/
 
         // Save progress
         ProgressTracking.SaveProgress(progress);

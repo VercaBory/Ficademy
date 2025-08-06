@@ -23,7 +23,7 @@ public static class ProgressTracking
             return new CourseProgress
             {
                 courseId = courseId,
-                lastActive = DateTime.UtcNow.ToString("o")
+                //lastActive = DateTime.UtcNow.ToString("o")
             };
         }
 
@@ -77,7 +77,7 @@ public static class ProgressTracking
         }
     }
 
-    public static void UpdateStatus(LessonProgress progress, GameObject lessonCard)
+    public static void UpdateStatus(ExerciseProgress progress, GameObject lessonCard)
     {
         if (lessonCard == null) return;
 

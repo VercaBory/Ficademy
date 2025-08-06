@@ -211,7 +211,7 @@ public class CourseManager : MonoBehaviour
                 GameObject lessonCard = Instantiate(lessonCardPrefab, courseList.transform);
                 lessonCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = lecture.name;
                 string lectureJsonFullPath = Path.Combine(block.Path, lecture.jsonFileName);
-                lessonCard.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartLecture(lecture, lectureJsonFullPath));
+                lessonCard.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartExercise(lecture, lectureJsonFullPath, isLecture: true));
                 lessonCard.transform.Find("Description").GetComponent<TMP_Text>().text = lecture.description;
 
                 // Progress Tracking
@@ -221,12 +221,12 @@ public class CourseManager : MonoBehaviour
                     courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress != null &&
                     courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress.ContainsKey(lecture.id))
                 {
-                    LessonProgress progress = courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress[lecture.id];
+                    ExerciseProgress progress = courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress[lecture.id];
                     ProgressTracking.UpdateStatus(progress, lessonCard);
                 }
                 else
                 {
-                    ProgressTracking.UpdateStatus(new LessonProgress(), lessonCard);
+                    ProgressTracking.UpdateStatus(new ExerciseProgress(), lessonCard);
                 }
 
                 totalLessons++;
