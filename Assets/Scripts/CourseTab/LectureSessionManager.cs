@@ -17,6 +17,11 @@ public static class LectureSessionManager
     private static string lectureID;
     private static bool isLecture = true; // states whether it is a lecture or practice
 
+    public static string GetCurrentCourseID()
+    {
+        return courseID;
+    }
+
     public static void SetLectureContext(string course, string chapter, string block, string lecture, bool isLecture)
     {
         courseID = course;

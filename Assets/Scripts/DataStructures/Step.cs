@@ -7,6 +7,7 @@ public class Step
     public string message; // TODO jak vyresit, ze multiple choice question ma message uz v sobe? 
     public ContentType contentType = ContentType.OnlyText; // NOTE: not every content is allowed here
     public Interaction interaction = Interaction.Continue;
+    public FactType factType = FactType.NotToSave;
 
 
     // Optional data for different content types and interactions

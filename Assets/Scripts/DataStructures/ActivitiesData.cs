@@ -119,3 +119,11 @@ public enum ActionType
     // Animation,        // Fade, slide, winning confetti, etc.
     // Reset,            // Reset to previous state
 }
+
+[System.Serializable]
+public enum FactType
+{
+    NotToSave,
+    Formal,
+    Informal
+}

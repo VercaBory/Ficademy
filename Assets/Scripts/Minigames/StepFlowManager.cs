@@ -44,6 +44,7 @@ public class StepFlowManager : MonoBehaviour
     public YesNoQuestionManager yesNoQuestionManager;
     public GeometryManager geometryManager;
     public TableManager tableManager;
+    public FactSheetManager factSheetManager;
 
     [Header("Step Flow Settings")]
     private List<Step> steps;
@@ -111,13 +112,18 @@ public class StepFlowManager : MonoBehaviour
         {
             AddMessage(step.message, step.speaker);
         }
+
+        if (step.factType != FactType.NotToSave)
+        {
+            factSheetManager.SaveFact(step.message, "");
+        }
     }
 
     public void AddMessage(string text, string speaker)
     {
         if (speaker == "student")
         {
-            currentTeacherMessage = Instantiate(userMessagePrefab, messageContainer);
+            currentTeacherMessage = Instantiate(userMessagePrefab, messageContainer); // TODO nesmazat tohle?
         }
         else if (speaker == "assistant")
         {
