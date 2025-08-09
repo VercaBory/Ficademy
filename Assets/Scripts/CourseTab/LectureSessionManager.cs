@@ -129,7 +129,7 @@ public static class LectureSessionManager
                 chapterProgress.completedLessons++;
             }
         }
-        exerciceProgress.lastVisited = System.DateTime.UtcNow.ToString("o");
+        exerciceProgress.lastVisited = System.DateTime.UtcNow.ToString("o"); // NOTE: we want UTC time!
 
         // Check if all lessons are completed
         /*if (chapterProgress.completedLessons == chapterProgress.lessonsProgress.Count)
