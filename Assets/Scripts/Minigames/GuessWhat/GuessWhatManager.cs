@@ -83,7 +83,6 @@ public class GuessWhatManager : MonoBehaviour
         {
             ShowFinalMessage();
             Debug.Log("All steps done");
-            LectureSessionManager.OnLectureCompleted();
             yield break;
         }
 
@@ -128,10 +127,14 @@ public class GuessWhatManager : MonoBehaviour
         var messageGO = Instantiate(finalMessagePrefab, messageContainer);
         messageGO.GetComponentInChildren<TMP_Text>().text = currentTerm.finalMessage;
 
-        // TODO: Show finish panel
-        // finishPanel.SetActive(true);
+        finishPanel.SetActive(true);
 
         ScrollToBottomSmooth();
+    }
+
+    public void EndLecture()
+    {
+        LectureSessionManager.OnLectureCompleted();
     }
     public void ScrollToBottomSmooth()
     {
