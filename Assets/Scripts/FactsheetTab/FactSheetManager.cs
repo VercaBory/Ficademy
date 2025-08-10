@@ -38,7 +38,7 @@ public class FactSheetManager : MonoBehaviour
         return Path.Combine(Application.streamingAssetsPath, factsheetRootPath, $"{courseId}_factsheet.json");
     }
 
-    public void SaveFact(string text1, string text2)
+    public void SaveFact(string text1, string text2, bool isFormal)
     {
         string path = GetFactsheetPath();
         FactSheet factSheet;
@@ -61,7 +61,8 @@ public class FactSheetManager : MonoBehaviour
             id = Guid.NewGuid().ToString(),
             text1 = text1,
             text2 = text2,
-            createdAt = DateTime.UtcNow.ToString("o")
+            createdAt = DateTime.UtcNow.ToString("o"),
+            speaker = isFormal ? Speaker.Teacher : Speaker.Assistant
         };
 
         factSheet.facts.Add(newFact);
@@ -96,8 +97,18 @@ public class FactSheetManager : MonoBehaviour
 
         foreach (var fact in factSheet.facts)
         {
-            GameObject go = Instantiate(teacherFactPrefab, factsParent);
-            go.GetComponentInChildren<TextMeshProUGUI>().text = $"{fact.text1}: {fact.text2}";
+            if (fact.speaker == Speaker.Assistant)
+            {
+                GameObject go = Instantiate(assistantFactPrefab, factsParent);
+                string text = string.IsNullOrEmpty(fact.text2) ? fact.text1 : $"{fact.text1}: {fact.text2}";
+                go.GetComponentInChildren<TextMeshProUGUI>().text = text;
+            }
+            else // Speaker.Teacher
+            {
+                GameObject go = Instantiate(teacherFactPrefab, factsParent);
+                string text = string.IsNullOrEmpty(fact.text2) ? fact.text1 : $"{fact.text1}: {fact.text2}";
+                go.GetComponentInChildren<TextMeshProUGUI>().text = text;
+            }
         }
     }
 

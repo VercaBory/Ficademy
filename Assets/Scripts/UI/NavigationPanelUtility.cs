@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public static class NavigationPanelUtility
 {
-    public static void SetupPanel(GameObject panel, bool showFlowButton, Action onButton = null, string evaluationText = "", string feedbackText = "", string buttonText = "Continue")
+    public static void SetupPanel(GameObject panel, bool showFlowButton, bool showFactButton = false, Action onButton = null, string evaluationText = "", string feedbackText = "", string buttonText = "Continue")
     {
         panel.SetActive(true);
 
@@ -49,6 +49,30 @@ public static class NavigationPanelUtility
         {
             var feedback = panel.transform.Find("Feedback/FeedbackText");
             feedback.GetComponent<TextMeshProUGUI>().text = feedbackText;
+        }
+
+        if (showFactButton)
+        {
+            var saveFactButton = panel.transform.Find("SaveFactButton");
+            if (saveFactButton != null)
+            {
+                saveFactButton.gameObject.SetActive(false);
+                saveFactButton.gameObject.SetActive(true);
+                saveFactButton.GetComponent<Button>().onClick.RemoveAllListeners();
+                /*saveFactButton.GetComponent<Button>().onClick.AddListener(() =>
+                {
+                    panel.SetActive(false);
+                    onButton?.Invoke();
+                });*/
+            }
+        }
+        else
+        {
+            var saveFactButton = panel.transform.Find("SaveFactButton");
+            if (saveFactButton != null)
+            {
+                saveFactButton.gameObject.SetActive(false);
+            }
         }
     }
 }

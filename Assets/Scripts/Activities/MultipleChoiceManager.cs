@@ -20,6 +20,7 @@ public class MultipleChoiceManager : MonoBehaviour
     private bool invokeOnAnyAnswer = false;
     private int totalCorrectAnswers = 0;
     private int correctAnswersSelected = 0;
+    private string correctAnswerText = "";
 
     // Setup the manager for a MultipleChoice
     public void Setup(
@@ -66,6 +67,7 @@ public class MultipleChoiceManager : MonoBehaviour
             if (answer.isCorrect)
             {
                 totalCorrectAnswers++;
+                correctAnswerText = answer.text; // Store the correct answer text
             }
             var buttonObj = Instantiate(answerButtonPrefab, answersParent);
             var btn = buttonObj.GetComponent<Button>();
@@ -177,6 +179,19 @@ public class MultipleChoiceManager : MonoBehaviour
             correctAnswersSelected = 0;
         }
 
+    }
+
+    public string GetCorrectAnswerText()
+    {
+        if (totalCorrectAnswers == 1)
+        {
+            return correctAnswerText;
+        }
+        else
+        {
+            return "There were multiple correct answers :(";
+            // TODO maybe concatenate all correct answers?
+        }
     }
 
 }

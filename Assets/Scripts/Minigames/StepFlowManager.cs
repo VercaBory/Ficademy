@@ -113,10 +113,6 @@ public class StepFlowManager : MonoBehaviour
             AddMessage(step.message, step.speaker);
         }
 
-        if (step.factType != FactType.NotToSave)
-        {
-            factSheetManager.SaveFact(step.message, "");
-        }
     }
 
     public void AddMessage(string text, string speaker)
@@ -194,12 +190,7 @@ public class StepFlowManager : MonoBehaviour
                 break;
 
             case Interaction.Continue:
-                NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
-                {
-                    awaitingResponse = false;
-                    ScrollToBottomSmooth();
-                });
-
+                HandleContinueInteraction(step);
                 break;
 
             case Interaction.MultipleChoice:
@@ -224,6 +215,16 @@ public class StepFlowManager : MonoBehaviour
     }
 
     // INTERACTION METHODS
+
+    void HandleContinueInteraction(Step step)
+    {
+        bool showFactButton = step.factType != FactType.NotToSave;
+        NavigationPanelUtility.SetupPanel(navigationPanel, true, showFactButton, () =>
+        {
+            awaitingResponse = false;
+            ScrollToBottomSmooth();
+        });
+    }
     void InstantiateMultipleChoice(Step step)
     {
         if (step.contentType == ContentType.Geometry && step.geometry != null && !step.geometry.isNewScene)
@@ -232,10 +233,11 @@ public class StepFlowManager : MonoBehaviour
         }
 
         GameObject panel = InstantiateAnswerPanel(step);
+        bool showFactButton = step.factType != FactType.NotToSave;
 
         multipleChoiceManager.Setup(
             step.multipleChoice,
-            (isCorrect, feedbackText) => HandleAnswerFeedback(isCorrect, feedbackText),
+            (isCorrect, feedbackText) => HandleAnswerFeedback(isCorrect, feedbackText, showFactButton),
             true, // invoke on any answer to show feedback
             panel.transform
         );
@@ -255,7 +257,7 @@ public class StepFlowManager : MonoBehaviour
         matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
             //AddMessage("All pairs matched!", "assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
-            NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+            NavigationPanelUtility.SetupPanel(navigationPanel, true, false, () =>
             {
                 awaitingResponse = false;
                 ScrollToBottomSmooth();
@@ -275,7 +277,10 @@ public class StepFlowManager : MonoBehaviour
         {
             Debug.Log("Flashcard completed");
             //NextStep();
-            NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+            NavigationPanelUtility.SetupPanel(navigationPanel,
+            showFlowButton: true,
+            showFactButton: false,
+            () =>
             {
                 awaitingResponse = false;
                 ScrollToBottomSmooth();
@@ -508,7 +513,7 @@ public class StepFlowManager : MonoBehaviour
             : Instantiate(verticalAnswerPanelPrefab, currentActivityPanel);
     }
 
-    void HandleAnswerFeedback(bool isCorrect, string feedbackText)
+    void HandleAnswerFeedback(bool isCorrect, string feedbackText, bool showFactButton = false)
     {
         string evaluationText = isCorrect
             ? GetRandomEvaluation(positiveEvaluations)
@@ -521,6 +526,7 @@ public class StepFlowManager : MonoBehaviour
             NavigationPanelUtility.SetupPanel(
                 navigationPanel,
                 showFlowButton,
+                false, // NOTE: not allow to save fact with more correct answers
                 () =>
                 {
                     if (multipleChoiceManager.AllCorrectAnswersSelected())
@@ -533,6 +539,7 @@ public class StepFlowManager : MonoBehaviour
                         multipleChoiceManager.ResetAnswers();
                         NavigationPanelUtility.SetupPanel(
                             navigationPanel,
+                            false,
                             false,
                             null,
                             "Ou no!",
@@ -550,7 +557,7 @@ public class StepFlowManager : MonoBehaviour
         {
             if (isCorrect)
             {
-                NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+                NavigationPanelUtility.SetupPanel(navigationPanel, true, showFactButton, () =>
                 {
                     awaitingResponse = false;
                     ScrollToBottomSmooth();
@@ -560,7 +567,8 @@ public class StepFlowManager : MonoBehaviour
             }
             else
             {
-                NavigationPanelUtility.SetupPanel(navigationPanel, false, null, evaluationText, feedbackText, "Continue");
+                NavigationPanelUtility.SetupPanel(navigationPanel, false, false, null,
+                                 evaluationText, feedbackText, "Continue");
             }
         }
     }
@@ -568,6 +576,35 @@ public class StepFlowManager : MonoBehaviour
     string GetRandomEvaluation(List<string> evaluations)
     {
         return evaluations[Random.Range(0, evaluations.Count)];
+    }
+
+    public void SaveFact()
+    {
+        Debug.Log("Saving fact for step: " + currentStep);
+        var step = steps[currentStep];
+        if (step.factType == FactType.NotToSave)
+        {
+            return; // No fact to save
+        }
+
+        bool isFormal = step.factType == FactType.Formal;
+
+        switch (step.interaction)
+        {
+            case Interaction.Continue:
+                factSheetManager.SaveFact(step.message, "", isFormal);
+                break;
+
+            case Interaction.MultipleChoice:
+                Debug.Log("Saving fact for multiple choice interaction");
+                string correctAnswer = multipleChoiceManager.GetCorrectAnswerText();
+                factSheetManager.SaveFact(step.message, correctAnswer, isFormal);
+                break;
+
+            default:
+                factSheetManager.SaveFact(step.message, "", isFormal);
+                break;
+        }
     }
 
 }
