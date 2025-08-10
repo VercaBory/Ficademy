@@ -6,7 +6,7 @@ using System.IO;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-public class CourseManager : MonoBehaviour
+public class LecturesManager : MonoBehaviour
 {
     public string coursesRootPath = "Courses"; // folder under StreamingAssets
     public Transform courseParent;

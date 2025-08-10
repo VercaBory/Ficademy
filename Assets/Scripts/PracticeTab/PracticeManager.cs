@@ -10,7 +10,7 @@ public class PracticeManager : MonoBehaviour
 {
     public string coursesRootPath = "Courses"; // folder under StreamingAssets
 
-    public GameObject lessonCardPrefab; // TODO use lessonCardPrefab just like in CourseManager
+    public GameObject lessonCardPrefab; // TODO use lessonCardPrefab just like in LecturesManager
     public GameObject practiceListParent;
     public GameObject practiceTabMessage; // message to show when practice tab is empty
 

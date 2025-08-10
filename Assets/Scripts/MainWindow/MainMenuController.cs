@@ -15,7 +15,7 @@ public class MainMenuController : MonoBehaviour
     public void ShowTab(NavigationTab tab)
     {
         homePanel.SetActive(tab == NavigationTab.Home);
-        coursesPanel.SetActive(tab == NavigationTab.Courses);
+        coursesPanel.SetActive(tab == NavigationTab.Lectures);
         practicePanel.SetActive(tab == NavigationTab.Practice);
         factSheetsPanel.SetActive(tab == NavigationTab.FactSheets);
     }
@@ -23,7 +23,7 @@ public class MainMenuController : MonoBehaviour
     public NavigationTab GetCurrentTab()
     {
         if (homePanel.activeSelf) return NavigationTab.Home;
-        if (coursesPanel.activeSelf) return NavigationTab.Courses;
+        if (coursesPanel.activeSelf) return NavigationTab.Lectures;
         if (practicePanel.activeSelf) return NavigationTab.Practice;
         if (factSheetsPanel.activeSelf) return NavigationTab.FactSheets;
 
