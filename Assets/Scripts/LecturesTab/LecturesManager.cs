@@ -18,15 +18,19 @@ public class LecturesManager : MonoBehaviour
     private CourseIndex currentCourse;
     private Dictionary<string, CourseProgress> courseProgress = new Dictionary<string, CourseProgress>();
     //private CourseProgress courseProgress; // TODO only for current course
-    private List<(string path, CourseIndex course)> loadedCourses = new();
 
+    // TODO zkontrolovat, ze se vsude updatuje currentCourse
     void Start()
     {
         backButton.SetActive(false);
-        LoadCourses();
+        //LoadCourses();
+        var activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
+        Debug.Log("active course: " + activeCourseId);
+        LoadCourse(CourseManager.Instance.GetActiveCourse());
+        CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
     }
 
-    void LoadCourses()
+    /*void LoadCourses()
     {
         backButton.SetActive(false);
 
@@ -82,24 +86,20 @@ public class LecturesManager : MonoBehaviour
             courseCard.GetComponent<Button>().onClick.AddListener(() =>
             {
                 currentCourse = course;
-                ShowChapters(course);
+                LoadCourse(course);
             });
             ProgressTracking.HideProgressBar(courseCard);
         }
-    }
+    }*/
 
-    void ShowChapters(CourseIndex course)
+    void LoadCourse(CourseIndex course)
     {
 
         foreach (Transform child in courseParent.transform)
         {
             Destroy(child.gameObject);
         }
-
-        // Show back button and assign event
-        backButton.SetActive(true);
-        backButton.GetComponent<Button>().onClick.RemoveAllListeners();
-        backButton.GetComponent<Button>().onClick.AddListener(() => LoadCourses());
+        backButton.SetActive(false);
 
         GameObject courseList = Instantiate(courseGridPrefab, courseParent);
 
@@ -147,9 +147,11 @@ public class LecturesManager : MonoBehaviour
         }
     }
 
+    // TODO clean this function, it is too long
     void ShowLectures(ChapterIndex chapter)
     {
         // TODO pass course or use currentCourse?
+        currentCourse = CourseManager.Instance.GetActiveCourse();
 
         Debug.Log("ShowLectures");
         foreach (Transform child in courseParent)
@@ -160,7 +162,7 @@ public class LecturesManager : MonoBehaviour
         // Show back button and assign event
         backButton.SetActive(true);
         backButton.GetComponent<Button>().onClick.RemoveAllListeners();
-        backButton.GetComponent<Button>().onClick.AddListener(() => ShowChapters(currentCourse));
+        backButton.GetComponent<Button>().onClick.AddListener(() => LoadCourse(currentCourse));
 
 
         int totalLessons = 0;
@@ -268,5 +270,17 @@ public class LecturesManager : MonoBehaviour
         ProgressTracking.SaveProgress(courseProgress[currentCourse.id]);
     }
 
+    void OnActiveCourseChanged(string courseId)
+    {
+        // Reload lectures for the new course
+        currentCourse = CourseManager.Instance.GetActiveCourse();
+        LoadCourse(currentCourse);
+    }
+
+    void OnDestroy()
+    {
+        if (CourseManager.Instance != null)
+            CourseManager.Instance.OnActiveCourseChanged -= OnActiveCourseChanged;
+    }
 
 }

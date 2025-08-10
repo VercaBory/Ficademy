@@ -63,7 +63,7 @@ public static class ProgressTracking
         if (percentage == 0)
         {
             chapterCard.transform.Find("ProgressText").GetComponent<TMP_Text>().text = "";
-            chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Start";
+            chapterCard.transform.Find("ActionText").GetComponent<TMP_Text>().text = "Explore";
         }
         else if (percentage == 1)
         {

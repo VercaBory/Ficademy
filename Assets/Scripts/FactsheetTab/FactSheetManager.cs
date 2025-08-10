@@ -12,6 +12,8 @@ public class FactSheetManager : MonoBehaviour
     public GameObject assistantFactPrefab;
     private string factsheetRootPath = "FactSheets";
     private string courseId = "defaultCourse";
+    public GameObject noFactsMessage; // message to show when factsheet tab is empty
+
 
 
     void Awake()
@@ -21,11 +23,18 @@ public class FactSheetManager : MonoBehaviour
             Debug.Log("Showing facts");
             DisplayFacts();
         }
+
+        CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
     }
 
     private string GetFactsheetPath()
     {
-        courseId = LectureSessionManager.GetCurrentCourseID();
+        courseId = CourseManager.Instance.ActiveCourseId;
+        if (string.IsNullOrEmpty(courseId))
+        {
+            Debug.LogWarning("Active course ID is null or empty, using default course ID.");
+            courseId = "fallbackCourse"; // Fallback to a fallback course ID
+        }
         return Path.Combine(Application.streamingAssetsPath, factsheetRootPath, $"{courseId}_factsheet.json");
     }
 
@@ -62,21 +71,45 @@ public class FactSheetManager : MonoBehaviour
 
     private void DisplayFacts()
     {
+        foreach (Transform child in factsParent)
+        {
+            Destroy(child.gameObject);
+        }
+
         string path = GetFactsheetPath();
-        if (!File.Exists(path)) return;
+        if (!File.Exists(path))
+        {
+            noFactsMessage.SetActive(true);
+            return;
+        }
 
         string json = File.ReadAllText(path);
         FactSheet factSheet = JsonUtility.FromJson<FactSheet>(json);
 
-        foreach (Transform child in factsParent)
-            Destroy(child.gameObject);
+        if (factSheet.facts == null)
+        {
+            noFactsMessage.SetActive(true);
+            return;
+        }
 
-        if (factSheet.facts == null) return;
+        noFactsMessage.SetActive(false);
 
         foreach (var fact in factSheet.facts)
         {
             GameObject go = Instantiate(teacherFactPrefab, factsParent);
             go.GetComponentInChildren<TextMeshProUGUI>().text = $"{fact.text1}: {fact.text2}";
         }
+    }
+
+    void OnActiveCourseChanged(string courseId)
+    {
+        // Reload facts for the new course
+        DisplayFacts();
+    }
+
+    void OnDestroy()
+    {
+        if (CourseManager.Instance != null)
+            CourseManager.Instance.OnActiveCourseChanged -= OnActiveCourseChanged;
     }
 }

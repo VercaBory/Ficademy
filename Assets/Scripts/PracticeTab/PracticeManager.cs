@@ -30,14 +30,15 @@ public class PracticeManager : MonoBehaviour
         }
 
         practiceListParent.SetActive(true);
-        LoadAllCourses(coursesPath);
+        LoadCourse(CourseManager.Instance.GetActiveCourse());
         practiceTabMessage.SetActive(practiceListParent.transform.childCount == 0);
 
         // TODO maybe eventually loading only selected course from the settings
+        CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
 
     }
 
-    void LoadAllCourses(string coursesPath)
+    /*void LoadAllCourses(string coursesPath)
     {
         foreach (var coursePath in Directory.GetDirectories(coursesPath))
         {
@@ -58,13 +59,18 @@ public class PracticeManager : MonoBehaviour
 
             LoadChapters(coursePath, course);
         }
-    }
+    }*/
 
-    void LoadChapters(string coursePath, CourseIndex course)
+    void LoadCourse(CourseIndex course)
     {
+        foreach (Transform child in practiceListParent.transform)
+        {
+            Destroy(child.gameObject);
+        }
+
         foreach (var chapterFolder in course.chapters)
         {
-            string chapterPath = Path.Combine(coursePath, chapterFolder);
+            string chapterPath = Path.Combine(course.Path, chapterFolder);
             string chapterIndexPath = Path.Combine(chapterPath, "index.json");
             if (!File.Exists(chapterIndexPath)) continue;
 
@@ -198,5 +204,17 @@ public class PracticeManager : MonoBehaviour
                 // ProgressTracking.SaveProgress(progress);
             });
         }
+    }
+
+    void OnActiveCourseChanged(string courseId)
+    {
+        // Reload practice for the new course
+        LoadCourse(CourseManager.Instance.GetActiveCourse());
+    }
+
+    void OnDestroy()
+    {
+        if (CourseManager.Instance != null)
+            CourseManager.Instance.OnActiveCourseChanged -= OnActiveCourseChanged;
     }
 }
