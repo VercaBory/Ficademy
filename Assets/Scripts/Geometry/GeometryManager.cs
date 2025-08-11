@@ -43,28 +43,20 @@ public class GeometryManager : MonoBehaviour
                 basisX = new Vector2(bx[0], bx[1]);
                 basisY = new Vector2(by[0], by[1]);
             }
+            // TODO implement drawing with custom basis vectors
         }
-        /*float extent = properties.gridExtent > 0 ? properties.gridExtent : 10f;
-        float minX = -extent;
-        float maxX = extent;
-        float minY = -extent;
-        float maxY = extent;*/
+
         float minX = properties.gridBounds.x;
         float maxX = properties.gridBounds.y;
         float minY = properties.gridBounds.z;
         float maxY = properties.gridBounds.w;
         // TODO udelat tam to doplneni aby grid byl vzdy az po okraj (resp. klidne muze pretekat)
         float margin = 0.5f;
-        if (properties.origin != null && properties.origin.Count >= 2)
-        {
-            minX += properties.origin[0];
-            maxX += properties.origin[0];
-            minY += properties.origin[1];
-            maxY += properties.origin[1];
-        }
         gridManager.InitializeGrid(this.geometryPanel, minX, maxX, minY, maxY, margin, basisX, basisY);
         if (properties.showGridLines)
+        {
             gridManager.DrawGrid();
+        }
     }
 
 
@@ -163,7 +155,7 @@ public class GeometryManager : MonoBehaviour
                 }
                 break;
 
-            case TransformationType.Shearing: // TODO
+            /*case TransformationType.Shearing: // TODO
                 if (transformationData.parameters.Count >= 2)
                 {
                     float shx = transformationData.parameters[0];
@@ -171,9 +163,9 @@ public class GeometryManager : MonoBehaviour
                     Vector2 shear = inverse ? new Vector2(-shx, -shy) : new Vector2(shx, shy);
                     // TODO Apply shearing logic here (Unity does not have built-in shear transform)
                 }
-                break;
+                break;*/
 
-            case TransformationType.Custom:
+            /*case TransformationType.Custom:
                 //TODO implement custom matrix transformations
                 if (transformationData.parameters.Count >= 4)
                 {
@@ -183,7 +175,7 @@ public class GeometryManager : MonoBehaviour
                     float d = transformationData.parameters[3];
                     // TODO Apply custom matrix transformation logic here
                 }
-                break;
+                break;*/
 
             case TransformationType.Trajectory:
                 if (transformationData.trajectoryData == null)
@@ -232,10 +224,10 @@ public class GeometryManager : MonoBehaviour
                     gameObject = objectPlacer.PlaceIcon(this.geometryPanel.gameObject, obj.iconData);
                     break;
 
-                case GeometryObjectType.Image:
+                /*case GeometryObjectType.Image:
                     Debug.LogWarning("Image plotting is not implemented yet.");
                     //TODO gameObject = objectPlacer.PlaceImage(this.geometryPanel.gameObject, obj.imageData);
-                    break;
+                    break;*/
 
                 case GeometryObjectType.Vector:
                     var start = new Vector2(obj.vectorData.pointA[0], obj.vectorData.pointA[1]);
@@ -250,10 +242,10 @@ public class GeometryManager : MonoBehaviour
                     gameObject = objectPlotter.PlotCircle(this.geometryPanel.gameObject, center, obj.circleData.radius, obj.circleData.color, obj.circleData.filled);
                     break;
 
-                case GeometryObjectType.Polygon:
+                /*case GeometryObjectType.Polygon:
                     Debug.LogWarning("Polygon plotting is not implemented yet.");
                     //TODO gameObject = objectPlacer.PlacePolygon(this.geometryPanel.gameObject, obj.polygonData);
-                    break;
+                    break;*/
 
                 case GeometryObjectType.Function:
                     if (obj.functionData != null && obj.functionData.usage == FunctionUsage.Plot2D)

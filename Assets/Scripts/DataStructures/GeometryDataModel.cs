@@ -19,20 +19,15 @@ public class GeometrySceneData
 [System.Serializable]
 public class GridProperties // TODO implement all this
 {
-    public List<float> origin = new List<float>() { 0f, 0f };
     public bool showGridLines = true;
-    public bool showAxes = true;
-    public bool showNumbers = true;
+    public bool showAxes = true; // TODO implement this
+    public bool showNumbers = true; // TODO implement this
     public List<List<float>> basisVectors = new List<List<float>>()
     {
         new List<float>() { 1f, 0f }, // Default basis vector X (1, 0)
         new List<float>() { 0f, 1f }  // Default basis vector Y (0, 1)
-    };
-    /*public float cellSize = 1.0f;
-    public int gridExtent = 10;*/
+    }; // TODO implement this
     public Vector4 gridBounds = new Vector4(-10.0f, 10.0f, -5.0f, 5.0f); // (minX, maxX, minY, maxY)
-
-    // TODO rangeX, rangeY
 
     // TODO 3D version ?
     // public int dimensions = 2; // 2D or 3D 
@@ -64,7 +59,7 @@ public class GeometryObject
     public ImageData imageData;
 
 
-    // Optional behavior flags
+    // Optional behavior flags // TODO implement these
     public bool isPlayer = false;
     public bool isCollectible = false;
     public bool isObstacle = false;
@@ -76,9 +71,9 @@ public enum GeometryObjectType
     Point, // Use with PointData
     Line,   // Use with LineData
     Circle, // Use with CircleData
-    Triangle, // Use with PolygonData (3 vertices)
-    Square, // Use with PolygonData (4 vertices)
-    Polygon, // Use with PolygonData (n vertices)
+    Triangle, // Use with PolygonData (3 vertices) // TODO implement this
+    Square, // Use with PolygonData (4 vertices) // TODO implement this
+    Polygon, // Use with PolygonData (n vertices) // TODO implement this
     Vector, // Use with VectorData
     Function, // Use with FunctionData
     Icon, // Use with IconData

@@ -4,16 +4,90 @@
     "steps": [
         {
             "speaker": "teacher",
+            "message": "In mathematics, we often describe sets of points in different ways.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "Sometimes we state a rule that all points must follow — that's called implicit definition.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "assistant",
+            "message": "It’s like saying ‘you are an adult if you're over 18.’",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "Or with point set, we can say that all points that satisfy the equation x² + y² = 1 form a circle.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "teacher",
+            "message": "x - y + 2 = 0 is an implicit definition of a ____.",
+            "contentType": "OnlyText",
+            "interaction": "MultipleChoice",
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "parabola",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "hyperbola",
+                        "isCorrect": false
+                    },
+                    {
+                        "text": "line",
+                        "isCorrect": true
+                    },
+                    {
+                        "text": "point",
+                        "isCorrect": false
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "teacher",
+            "message": "Match explicit point sets with their descriptions",
+            "contentType": "OnlyText",
+            "interaction": "Pairing",
+            "pairs": [
+                {
+                    "id": 0,
+                    "left": "x+2y-3=0",
+                    "right": "line"
+                },
+                {
+                    "id": 1,
+                    "left": "x² + y² = 5",
+                    "right": "circle"
+                },
+                {
+                    "id": 2,
+                    "left": "x² - y² = 4",
+                    "right": "hyperbola"
+                },
+                {
+                    "id": 3,
+                    "left": "x² - 4y = 0",
+                    "right": "parabola"
+                }
+            ]
+        },
+        {
+            "speaker": "Teacher",
             "message": "Now let’s take a look if we can find the right definition for this line:",
             "interaction": "Continue",
             "contentType": "Geometry",
             "geometry": {
                 "isNewScene": true,
                 "properties": {
-                    "origin": [
-                        0,
-                        0
-                    ],
                     "showGridLines": true,
                     "showAxes": true,
                     "showNumbers": true,
@@ -39,7 +113,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "We know the implicit definition doesn’t tell us where to start, or how to move — it just says: if (x, y) satisfies this, then it's on the line.",
             "contentType": "Geometry",
             "interaction": "Continue",
@@ -49,7 +123,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Does point A = [3, 2] lay on the line x+2y-3=0?",
             "interaction": "MultipleChoice",
             "contentType": "Geometry",
@@ -94,7 +168,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Does point B = [5, -1] lay on the line x+2y-3=0?",
             "interaction": "MultipleChoice",
             "contentType": "Geometry",
@@ -139,23 +213,19 @@
             }
         },
         {
-            "speaker": "assistant",
+            "speaker": "Assistant",
             "message": "Fun fact: Implicit definitions of point sets don’t have to be equations — inequalities work too!",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "For example: x² + y² ≤ 4 means all points inside or on the circle with radius 2.",
             "interaction": "Continue",
             "contentType": "Geometry",
             "geometry": {
                 "isNewScene": true,
                 "properties": {
-                    "origin": [
-                        0,
-                        0
-                    ],
                     "showGridLines": true,
                     "showAxes": true,
                     "showNumbers": true,
@@ -185,7 +255,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Does point [1,1] belong to the set defined by x² + y² ≤ 4?",
             "contentType": "OnlyText",
             "interaction": "MultipleChoice",
@@ -205,7 +275,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Can you guess which equation generated each set? x² + y² = 4 and x² + y² ≤ 4.",
             "contentType": "Image",
             "interaction": "MultipleChoice",
@@ -231,7 +301,7 @@
             }
         },
         {
-            "speaker": "assistant",
+            "speaker": "Assistant",
             "message": "Let’s finish up with a short recap",
             "contentType": "OnlyText",
             "interaction": "Flashcards",

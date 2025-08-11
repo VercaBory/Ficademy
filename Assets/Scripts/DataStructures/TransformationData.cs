@@ -21,7 +21,7 @@ public enum TransformationType
     Translation, // Need a vector for translation
     Rotation, // Need an angle in degrees for rotation
     Scaling, // Need a vector for scaling (x, y)
-    // TODO Reflection, // Reflection over a line, need a line definition (e.g., y = mx + b) // TODO or reflection over a point 
+    Reflection, // Reflection over a line, need a line definition (e.g., y = mx + b) // TODO or reflection over a point 
     Shearing, // Shearing transformation, need a vector for shearing (shx, shy)
     Custom, // Custom transformation, needs a specific matrix transformation
     Trajectory // For trajectory-based transformations, e.g., moving along a path, need a curve definition

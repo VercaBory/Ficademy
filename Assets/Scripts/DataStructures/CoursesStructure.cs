@@ -10,9 +10,9 @@ using Newtonsoft.Json;
 [System.Serializable]
 public class CourseIndex
 {
-    public string id;
+    public string id; // NOTE: do not let the teacher to fill this, it is generated automatically
     public string name;
-    public string description = "";
+    public string description = ""; // TODO should be shown somewhere?
     public List<string> chapters;
 
     // Private fields
@@ -35,7 +35,7 @@ public class CourseIndex
 [System.Serializable]
 public class ChapterIndex
 {
-    public string id;
+    public string id; // NOTE: do not let the teacher to fill this, it is generated automatically
     public string name;
     public string description = "";
     public List<string> blocks;
@@ -64,7 +64,7 @@ public class ChapterIndex
 [System.Serializable]
 public class BlockIndex
 {
-    public string id;
+    public string id; // NOTE: do not let the teacher to fill this, it is generated automatically
     public string name;
     public List<LectureMetaData> lectures = new List<LectureMetaData>(); // NOTE: mainly with lecture type MathGuide
     public List<LectureMetaData> practice = new List<LectureMetaData>(); // NOTE: mainly with lecture type Platformer, Guess
@@ -100,11 +100,11 @@ public class BlockIndex
 [System.Serializable]
 public class LectureMetaData
 {
-    public string id;
+    public string id; // NOTE: do not let the teacher to fill this, it is generated automatically
     public string name;
     public string description = "";
     public string jsonFileName;  // just the file name, e.g. "platformer.json"
-    public string lectureType;
+    public LectureType lectureType;
 
     // Private fields
     private string courseID = "";
@@ -134,4 +134,14 @@ public class LectureMetaData
         if (string.IsNullOrEmpty(id))
             id = System.Guid.NewGuid().ToString();
     }
+}
+
+[System.Serializable]
+public enum LectureType
+{
+    MathGuide,
+    Platformer,
+    GuessWhat,
+    PlaneLanding,
+    CatchThemAll
 }

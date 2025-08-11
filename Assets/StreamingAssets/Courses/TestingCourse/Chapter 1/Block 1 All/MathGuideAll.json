@@ -2,12 +2,12 @@
     "description": "Testing File",
     "steps": [
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Hi there! Let's dive into some math. Today, we’re going to explore addition and subtraction within 20.",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Addition means putting numbers together to make a bigger number. For example, if you have 7 apples and get 5 more, how many do you have?",
             "interaction": "MultipleChoice",
             "multipleChoice": {
@@ -44,7 +44,7 @@
             }
         },
         {
-            "speaker": "assistant",
+            "speaker": "Assistant",
             "message": "Let’s review some quick facts with flashcards.",
             "interaction": "Flashcards",
             "flashcards": [
@@ -63,12 +63,12 @@
             ]
         },
         {
-            "speaker": "assistant",
+            "speaker": "Assistant",
             "message": "Nice work! Let’s try a true or false question.",
             "interaction": "None"
         },
         {
-            "speaker": "assistant",
+            "speaker": "Assistant",
             "message": "True or False: 13 - 6 = 8.",
             "interaction": "MultipleChoice",
             "multipleChoice": {
@@ -85,12 +85,12 @@
             }
         },
         {
-            "speaker": "assistant",
+            "speaker": "Assistant",
             "message": "That’s correct! 13 - 6 equals 7, not 8.",
             "interaction": "None"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Now, match these pairs together",
             "interaction": "Pairing",
             "pairs": [
@@ -117,12 +117,12 @@
             ]
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Let’s finish with a yes or no question.",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Is 18 greater than 15?",
             "interaction": "MultipleChoice",
             "multipleChoice": {
@@ -139,12 +139,12 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Great job today! Keep practicing and math will become even easier.",
             "interaction": "None"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Test: table manager with highlighted cells",
             "contentType": "Table",
             "interaction": "Continue",
@@ -180,7 +180,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Test: table manager with matrix",
             "contentType": "Table",
             "interaction": "Continue",
@@ -207,17 +207,13 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "First, let's look at a simple function: f(x) = x^2 + 3x + 2. This is a quadratic function.",
             "contentType": "Geometry",
             "interaction": "Continue",
             "geometry": {
                 "isNewScene": true,
                 "properties": {
-                    "origin": [
-                        0,
-                        0
-                    ],
                     "showGridLines": true,
                     "showAxes": true,
                     "showNumbers": true,
@@ -254,7 +250,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "And this function: f(x) = -x^2 + 3x + 2 is also a quadratic function.",
             "contentType": "Geometry",
             "interaction": "Continue",
@@ -276,7 +272,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Now choose which of the following functions is also quadratic.",
             "contentType": "Geometry",
             "geometry": {

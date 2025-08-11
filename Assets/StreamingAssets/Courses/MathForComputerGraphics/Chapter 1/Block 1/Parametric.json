@@ -3,35 +3,31 @@
     "pathToSources": "Courses/MathForComputerGraphics/Chapter 1/Block 1/",
     "steps": [
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "We already know that explicit definitions let us compute points using formulas like y = x².",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "But sometimes, neither x nor y is independent — both depend on a third variable. This is where parametric definitions come in.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "A parametric definition expresses each coordinate as a function of a third variable — called the parameter.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "For example the expression x = cos(t), y = sin(t) describes a circle.",
             "contentType": "Geometry",
             "interaction": "Continue",
             "geometry": {
                 "isNewScene": true,
                 "properties": {
-                    "origin": [
-                        0,
-                        0
-                    ],
                     "showGridLines": true,
                     "showAxes": true,
                     "showNumbers": true,
@@ -60,17 +56,13 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "And the parameter t helps us generate points on the circle.",
             "contentType": "Geometry",
             "interaction": "Continue",
             "geometry": {
                 "isNewScene": true,
                 "properties": {
-                    "origin": [
-                        0,
-                        0
-                    ],
                     "showGridLines": true,
                     "showAxes": true,
                     "showNumbers": true,
@@ -121,7 +113,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Which of these is a parametric definition?",
             "contentType": "OnlyText",
             "interaction": "MultipleChoice",
@@ -147,20 +139,20 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "TODO TODO TODO vyzkouset jiny font, co podporuje vic unicode znaku: {(x = t, y = t²) | t ∈ ℝ}",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Let’s generate some points using:",
             "contentType": "Latex",
             "interaction": "Continue",
             "latexDef": "S = \\{[t, t²]\\,|\\,t \\in \\mathbb{R}\\}"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "We’ll fill out the values step by step. First: what is y when t = -2?",
             "contentType": "Table",
             "interaction": "MultipleChoice",
@@ -215,7 +207,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Next: what are x and y when t = -1?",
             "contentType": "Table",
             "interaction": "MultipleChoice",
@@ -271,7 +263,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "We’ll fill out the values step by step.",
             "contentType": "Table",
             "interaction": "MultipleChoice",
@@ -326,17 +318,13 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Well done, we just generated points for a parabola, without using y = x², but through parameter t.",
             "contentType": "Geometry",
             "interaction": "Continue",
             "geometry": {
                 "isNewScene": true,
                 "properties": {
-                    "origin": [
-                        0,
-                        0
-                    ],
                     "showGridLines": true,
                     "showAxes": true,
                     "showNumbers": true,
@@ -401,7 +389,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Match the parametric rule with its resulting shape",
             "contentType": "OnlyText",
             "interaction": "Pairing",
@@ -429,7 +417,7 @@
             ]
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Can the parametric form describe motion along a curve?",
             "contentType": "OnlyText",
             "interaction": "MultipleChoice",
@@ -447,7 +435,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Can a parametric definition use t values from -∞ to ∞?",
             "contentType": "OnlyText",
             "interaction": "MultipleChoice",
@@ -465,7 +453,7 @@
             }
         },
         {
-            "speaker": "assistant",
+            "speaker": "Assistant",
             "message": "Let’s finish up with a short recap",
             "contentType": "OnlyText",
             "interaction": "Flashcards",

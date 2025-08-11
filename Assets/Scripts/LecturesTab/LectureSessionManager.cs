@@ -39,19 +39,19 @@ public static class LectureSessionManager
         // Load scene based on type
         switch (lecture.lectureType)
         {
-            case "MathGuide":
+            case LectureType.MathGuide:
                 SceneManager.LoadScene("MathGuideScene");
                 break;
-            case "GuessWhat":
+            case LectureType.GuessWhat:
                 SceneManager.LoadScene("GuessWhatScene");
                 break;
-            case "Platformer":
+            case LectureType.Platformer:
                 SceneManager.LoadScene("PlatformerScene");
                 break;
-            case "PlaneLanding":
+            case LectureType.PlaneLanding:
                 SceneManager.LoadScene("PlaneLandingScene");
                 break;
-            case "CatchThemAll":
+            case LectureType.CatchThemAll:
                 SceneManager.LoadScene("CatchThemAllScene");
                 break;
             default:

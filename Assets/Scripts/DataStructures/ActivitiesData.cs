@@ -5,20 +5,19 @@ using System.Collections.Generic;
 public enum ContentType
 {
     OnlyText, // Only showing a message, pairs with interaction Continue
-    Latex,
     Geometry, // Pairs with interaction MultipleChoice, Continue, YesNo, ?Pairing? TODO
     Transformation, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
     Table, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
     Image,
-    Link
+    Latex
+    //Link
 
     // NOTE: every content can also include a teacher message
 }
 
 // Represents different types of interactions that the student can do
 [System.Serializable]
-public enum Interaction // TODO use for step.interaction
-// NOTE: we need this class, because for Activities like Geometry, Transformation, Image etc. we might have different interactions
+public enum Interaction
 {
     None, // No interaction, just showing a message and continuing to the next step
     Continue, // Continue to the next step, no interaction, optional animation
@@ -27,15 +26,6 @@ public enum Interaction // TODO use for step.interaction
     Pairing, // Pairing items (left and right columns)
     Flashcards // Flashcards with front and back text
 }
-
-/*[System.Serializable] // maybe not here and put the right variables dirrectly into step for each game (not every game has every interaction)
-public class ActivityData
-{
-    public ActionData continueAction; // only for Interaction.Continue
-    public List<Flashcard> flashcards;
-    public List<Pair> pairs;
-    public List<MultipleChoice> MultipleChoice;
-}*/
 
 [System.Serializable]
 public class Flashcard
@@ -90,7 +80,7 @@ public class Answer
 {
     public string id = ""; // TODO maybe change everywhere to int
     public string text;
-    public string imagePath = ""; // Optional: path to the image (part of the answer)
+    public string imagePath = ""; //TODO implement this // Optional: path to the image (part of the answer)
     public bool isCorrect;
     public string feedback = "";
     public ActionData action = new ActionData(); // action to perform when this answer is selected, e.g. transform grid, add new object...
@@ -120,6 +110,12 @@ public enum ActionType
     // Reset,            // Reset to previous state
 }
 
+public enum Speaker
+{
+    Teacher,
+    Assistant
+}
+
 [System.Serializable]
 public enum FactType
 {
@@ -127,3 +123,4 @@ public enum FactType
     Formal,
     Informal
 }
+

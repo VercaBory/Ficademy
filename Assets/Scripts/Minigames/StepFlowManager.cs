@@ -115,21 +115,23 @@ public class StepFlowManager : MonoBehaviour
 
     }
 
-    public void AddMessage(string text, string speaker)
+    public void AddMessage(string text, Speaker speaker)
     {
-        if (speaker == "student")
-        {
-            currentTeacherMessage = Instantiate(userMessagePrefab, messageContainer); // TODO nesmazat tohle?
-        }
-        else if (speaker == "assistant")
+
+        if (speaker == Speaker.Assistant)
         {
             currentTeacherMessage = Instantiate(asistentMessagePrefab, messageContainer);
-        }
+        } // Speaker.Teacher
         else
         {
             currentTeacherMessage = Instantiate(teacherMessagePrefab, messageContainer);
         }
 
+        // Maybe:
+        // if (speaker == Speaker.Student)
+        // {
+        //     currentTeacherMessage = Instantiate(userMessagePrefab, messageContainer); // TODO nesmazat tohle?
+        // }
         currentTeacherMessage.GetComponentInChildren<TextMeshProUGUI>().text = text;
     }
 
@@ -168,10 +170,10 @@ public class StepFlowManager : MonoBehaviour
             case ContentType.Image:
                 InstantiateImage(step);
                 break;
-            case ContentType.Link:
-                // TODO implement link
-                Debug.LogWarning("Link content type is not implemented yet.");
-                break;
+            // case ContentType.Link:
+            //     // TODO implement link
+            //     Debug.LogWarning("Link content type is not implemented yet.");
+            //     break;
             default:
                 Debug.LogWarning("Unknown type of content");
                 //awaitingResponse = false;
@@ -256,7 +258,7 @@ public class StepFlowManager : MonoBehaviour
         var matchUI = panel.GetComponentInChildren<PairMatching>();
         matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
-            //AddMessage("All pairs matched!", "assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
+            //AddMessage("All pairs matched!", "Assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
             NavigationPanelUtility.SetupPanel(navigationPanel, true, false, () =>
             {
                 awaitingResponse = false;

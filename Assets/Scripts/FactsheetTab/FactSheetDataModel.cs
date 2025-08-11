@@ -21,9 +21,3 @@ public class FactEntry
     // public string imagePath; // Path to an image file, if any
     // bool isFormal = true; // NOTE: formal uses the teacher icon as speaker, informal uses the assistant icon
 }
-
-public enum Speaker
-{
-    Teacher,
-    Assistant
-}
