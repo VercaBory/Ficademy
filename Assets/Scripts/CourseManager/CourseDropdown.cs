@@ -43,9 +43,9 @@ public class CourseDropdown : MonoBehaviour
         dropdown.AddOptions(names);
 
         // Set the current active course to the dropdown
-        if (CourseManager.Instance.ActiveCourseId != null)
+        if (CourseManager.Instance.GetActiveCourseId() != null)
         {
-            int index = courseIds.IndexOf(CourseManager.Instance.ActiveCourseId);
+            int index = courseIds.IndexOf(CourseManager.Instance.GetActiveCourseId());
             if (index >= 0)
             {
                 dropdown.value = index;
@@ -53,7 +53,7 @@ public class CourseDropdown : MonoBehaviour
             }
             else
             {
-                Debug.LogWarning("Active course ID not found in dropdown options: " + CourseManager.Instance.ActiveCourseId);
+                Debug.LogWarning("Active course ID not found in dropdown options: " + CourseManager.Instance.GetActiveCourseId());
             }
         }
         else

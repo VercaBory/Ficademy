@@ -29,7 +29,7 @@ public class FactSheetManager : MonoBehaviour
 
     private string GetFactsheetPath()
     {
-        courseId = CourseManager.Instance.ActiveCourseId;
+        courseId = CourseManager.Instance.GetActiveCourseId();
         if (string.IsNullOrEmpty(courseId))
         {
             Debug.LogWarning("Active course ID is null or empty, using default course ID.");

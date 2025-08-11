@@ -10,25 +10,8 @@ public class CourseManager : MonoBehaviour
 
     private Dictionary<string, CourseIndex> courses = new Dictionary<string, CourseIndex>();
     private string coursesRootPath = "Courses"; // folder under StreamingAssets
-    private string activeCourseId;
+    private string activeCourseId; // TODO chceme toto, nebo jen na zacatku ulozit do palyer prefs a pak uz jen cist z prefs?
 
-    public string ActiveCourseId
-    {
-        get
-        {
-            activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
-            if (activeCourseId == null)
-            {
-                Debug.LogWarning("No active course in Course Manager");
-                activeCourseId = "fallbackCourse";
-            }
-            return activeCourseId;
-        }
-        private set
-        {
-            activeCourseId = value;
-        }
-    }
     // maybe? public event System.Action<Dictionary<string, CourseIndex>> OnCoursesLoaded;
     public event System.Action<string> OnActiveCourseChanged;
 
@@ -40,6 +23,8 @@ public class CourseManager : MonoBehaviour
             return;
         }
         Instance = this;
+
+        // Load courses indices
         LoadAllCoursesIndex();
         Debug.Log("Loaded " + courses.Count + " courses.");
         if (courses.Count == 0)
@@ -48,13 +33,17 @@ public class CourseManager : MonoBehaviour
             return;
         }
 
-        ActiveCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
-        if (ActiveCourseId == null)
+        // After LoadAllCoursesIndex();
+        activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
+        if (string.IsNullOrEmpty(activeCourseId) || !courses.ContainsKey(activeCourseId))
         {
-            Debug.LogWarning("Active course ID is null");
-            ActiveCourseId = courses.Keys.FirstOrDefault(); // Set to the first course if no active course is set
-            PlayerPrefs.SetString("ActiveCourseId", ActiveCourseId);
+            Debug.Log("Active course ID is null or not found, selecting first available course.");
+            activeCourseId = courses.Keys.First();
+            PlayerPrefs.SetString("ActiveCourseId", activeCourseId);
         }
+
+        // Always call SetActiveCourse to trigger event and update UI
+        SetActiveCourse(activeCourseId);
 
         // maybe OnCoursesLoaded?.Invoke(courses);
 
@@ -98,7 +87,7 @@ public class CourseManager : MonoBehaviour
 
     public void SetActiveCourse(string courseId)
     {
-        ActiveCourseId = courseId;
+        activeCourseId = courseId;
         Debug.Log($"SetActiveCourse: Active course set to ({courseId})");
         PlayerPrefs.SetString("ActiveCourseId", courseId); // Persistence across app launches
         OnActiveCourseChanged?.Invoke(courseId);
@@ -115,10 +104,23 @@ public class CourseManager : MonoBehaviour
         return courses;
     }
 
+    public string GetActiveCourseId()
+    {
+        // TODO ma to vracet to co je v PlayerPrefs nebo rovnou activeCourseId?
+        activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
+        if (activeCourseId == null)
+        {
+            Debug.LogWarning("No active course in Course Manager");
+            activeCourseId = "fallbackCourse";
+        }
+
+        return activeCourseId;
+    }
+
     public CourseIndex GetActiveCourse()
     {
-        ActiveCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
-        return courses[ActiveCourseId];
+        activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null); // TODO ma tady byt toto?
+        return courses[activeCourseId];
 
     }
 }
