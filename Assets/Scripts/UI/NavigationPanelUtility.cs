@@ -58,12 +58,14 @@ public static class NavigationPanelUtility
             {
                 saveFactButton.gameObject.SetActive(false);
                 saveFactButton.gameObject.SetActive(true);
-                saveFactButton.GetComponent<Button>().onClick.RemoveAllListeners();
-                /*saveFactButton.GetComponent<Button>().onClick.AddListener(() =>
+                var button = saveFactButton.GetComponent<Button>();
+                button.interactable = true;
+                button.onClick.RemoveAllListeners();
+                button.onClick.AddListener(() =>
                 {
-                    panel.SetActive(false);
-                    onButton?.Invoke();
-                });*/
+                    button.interactable = false; // Disable the button to prevent multiple clicks
+                    //onButton?.Invoke(); 
+                });
             }
         }
         else
