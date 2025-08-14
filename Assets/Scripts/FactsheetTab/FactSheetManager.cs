@@ -93,6 +93,12 @@ public class FactSheetManager : MonoBehaviour
             return;
         }
 
+        if (factSheet.facts.Count == 0)
+        {
+            noFactsMessage.SetActive(true);
+            return;
+        }
+
         noFactsMessage.SetActive(false);
 
         foreach (var fact in factSheet.facts)
