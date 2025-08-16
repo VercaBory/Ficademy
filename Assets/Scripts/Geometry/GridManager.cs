@@ -19,8 +19,12 @@ public class GridManager : MonoBehaviour
     private Vector2 basisVectorX = Vector2.right;
     private Vector2 basisVectorY = Vector2.up;
 
+    // Prefabs
     public GameObject linePrefab;
     public GameObject gridLabelPrefab;
+
+    // Maximum number of lines to draw
+    private const int maxLines = 9;
 
 
     public void InitializeGrid(RectTransform parent, GridProperties properties, float margin = 0.0f)
@@ -119,49 +123,81 @@ public class GridManager : MonoBehaviour
     // Draws the grid using the current basis vectors
     public void DrawGrid()
     {
-        /*
-        TODO
-        float minSpacing = 20f; // Don't draw lines if too close
-        int skipStepX = Mathf.CeilToInt(minSpacing / cellSize);
-        int skipStepY = Mathf.CeilToInt(minSpacing / cellSize);*/
-
-        // Draw lines parallel to basisVectorY (varying x)
-        for (float x = Mathf.Floor(gridBounds.minX); x <= gridBounds.maxX; x++)
+        if (showAxes)
         {
-            //if (x != 0 && ((int)x % skipStepX != 0)) continue;
-            Vector3 startWorld = PosToScreen(new Vector2(x, gridBounds.minY));
-            Vector3 endWorld = PosToScreen(new Vector2(x, gridBounds.maxY));
-
-            if (showAxes && x == 0)
-            {
-                DrawGridLine(startWorld, endWorld, 8.0f, Color.black);
-            }
-
-            if (showGridLines && (x != 0 || !showAxes))
-            {
-                DrawGridLine(startWorld, endWorld, 2.0f, Color.gray);
-            }
+            DrawAxisLines("x");
+            DrawAxisLines("y");
         }
-        // Draw lines parallel to basisVectorX (varying y)
-        for (float y = Mathf.Floor(gridBounds.minY); y <= gridBounds.maxY; y++)
-        {
-            //if (y != 0 && ((int)y % skipStepY != 0)) continue;
-            Vector3 startWorld = PosToScreen(new Vector2(gridBounds.minX, y));
-            Vector3 endWorld = PosToScreen(new Vector2(gridBounds.maxX, y));
-            if (showAxes && y == 0)
-            {
-                DrawGridLine(startWorld, endWorld, 8.0f, Color.black);
-            }
 
-            if (showGridLines && (y != 0 || !showAxes))
-            {
-                DrawGridLine(startWorld, endWorld, 2.0f, Color.gray);
-            }
+        if (showGridLines)
+        {
+            DrawGridLines();
         }
 
         if (showNumbers)
         {
             DrawGridLabels();
+        }
+    }
+
+    private void DrawAxisLines(string axis = "x")
+    {
+        if (axis == "x")
+        {
+            Vector3 startWorld = PosToScreen(new Vector2(0, gridBounds.minY));
+            Vector3 endWorld = PosToScreen(new Vector2(0, gridBounds.maxY));
+            DrawGridLine(startWorld, endWorld, 8.0f, Color.black);
+        }
+
+        if (axis == "y")
+        {
+            Vector3 startWorld = PosToScreen(new Vector2(gridBounds.minX, 0));
+            Vector3 endWorld = PosToScreen(new Vector2(gridBounds.maxX, 0));
+            DrawGridLine(startWorld, endWorld, 8.0f, Color.black);
+        }
+
+    }
+
+    private void DrawGridLines()
+    {
+        // Set step (to not draw too many lines)
+        int maxExtent = (int)Mathf.Max(gridBounds.maxX - gridBounds.minX, gridBounds.maxY - gridBounds.minY);
+        int step = Mathf.CeilToInt(maxExtent / maxLines);
+
+        // Find the starting points
+        int startX = Mathf.FloorToInt(gridBounds.minX / step) * step;
+        int startY = Mathf.FloorToInt(gridBounds.minY / step) * step;
+
+        /*int skipStepX = Mathf.Max(1, Mathf.CeilToInt((gridBounds.maxX - gridBounds.minX) / maxLines));
+            int skipStepY = Mathf.Max(1, Mathf.CeilToInt((gridBounds.maxY - gridBounds.minY) / maxLines));*/
+
+        // Draw lines parallel to basisVectorY (varying x)
+        for (float x = startX; x <= gridBounds.maxX; x += step)
+        {
+            //if (x != 0 && ((int)x % skipStepX != 0)) continue;
+
+            Vector3 startWorld = PosToScreen(new Vector2(x, gridBounds.minY));
+            Vector3 endWorld = PosToScreen(new Vector2(x, gridBounds.maxY));
+
+            if (x != 0 || !showAxes)
+            {
+                DrawGridLine(startWorld, endWorld, 2.0f, Color.gray);
+            }
+        }
+
+        // Draw lines parallel to basisVectorX (varying y)
+        for (float y = startY; y <= gridBounds.maxY; y += step)
+        {
+            //if (y != 0 && ((int)y % skipStepY != 0)) continue;
+            //if (y != 0 && ((int)y % skipStep != 0)) continue;
+
+            Vector3 startWorld = PosToScreen(new Vector2(gridBounds.minX, y));
+            Vector3 endWorld = PosToScreen(new Vector2(gridBounds.maxX, y));
+
+            if (y != 0 || !showAxes)
+            {
+                DrawGridLine(startWorld, endWorld, 2.0f, Color.gray);
+            }
         }
     }
 
@@ -190,10 +226,17 @@ public class GridManager : MonoBehaviour
             labelObj.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "0";
         }
 
+        // Set step (to not draw too many lines)
+        int maxExtent = (int)Mathf.Max(gridBounds.maxX - gridBounds.minX, gridBounds.maxY - gridBounds.minY);
+        int step = (int)Mathf.Ceil(maxExtent / maxLines);
+
+        // Find the starting points
+        int startX = Mathf.FloorToInt(gridBounds.minX / step) * step;
+        int startY = Mathf.FloorToInt(gridBounds.minY / step) * step;
+
         // Draw labels for the x axis
-        for (float x = Mathf.Floor(gridBounds.minX); x <= gridBounds.maxX; x++)
+        for (float x = startX; x <= gridBounds.maxX; x += step)
         {
-            // Create a label for the x-axis
             if (x == 0) continue; // Skip the zero
             GameObject labelObj = Instantiate(gridLabelPrefab, gridRect);
             Vector3 pos = PosToScreen(new Vector2(x, 0));
@@ -204,15 +247,14 @@ public class GridManager : MonoBehaviour
         }
 
         // Draw labels for the y axis
-        for (float y = Mathf.Floor(gridBounds.minY); y <= gridBounds.maxY; y++)
+        for (float y = startY; y <= gridBounds.maxY; y += step)
         {
-            // Create a label for the x-axis
             if (y == 0) continue; // Skip the zero
             GameObject labelObj = Instantiate(gridLabelPrefab, gridRect);
             Vector3 pos = PosToScreen(new Vector2(0, y));
-            float labelWidth = labelObj.GetComponent<RectTransform>().rect.width;
-            labelObj.transform.localPosition = pos + new Vector3(-labelWidth / 2, 0, 0); // Slightly below the line
+            labelObj.transform.localPosition = pos + new Vector3(-10, 0, 0); // Slightly left from the line
             labelObj.transform.localScale = Vector3.one;
+            labelObj.GetComponent<RectTransform>().pivot = new Vector3(1, 0.5f);
             labelObj.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = y.ToString();
         }
 
