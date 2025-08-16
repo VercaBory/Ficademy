@@ -139,9 +139,8 @@ public class PolygonData
 public class VectorData
 {
     //public List<float> direction; // e.g., (1, -2) // this might be impractical representation
-    public List<float> pointA;
-    public List<float> pointB;
-    public bool showComponents = true;
+    public List<float> start;
+    public List<float> end;
     public bool normalize = false; // show only direction, ignore magnitude
     public string label = "";
     public bool showArrowhead = true;

@@ -22,9 +22,11 @@ public class FunctionPlotter : MonoBehaviour
             if (lastPoint.HasValue)
             {
                 float appWindowWidth = Screen.width;
-                float thickness = 1.5f * Mathf.Max(1f, appWindowWidth / 1000f);
+                float thickness = 4f * Mathf.Max(1f, appWindowWidth / 1000f);
                 // TODO load thickness from somewhere
-                plotter.PlotLine(curve, lastPoint.Value, currentPoint, color, thickness);
+                Vector3 vec = currentPoint - lastPoint.Value;
+                vec *= 0.2f; // make sure the line appears continuous
+                plotter.PlotLine(curve, lastPoint.Value, currentPoint + vec, color, thickness);
             }
             lastPoint = currentPoint;
         }

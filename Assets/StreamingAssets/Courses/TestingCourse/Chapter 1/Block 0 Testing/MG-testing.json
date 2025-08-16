@@ -15,8 +15,8 @@
                     "showNumbers": true,
                     "showZeroLabel": false,
                     "gridBounds": {
-                        "minX": -9,
-                        "maxX": 3,
+                        "minX": -3,
+                        "maxX": 9,
                         "minY": -2,
                         "maxY": 5
                     }
@@ -29,6 +29,55 @@
                             "functionData": {
                                 "expression": "-0.5x + 1.5",
                                 "label": "x + 2y - 3 = 0"
+                            }
+                        },
+                        {
+                            "id": "v",
+                            "objectType": "Vector",
+                            "vectorData": {
+                                "start": [
+                                    1,
+                                    1
+                                ],
+                                "end": [
+                                    3,
+                                    5
+                                ],
+                                "label": "v",
+                                "thickness": 6
+                            }
+                        },
+                        {
+                            "id": "u",
+                            "objectType": "Vector",
+                            "vectorData": {
+                                "start": [
+                                    -2,
+                                    1
+                                ],
+                                "end": [
+                                    8,
+                                    5
+                                ],
+                                "label": "v",
+                                "thickness": 6
+                            }
+                        },
+                        {
+                            "id": "w",
+                            "objectType": "Vector",
+                            "vectorData": {
+                                "start": [
+                                    7,
+                                    1
+                                ],
+                                "end": [
+                                    0,
+                                    -6
+                                ],
+                                "label": "v",
+                                "thickness": 6,
+                                "normalize": true
                             }
                         }
                     ]

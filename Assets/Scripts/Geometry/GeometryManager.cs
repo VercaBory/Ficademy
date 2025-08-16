@@ -211,11 +211,22 @@ public class GeometryManager : MonoBehaviour
                     break;*/
 
                 case GeometryObjectType.Vector:
-                    var start = new Vector2(obj.vectorData.pointA[0], obj.vectorData.pointA[1]);
-                    var end = new Vector2(obj.vectorData.pointB[0], obj.vectorData.pointB[1]);
-                    gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
-                    Debug.LogWarning("Vector arrowhead plotting is not implemented yet.");
-                    // TODO plot vector arrowhead
+                    var start = new Vector2(obj.vectorData.start[0], obj.vectorData.start[1]);
+                    var end = new Vector2(obj.vectorData.end[0], obj.vectorData.end[1]);
+                    if (obj.vectorData.normalize)
+                    {
+                        Vector2 direction = (end - start).normalized;
+                        end = start + direction;
+                    }
+
+                    if (obj.vectorData.showArrowhead)
+                    {
+                        gameObject = objectPlotter.PlotVector(this.geometryPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
+                    }
+                    else
+                    {
+                        gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
+                    }
                     break;
 
                 case GeometryObjectType.Circle:

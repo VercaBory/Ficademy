@@ -88,17 +88,34 @@ public class GeometryObjectPlotter : MonoBehaviour
         RectTransform rt = line.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(Vector3.Distance(beg, end) * gridManager.GetCellSize(), thickness);
         SetColor(line, color);
-        var image = line.GetComponentInChildren<UnityEngine.UI.Image>();
-        if (image != null)
-        {
-            image.rectTransform.sizeDelta = new Vector2(rt.sizeDelta.x, thickness);
-        }
         return line;
     }
 
+    public GameObject PlotVector(GameObject parent, Vector3 beg, Vector3 end, Color color, float thickness = 4f)
+    {
+        // Create empty GameObject to hold the vector components
+        GameObject vectorObject = new GameObject("Vector");
+        vectorObject.transform.SetParent(parent.transform);
+        vectorObject.transform.localPosition = Vector3.zero; // Reset position
+
+        // Main line
+        PlotLine(vectorObject, beg, end, color, thickness);
+
+        // Arrowhead
+        Vector3 dir = (end - beg).normalized;
+        float arrowHeadLength = 0.5f; // size of half of the cell
+        float arrowHeadAngle = 30f; // in degrees
+        PlotLine(vectorObject, end, end + Quaternion.Euler(0, 0, arrowHeadAngle) * -dir * arrowHeadLength, color, thickness);
+        PlotLine(vectorObject, end, end + Quaternion.Euler(0, 0, -arrowHeadAngle) * -dir * arrowHeadLength, color, thickness);
+
+        return vectorObject;
+    }
+
+
+    // TODO otestovat jestli to funguje na point, line, circle (zbytek nejsou primitiva a musi se o to starat jejich plotteri)
     private void SetColor(GameObject gameObject, Color color)
     {
-        var figmaImage = gameObject.GetComponentInChildren<UnityFigmaBridge.Runtime.UI.FigmaImage>(); // TODO pro point ani circle to nefunguje, protoze to obarvuje rodice ale nedostane se to az ke skutecne objectu point
+        var figmaImage = gameObject.GetComponentInChildren<UnityFigmaBridge.Runtime.UI.FigmaImage>();
         if (figmaImage != null)
         {
             //Debug.Log("Current color: " + figmaImage.FillColor);
