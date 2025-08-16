@@ -5,7 +5,6 @@ public class GridManager : MonoBehaviour
 {
     public RectTransform gridRect;
     public float cellSize = 1.0f;
-    public float margin = 2f;
     public float minX = -5f;
     public float maxX = 5f;
     public float minY = -5f;
@@ -21,18 +20,35 @@ public class GridManager : MonoBehaviour
     public void InitializeGrid(RectTransform parent, float minX, float maxX, float minY, float maxY, float margin, Vector2? customBasisX = null, Vector2? customBasisY = null)
     {
         this.gridRect = parent;
-        this.minX = minX - margin;
-        this.maxX = maxX + margin;
-        this.minY = minY - margin;
-        this.maxY = maxY + margin;
-        this.margin = margin;
-        if (customBasisX.HasValue) basisVectorX = customBasisX.Value;
-        if (customBasisY.HasValue) basisVectorY = customBasisY.Value;
-        UpdateCellSize();
-        UpdateOrigin();
+
+        // Add margin
+        minX -= margin;
+        maxX += margin;
+        minY -= margin;
+        maxY += margin;
+
+        // Compute cell size
+        float gridWidth = maxX - minX;
+        float gridHeight = maxY - minY;
+        float cellSizeX = gridRect.rect.width / gridWidth;
+        float cellSizeY = gridRect.rect.height / gridHeight;
+        cellSize = Mathf.Min(cellSizeX, cellSizeY);
+
+        // Recomupte minX, maxX, minY, maxY so that they are filling the gridRect
+        float diffWidth = (gridRect.rect.width / cellSize) - gridWidth;
+        float diffHeight = (gridRect.rect.height / cellSize) - gridHeight;
+        this.minX = minX - diffWidth / 2;
+        this.maxX = maxX + diffWidth / 2;
+        this.minY = minY - diffHeight / 2;
+        this.maxY = maxY + diffHeight / 2;
+
+        SetOrigin();
+
+        //if (customBasisX.HasValue) basisVectorX = customBasisX.Value;
+        //if (customBasisY.HasValue) basisVectorY = customBasisY.Value;
     }
 
-    public void SetGridSize(float minX, float maxX, float minY, float maxY)
+    /*public void SetGridSize(float minX, float maxX, float minY, float maxY)
     {
         this.minX = minX;
         this.maxX = maxX;
@@ -40,47 +56,41 @@ public class GridManager : MonoBehaviour
         this.maxY = maxY;
         UpdateCellSize();
         UpdateOrigin();
-    }
+    }*/
 
+    /*
+    // NICE TO HAVE implement this:
     public void SetBasisVectors(Vector2 basisX, Vector2 basisY)
     {
-        this.basisVectorX = basisX.normalized;
-        this.basisVectorY = basisY.normalized;
-        UpdateCellSize();
-        UpdateOrigin();
-    }
-    private void UpdateCellSize()
-    {
-        float gridWidth = maxX - minX;
-        float gridHeight = maxY - minY;
-        float cellSizeX = gridRect.rect.width / gridWidth;
-        float cellSizeY = gridRect.rect.height / gridHeight;
-        cellSize = Mathf.Min(cellSizeX, cellSizeY);
-    }
+        this.basisVectorX = basisX;
+        this.basisVectorY = basisY; // NOTE: no normalizing here, right?
+    }*/
 
     public float GetCellSize()
     {
         return cellSize;
     }
-    private void UpdateOrigin()
+    private void SetOrigin()
     {
         float gridWidth = maxX - minX;
         float gridHeight = maxY - minY;
         float shiftX = -(gridWidth / 2 + minX);
         float shiftY = -(gridHeight / 2 + minY);
-        gridShiftedOrigin = gridRect.position + new Vector3(shiftX * cellSize, shiftY * cellSize, 0);
+        gridShiftedOrigin = new Vector3(
+            shiftX * cellSize,
+            shiftY * cellSize,
+            0
+        );
     }
 
     public Vector3 PosToScreen(Vector3 gridCoords)
     {
-        UpdateOrigin();
-        Vector2 worldPos = gridCoords.x * basisVectorX + gridCoords.y * basisVectorY;
-        return new Vector3(worldPos.x, worldPos.y, 0) * cellSize + gridShiftedOrigin;
+        // TODO implement this Vector2 newPos = gridCoords.x * basisVectorX + gridCoords.y * basisVectorY;
+        return new Vector3(gridCoords.x, gridCoords.y, 0) * cellSize + gridShiftedOrigin;
     }
 
     public Vector2 ScreenToPos(Vector3 screenPos)
     {
-        UpdateOrigin();
         Vector2 localPos = (screenPos - gridShiftedOrigin) / cellSize;
         return new Vector2(
             Vector2.Dot(localPos, basisVectorX),
@@ -90,9 +100,6 @@ public class GridManager : MonoBehaviour
 
     public Vector3 VecToScreen(Vector3 gridVec)
     {
-        UpdateOrigin();
-        Debug.Log($"Converting grid vector {gridVec} to screen position with cell size {cellSize}");
-        Debug.Log("New transformed position: " + (new Vector3(gridVec.x, gridVec.y, gridVec.z) * cellSize));
         return new Vector3(gridVec.x, gridVec.y, gridVec.z) * cellSize;
     }
 
@@ -104,27 +111,25 @@ public class GridManager : MonoBehaviour
     // Draws the grid using the current basis vectors
     public void DrawGrid()
     {
+        /*
+        TODO
         float minSpacing = 20f; // Don't draw lines if too close
         int skipStepX = Mathf.CeilToInt(minSpacing / cellSize);
-        int skipStepY = Mathf.CeilToInt(minSpacing / cellSize);
+        int skipStepY = Mathf.CeilToInt(minSpacing / cellSize);*/
 
         // Draw lines parallel to basisVectorY (varying x)
-        for (float x = Mathf.Ceil(minX); x <= maxX; x++)
+        for (float x = Mathf.Floor(minX); x <= maxX; x++)
         {
-            if (x != 0 && ((int)x % skipStepX != 0)) continue;
-            Vector2 start = x * basisVectorX + minY * basisVectorY;
-            Vector2 end = x * basisVectorX + maxY * basisVectorY;
+            //if (x != 0 && ((int)x % skipStepX != 0)) continue;
             Vector3 startWorld = PosToScreen(new Vector2(x, minY));
             Vector3 endWorld = PosToScreen(new Vector2(x, maxY));
             float thickness = x == 0 ? 8 : 4;
             DrawGridLine(startWorld, endWorld, thickness, Color.black);
         }
         // Draw lines parallel to basisVectorX (varying y)
-        for (float y = Mathf.Ceil(minY); y <= maxY; y++)
+        for (float y = Mathf.Floor(minY); y <= maxY; y++)
         {
-            if (y != 0 && ((int)y % skipStepY != 0)) continue;
-            Vector2 start = minX * basisVectorX + y * basisVectorY;
-            Vector2 end = maxX * basisVectorX + y * basisVectorY;
+            //if (y != 0 && ((int)y % skipStepY != 0)) continue;
             Vector3 startWorld = PosToScreen(new Vector2(minX, y));
             Vector3 endWorld = PosToScreen(new Vector2(maxX, y));
             float thickness = y == 0 ? 8 : 4;
@@ -136,7 +141,7 @@ public class GridManager : MonoBehaviour
     {
         if (linePrefab == null) return;
         GameObject line = Instantiate(linePrefab, gridRect);
-        line.transform.position = (start + end) / 2;
+        line.GetComponent<RectTransform>().anchoredPosition = (start + end) / 2f;
         line.transform.rotation = Quaternion.Euler(0, 0, Vector3.SignedAngle(Vector3.right, end - start, Vector3.forward));
         RectTransform rt = line.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(Vector3.Distance(start, end), thickness);

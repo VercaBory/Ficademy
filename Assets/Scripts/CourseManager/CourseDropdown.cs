@@ -28,7 +28,6 @@ public class CourseDropdown : MonoBehaviour
 
     private void PopulateDropdown(Dictionary<string, CourseIndex> courses)
     {
-        Debug.Log("Populating Dropdown");
         dropdown.ClearOptions();
         List<string> names = new List<string>();
         courseIds.Clear();

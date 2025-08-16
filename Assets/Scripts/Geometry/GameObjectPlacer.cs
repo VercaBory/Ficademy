@@ -15,7 +15,7 @@ public class GameObjectPlacer : MonoBehaviour
     public GameObject PlaceObject(GameObject instance, GameObject parent, Vector3 pos, float angle = 0f) // TODO void?
     {
         instance.transform.SetParent(parent.transform);
-        instance.transform.position = gridManager.PosToScreen(pos);
+        instance.GetComponent<RectTransform>().anchoredPosition = gridManager.PosToScreen(pos);
         instance.transform.rotation = Quaternion.Euler(0, 0, angle);
         instance.transform.localScale = new Vector3(0.5f, 0.5f, 1);
         return instance;

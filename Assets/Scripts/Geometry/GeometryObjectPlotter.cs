@@ -13,7 +13,7 @@ public class GeometryObjectPlotter : MonoBehaviour
     {
         GameObject point = Instantiate(pointPrefab);
         point.transform.SetParent(parent.transform);
-        point.transform.position = gridManager.PosToScreen(pos);
+        point.GetComponent<RectTransform>().anchoredPosition = gridManager.PosToScreen(pos);
         point.transform.localScale = new Vector3(0.5f, 0.5f, 1); // TODO why 0.5??
         SetColor(point, color);
 
@@ -49,13 +49,15 @@ public class GeometryObjectPlotter : MonoBehaviour
     {
         GameObject circle = filled ? Instantiate(filledCirclePrefab) : Instantiate(circlePrefab);
         circle.transform.SetParent(parent.transform);
-        circle.transform.position = gridManager.PosToScreen(center);
-        var cellSize = gridManager.GetCellSize();
+        circle.GetComponent<RectTransform>().anchoredPosition = gridManager.PosToScreen(center);
 
+        var cellSize = gridManager.GetCellSize();
         float diameter = 2 * radius * cellSize;
-        //circle.transform.localScale = new Vector3(diameter, diameter, 1);
         RectTransform rt = circle.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(diameter, diameter); // Set width and height based on cell size*/
+
+        // Reset scale to 1
+        circle.transform.localScale = Vector3.one;
 
         // Find the child GameObject named "Rectangle" inside the circle prefab
         GameObject circleImage = circle.transform.Find("Rectangle")?.gameObject;
@@ -81,7 +83,7 @@ public class GeometryObjectPlotter : MonoBehaviour
     {
         GameObject line = Instantiate(linePrefab);
         line.transform.SetParent(parent.transform);
-        line.transform.position = gridManager.PosToScreen((beg + end) / 2);
+        line.GetComponent<RectTransform>().anchoredPosition = gridManager.PosToScreen((beg + end) / 2);
         line.transform.rotation = Quaternion.Euler(0, 0, Vector3.SignedAngle(Vector3.right, end - beg, Vector3.forward));
         RectTransform rt = line.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(Vector3.Distance(beg, end) * gridManager.cellSize, thickness);
@@ -99,7 +101,7 @@ public class GeometryObjectPlotter : MonoBehaviour
         var figmaImage = gameObject.GetComponentInChildren<UnityFigmaBridge.Runtime.UI.FigmaImage>(); // TODO pro point ani circle to nefunguje, protoze to obarvuje rodice ale nedostane se to az ke skutecne objectu point
         if (figmaImage != null)
         {
-            Debug.Log("Current color: " + figmaImage.FillColor);
+            //Debug.Log("Current color: " + figmaImage.FillColor);
             figmaImage.FillColor = color;
         }
         else

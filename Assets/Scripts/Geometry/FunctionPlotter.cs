@@ -10,6 +10,7 @@ public class FunctionPlotter : MonoBehaviour
         GameObject curve = new GameObject("Curve");
         curve.transform.SetParent(parent.transform);
         curve.transform.localPosition = Vector3.zero;
+        curve.transform.localScale = Vector3.one;
         float step = 0.1f;
         float minX = gridManager.minX;
         float maxX = gridManager.maxX;
@@ -20,7 +21,10 @@ public class FunctionPlotter : MonoBehaviour
             Vector3 currentPoint = new Vector3(x, y, 1);
             if (lastPoint.HasValue)
             {
-                plotter.PlotLine(curve, lastPoint.Value, currentPoint, color);
+                float appWindowWidth = Screen.width;
+                float thickness = 1.5f * Mathf.Max(1f, appWindowWidth / 1000f);
+                // TODO load thickness from somewhere
+                plotter.PlotLine(curve, lastPoint.Value, currentPoint, color, thickness);
             }
             lastPoint = currentPoint;
         }

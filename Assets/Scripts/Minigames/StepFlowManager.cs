@@ -213,7 +213,6 @@ public class StepFlowManager : MonoBehaviour
                 break;
 
         }
-        Debug.Log("Interaction spawned");
     }
 
     // INTERACTION METHODS

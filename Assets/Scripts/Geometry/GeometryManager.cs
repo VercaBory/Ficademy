@@ -133,7 +133,7 @@ public class GeometryManager : MonoBehaviour
                 {
                     Vector3 translation = gridManager.VecToScreen(new Vector3(transformationData.parameters[0], transformationData.parameters[1], 0));
                     translation = inverse ? -translation : translation;
-                    targetObject.transform.position += translation;
+                    targetObject.GetComponent<RectTransform>().anchoredPosition += new Vector2(translation.x, translation.y);
                 }
                 break;
 
@@ -301,7 +301,7 @@ public class GeometryManager : MonoBehaviour
         float step = 0.1f;
         float delay = 0.05f;
 
-        Vector3 startPosition = gridManager.ScreenToPos(obj.transform.position);
+        Vector3 startPosition = gridManager.ScreenToPos(obj.GetComponent<RectTransform>().anchoredPosition);
         float x = startPosition.x;
         Vector3 previousPos = startPosition;
 
@@ -309,7 +309,7 @@ public class GeometryManager : MonoBehaviour
         {
             float y = SimpleFunctionParser.Evaluate(trajectoryData.expression, x);
             Vector3 localPos = new Vector3(x, y, startPosition.z);
-            obj.transform.position = gridManager.PosToScreen(localPos);
+            obj.GetComponent<RectTransform>().anchoredPosition = gridManager.PosToScreen(localPos);
 
             Vector3 direction = localPos - previousPos;
             if (direction.magnitude > 0.001f)
