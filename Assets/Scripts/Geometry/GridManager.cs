@@ -4,6 +4,11 @@ using UnityEngine;
 public class GridManager : MonoBehaviour
 {
     public RectTransform gridRect;
+
+    // Grid size
+    private float cellSize = 1.0f;
+    private GridBounds gridBounds = new GridBounds(-5f, 5f, -5f, 5f);
+    private Vector3 gridShiftedOrigin;
     public float cellSize = 1.0f;
     public float minX = -5f;
     public float maxX = 5f;
@@ -12,75 +17,74 @@ public class GridManager : MonoBehaviour
     public Vector3 gridShiftedOrigin;
 
     // Basis vectors for the grid (default: orthonormal)
-    public Vector2 basisVectorX = Vector2.right;
-    public Vector2 basisVectorY = Vector2.up;
+    private Vector2 basisVectorX = Vector2.right;
+    private Vector2 basisVectorY = Vector2.up;
 
     public GameObject linePrefab;
 
-    public void InitializeGrid(RectTransform parent, float minX, float maxX, float minY, float maxY, float margin, Vector2? customBasisX = null, Vector2? customBasisY = null)
+    public void InitializeGrid(RectTransform parent, GridProperties properties, float margin = 0.0f)
     {
         this.gridRect = parent;
+        SetupGridSize(properties.gridBounds, margin);
+        SetupOrigin();
 
+
+
+        // TODO implement custom basis vectors
+        // this.basisVectorX = customBasisX.Value;
+        // this.basisVectorY = customBasisY.Value;
+    }
+
+    public void SetupGridSize(GridBounds bounds, float margin)
+    {
         // Add margin
-        minX -= margin;
-        maxX += margin;
-        minY -= margin;
-        maxY += margin;
+        bounds.minX -= margin;
+        bounds.maxX += margin;
+        bounds.minY -= margin;
+        bounds.maxY += margin;
+        Debug.Log($"Grid bounds set to: {bounds.minX}, {bounds.maxX}, {bounds.minY}, {bounds.maxY}");
 
         // Compute cell size
-        float gridWidth = maxX - minX;
-        float gridHeight = maxY - minY;
+        float gridWidth = bounds.maxX - bounds.minX;
+        float gridHeight = bounds.maxY - bounds.minY;
         float cellSizeX = gridRect.rect.width / gridWidth;
         float cellSizeY = gridRect.rect.height / gridHeight;
         cellSize = Mathf.Min(cellSizeX, cellSizeY);
 
-        // Recomupte minX, maxX, minY, maxY so that they are filling the gridRect
+        // Recomupte bounds so that they are filling the gridRect
         float diffWidth = (gridRect.rect.width / cellSize) - gridWidth;
         float diffHeight = (gridRect.rect.height / cellSize) - gridHeight;
-        this.minX = minX - diffWidth / 2;
-        this.maxX = maxX + diffWidth / 2;
-        this.minY = minY - diffHeight / 2;
-        this.maxY = maxY + diffHeight / 2;
-
-        SetOrigin();
-
-        //if (customBasisX.HasValue) basisVectorX = customBasisX.Value;
-        //if (customBasisY.HasValue) basisVectorY = customBasisY.Value;
+        this.gridBounds.minX = bounds.minX - diffWidth / 2;
+        this.gridBounds.maxX = bounds.maxX + diffWidth / 2;
+        this.gridBounds.minY = bounds.minY - diffHeight / 2;
+        this.gridBounds.maxY = bounds.maxY + diffHeight / 2;
     }
 
-    /*public void SetGridSize(float minX, float maxX, float minY, float maxY)
+    private void SetupOrigin()
     {
-        this.minX = minX;
-        this.maxX = maxX;
-        this.minY = minY;
-        this.maxY = maxY;
-        UpdateCellSize();
-        UpdateOrigin();
-    }*/
-
-    /*
-    // NICE TO HAVE implement this:
-    public void SetBasisVectors(Vector2 basisX, Vector2 basisY)
-    {
-        this.basisVectorX = basisX;
-        this.basisVectorY = basisY; // NOTE: no normalizing here, right?
-    }*/
-
-    public float GetCellSize()
-    {
-        return cellSize;
-    }
-    private void SetOrigin()
-    {
-        float gridWidth = maxX - minX;
-        float gridHeight = maxY - minY;
-        float shiftX = -(gridWidth / 2 + minX);
-        float shiftY = -(gridHeight / 2 + minY);
+        float gridWidth = gridBounds.maxX - gridBounds.minX;
+        float gridHeight = gridBounds.maxY - gridBounds.minY;
+        float shiftX = -(gridWidth / 2 + gridBounds.minX);
+        float shiftY = -(gridHeight / 2 + gridBounds.minY);
         gridShiftedOrigin = new Vector3(
             shiftX * cellSize,
             shiftY * cellSize,
             0
         );
+    }
+
+    /*
+    // NICE TO HAVE implement this:
+    public void SetupBasisVectors(Vector2 basisX, Vector2 basisY)
+    {
+        this.basisVectorX = basisX;
+        this.basisVectorY = basisY; // NOTE: no normalizing here, right?
+
+    }*/
+
+    public float GetCellSize()
+    {
+        return cellSize;
     }
 
     public Vector3 PosToScreen(Vector3 gridCoords)
@@ -103,9 +107,9 @@ public class GridManager : MonoBehaviour
         return new Vector3(gridVec.x, gridVec.y, gridVec.z) * cellSize;
     }
 
-    public Vector4 GetBounds()
+    public GridBounds GetBounds()
     {
-        return new Vector4(minX, maxX, minY, maxY);
+        return gridBounds;
     }
 
     // Draws the grid using the current basis vectors
@@ -118,22 +122,32 @@ public class GridManager : MonoBehaviour
         int skipStepY = Mathf.CeilToInt(minSpacing / cellSize);*/
 
         // Draw lines parallel to basisVectorY (varying x)
-        for (float x = Mathf.Floor(minX); x <= maxX; x++)
+        for (float x = Mathf.Floor(gridBounds.minX); x <= gridBounds.maxX; x++)
         {
             //if (x != 0 && ((int)x % skipStepX != 0)) continue;
+            Vector3 startWorld = PosToScreen(new Vector2(x, gridBounds.minY));
+            Vector3 endWorld = PosToScreen(new Vector2(x, gridBounds.maxY));
+
             Vector3 startWorld = PosToScreen(new Vector2(x, minY));
             Vector3 endWorld = PosToScreen(new Vector2(x, maxY));
             float thickness = x == 0 ? 8 : 4;
             DrawGridLine(startWorld, endWorld, thickness, Color.black);
         }
         // Draw lines parallel to basisVectorX (varying y)
-        for (float y = Mathf.Floor(minY); y <= maxY; y++)
+        for (float y = Mathf.Floor(gridBounds.minY); y <= gridBounds.maxY; y++)
         {
             //if (y != 0 && ((int)y % skipStepY != 0)) continue;
-            Vector3 startWorld = PosToScreen(new Vector2(minX, y));
-            Vector3 endWorld = PosToScreen(new Vector2(maxX, y));
-            float thickness = y == 0 ? 8 : 4;
-            DrawGridLine(startWorld, endWorld, thickness, Color.black);
+            Vector3 startWorld = PosToScreen(new Vector2(gridBounds.minX, y));
+            Vector3 endWorld = PosToScreen(new Vector2(gridBounds.maxX, y));
+            if (showAxes && y == 0)
+            {
+                DrawGridLine(startWorld, endWorld, 8.0f, Color.black);
+                // TODO Add label y
+            }
+            else
+            {
+                DrawGridLine(startWorld, endWorld, 4.0f, Color.black);
+            }
         }
     }
 

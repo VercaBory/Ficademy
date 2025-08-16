@@ -27,10 +27,27 @@ public class GridProperties // TODO implement all this
         new List<float>() { 1f, 0f }, // Default basis vector X (1, 0)
         new List<float>() { 0f, 1f }  // Default basis vector Y (0, 1)
     }; // TODO implement this
-    public Vector4 gridBounds = new Vector4(-10.0f, 10.0f, -5.0f, 5.0f); // (minX, maxX, minY, maxY)
+    public GridBounds gridBounds = new GridBounds(-10.0f, 10.0f, -5.0f, 5.0f); // (minX, maxX, minY, maxY)
 
     // TODO 3D version ?
     // public int dimensions = 2; // 2D or 3D 
+}
+
+[System.Serializable]
+public struct GridBounds
+{
+    public float minX;
+    public float maxX;
+    public float minY;
+    public float maxY;
+
+    public GridBounds(float minX, float maxX, float minY, float maxY)
+    {
+        this.minX = minX;
+        this.maxX = maxX;
+        this.minY = minY;
+        this.maxY = maxY;
+    }
 }
 
 public enum ObjectAction

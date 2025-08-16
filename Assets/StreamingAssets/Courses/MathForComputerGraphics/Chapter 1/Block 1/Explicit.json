@@ -3,31 +3,49 @@
     "pathToSources": "Courses/MathForComputerGraphics/Chapter 1/Block 1/",
     "steps": [
         {
-            "speaker": "teacher",
-            "message": "Sometimes, we want to describe how to generate the points in a set. For that, we use an explicit definition.",
+            "speaker": "Teacher",
+            "message": "Hey there, let's explore the concept of explicit definition of a set of points.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "assistant",
+            "speaker": "Teacher",
+            "message": "When we specify a formula or rule that generates each point in a set, we’re giving an explicit definition",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "Assistant",
             "message": "Think of a vending machine: you put in a value (like x), and it gives you a result (like y).",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
-            "message": "For example, the typical definition of a quadratic function y = x² expresses y directly in terms of x. That’s an explicit rule — it tells us how to compute points by putting in x values.",
+            "speaker": "Teacher",
+            "message": "For example, the explicit definition of a linear function can look like this \n{[x, y] | y = x + 2}.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
+            "message": "Notice that the condition expresses y directly in terms of x.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "Assistant",
+            "message": "This explicit form tells us how to compute y value by putting in x values.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "Teacher",
             "message": "Let’s take a look at how explicit definition of a line helps us draw the points step by step.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Fill in this table for the line y = x + 2. Start with x = -1.",
             "contentType": "Table",
             "interaction": "MultipleChoice",
@@ -74,8 +92,8 @@
             }
         },
         {
-            "speaker": "teacher",
-            "message": "Now compute y when x = 2.",
+            "speaker": "Teacher",
+            "message": "Now compute y when x = 2. (line: y = x + 2)",
             "contentType": "Table",
             "interaction": "MultipleChoice",
             "table": {
@@ -120,8 +138,8 @@
             }
         },
         {
-            "speaker": "teacher",
-            "message": "And now for x = 4.",
+            "speaker": "Teacher",
+            "message": "And now for x = 4. (line: y = x + 2)",
             "contentType": "Table",
             "interaction": "MultipleChoice",
             "table": {
@@ -166,7 +184,7 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Very well...",
             "contentType": "Table",
             "interaction": "Continue",
@@ -192,25 +210,21 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "You’ve just plotted three points that lie on the line defined by y = x + 2.",
             "contentType": "Geometry",
             "interaction": "Continue",
             "geometry": {
                 "isNewScene": true,
                 "properties": {
-                    "origin": [
-                        0,
-                        0
-                    ],
                     "showGridLines": true,
                     "showAxes": true,
                     "showNumbers": true,
                     "gridBounds": {
-                        "x": -1,
-                        "y": 9,
-                        "z": -1,
-                        "w": 9
+                        "minX": -1,
+                        "maxX": 9,
+                        "minY": -1,
+                        "maxY": 9
                     }
                 },
                 "geometryObjects": {
@@ -282,60 +296,55 @@
             }
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "We can generate as many points as we want this way — the rule gives us the whole set.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
+            "speaker": "Teacher",
             "message": "Here’s another way to write an explicit definition using set notation:",
             "contentType": "Latex",
             "interaction": "Continue",
             "latexDef": "S = \\{[x, x+2]\\,|\\,x \\in \\mathbb{R}\\}"
         },
         {
-            "speaker": "assistant",
-            "message": "This tells us: the set S contains all points of the form [x, x+2], for every real number x.",
+            "speaker": "Assistant",
+            "message": "This tells us: the set S contains all points of the form \n[x, x+2], for every real number x.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "assistant",
+            "speaker": "Assistant",
             "message": "Explicit definitions are like a recipe — you feed it x, and it tells you exactly where the point goes.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
-            "speaker": "teacher",
-            "message": "Let’s match some explicit definitions to what they describe",
+            "speaker": "Teacher",
+            "message": "Let’s match some explicit definitions to what they describe. (note: x ∈ ℝ)",
             "contentType": "OnlyText",
             "interaction": "Pairing",
             "pairs": [
                 {
                     "id": 0,
-                    "left": "S = { ([x, x²] }",
+                    "left": "S = {([x, x²])}",
                     "right": "Parabola"
                 },
                 {
                     "id": 1,
-                    "left": "S = { [x, 3x + 1] }",
+                    "left": "S = {[x, 3x + 1]}",
                     "right": "Line"
                 },
                 {
                     "id": 2,
-                    "left": "S = { [x, sin(x)] }",
+                    "left": "S = {[x, sin(x)]}",
                     "right": "Wave"
-                },
-                {
-                    "id": 3,
-                    "left": "S = { (x, 1/x) }",
-                    "right": "Hyperbola"
                 }
             ]
         },
         {
-            "speaker": "assistant",
+            "speaker": "Assistant",
             "message": "Let’s finish up with a short recap",
             "contentType": "OnlyText",
             "interaction": "Flashcards",
@@ -357,20 +366,16 @@
                     "backText": "… how to generate each point in the set."
                 },
                 {
-                    "frontText": "Is this explicit definition? y = x²",
+                    "frontText": "Is this explicit form? y = x²",
                     "backText": "Yes"
                 },
                 {
-                    "frontText": "Is this explicit definition? S = {(1,2), (3,4), (5,6)}",
+                    "frontText": "Is this explicit form? S = {(1,2), (3,4), (5,6)}",
                     "backText": "Yes"
                 },
                 {
-                    "frontText": "How does explicit definition differ from implicit?",
-                    "backText": "Explicit defines how to calculate points. Implicit defines a condition the points must satisfy."
-                },
-                {
-                    "frontText": "But… what happens when this recipe becomes too complicated?",
-                    "backText": "That’s where parametric definitions come into play. We’ll see that next."
+                    "frontText": "How does explicit form differ from implicit?",
+                    "backText": "Explicit says how to calculate points. Implicit tells us a condition the points must satisfy."
                 }
             ]
         }

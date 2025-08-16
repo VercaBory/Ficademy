@@ -31,29 +31,10 @@ public class GeometryManager : MonoBehaviour
     // Call this to initialize the grid from the data model
     public void InitializeGrid(GridProperties properties)
     {
-        // Parse basis vectors if provided, else use default
-        Vector2? basisX = null;
-        Vector2? basisY = null;
-        if (properties.basisVectors != null && properties.basisVectors.Count >= 2)
-        {
-            var bx = properties.basisVectors[0];
-            var by = properties.basisVectors[1];
-            if (bx.Count >= 2 && by.Count >= 2)
-            {
-                basisX = new Vector2(bx[0], bx[1]);
-                basisY = new Vector2(by[0], by[1]);
-            }
-            // TODO implement drawing with custom basis vectors
-        }
-
-        float minX = properties.gridBounds.x;
-        float maxX = properties.gridBounds.y;
-        float minY = properties.gridBounds.z;
-        float maxY = properties.gridBounds.w;
         // TODO udelat tam to doplneni aby grid byl vzdy az po okraj (resp. klidne muze pretekat)
         float margin = 0.5f;
-        gridManager.InitializeGrid(this.geometryPanel, minX, maxX, minY, maxY, margin, basisX, basisY);
-        if (properties.showGridLines)
+        gridManager.InitializeGrid(this.geometryPanel, properties, margin);
+        if (properties.showAxes || properties.showGridLines)
         {
             gridManager.DrawGrid();
         }

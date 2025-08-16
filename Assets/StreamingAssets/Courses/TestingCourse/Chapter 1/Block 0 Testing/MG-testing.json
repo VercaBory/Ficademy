@@ -3,12 +3,80 @@
     "pathToSources": "Courses/TestingCourse/Chapter 1/Block 0 Testing/",
     "steps": [
         {
-            "speaker": "Teacher",
-            "message": "Here’s another way to write an explicit definition using set notation: $$S = \\{(x, x+2)\\,|\\,x \\in \\mathbb{R}\\}$$  This tells us: the set S contains all points of the form (x, x+2), for every real number x.",
+            "speaker": "Assistant",
+            "message": "Now let’s take a look if we can find the right equation for this line:",
             "interaction": "Continue",
-            "contentType": "Latex",
-            "latexDef": "\\sqrt{\\frac{a}{b}+x^2 + 6x + 7} = \\sum_0^6 x_i",
-            "factType": "Informal"
+            "contentType": "Geometry",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "gridBounds": {
+                        "minX": -19,
+                        "maxX": 3,
+                        "minY": -2,
+                        "maxY": 5
+                    }
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "line1",
+                            "objectType": "Function",
+                            "functionData": {
+                                "expression": "-0.5x + 1.5",
+                                "label": "x + 2y - 3 = 0"
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "Assistant",
+            "message": "testing",
+            "interaction": "MultipleChoice",
+            "contentType": "Geometry",
+            "geometry": {
+                "isNewScene": false,
+                "geometryObjects": {}
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "press this",
+                        "isCorrect": true,
+                        "feedback": "",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Add": [
+                                        {
+                                            "id": "ptB",
+                                            "objectType": "Point",
+                                            "pointData": {
+                                                "position": [
+                                                    1,
+                                                    0
+                                                ],
+                                                "label": "B"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "text": "test",
+                        "isCorrect": false
+                    }
+                ]
+            }
         },
         {
             "speaker": "Teacher",
@@ -17,28 +85,7 @@
             "contentType": "Geometry",
             "factType": "Formal",
             "geometry": {
-                "isNewScene": true,
-                "properties": {
-                    "showGridLines": true,
-                    "showAxes": true,
-                    "showNumbers": true,
-                    "basisVectors": [
-                        [
-                            1,
-                            0
-                        ],
-                        [
-                            0,
-                            1
-                        ]
-                    ],
-                    "gridBounds": {
-                        "x": -8.0,
-                        "y": 8.0,
-                        "z": -5.0,
-                        "w": 5.0
-                    }
-                },
+                "isNewScene": false,
                 "geometryObjects": {
                     "Add": [
                         {
@@ -72,6 +119,61 @@
                     }
                 ]
             }
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Just testing",
+            "interaction": "Continue",
+            "contentType": "Geometry",
+            "factType": "Formal",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "basisVectors": [
+                        [
+                            1,
+                            0
+                        ],
+                        [
+                            0,
+                            1
+                        ]
+                    ],
+                    "gridBounds": {
+                        "minX": -8.0,
+                        "maxX": 8.0,
+                        "minY": -5.0,
+                        "maxY": 5.0
+                    }
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "circle",
+                            "objectType": "Circle",
+                            "circleData": {
+                                "center": [
+                                    0,
+                                    0
+                                ],
+                                "radius": 2,
+                                "filled": false
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Here’s another way to write an explicit definition using set notation: $$S = \\{(x, x+2)\\,|\\,x \\in \\mathbb{R}\\}$$  This tells us: the set S contains all points of the form (x, x+2), for every real number x.",
+            "interaction": "Continue",
+            "contentType": "Latex",
+            "latexDef": "\\sqrt{\\frac{a}{b}+x^2 + 6x + 7} = \\sum_0^6 x_i",
+            "factType": "Informal"
         }
     ]
 }

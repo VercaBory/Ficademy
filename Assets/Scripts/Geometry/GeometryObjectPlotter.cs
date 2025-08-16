@@ -86,7 +86,7 @@ public class GeometryObjectPlotter : MonoBehaviour
         line.GetComponent<RectTransform>().anchoredPosition = gridManager.PosToScreen((beg + end) / 2);
         line.transform.rotation = Quaternion.Euler(0, 0, Vector3.SignedAngle(Vector3.right, end - beg, Vector3.forward));
         RectTransform rt = line.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(Vector3.Distance(beg, end) * gridManager.cellSize, thickness);
+        rt.sizeDelta = new Vector2(Vector3.Distance(beg, end) * gridManager.GetCellSize(), thickness);
         SetColor(line, color);
         var image = line.GetComponentInChildren<UnityEngine.UI.Image>();
         if (image != null)

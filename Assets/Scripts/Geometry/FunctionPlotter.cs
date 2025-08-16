@@ -12,8 +12,8 @@ public class FunctionPlotter : MonoBehaviour
         curve.transform.localPosition = Vector3.zero;
         curve.transform.localScale = Vector3.one;
         float step = 0.1f;
-        float minX = gridManager.minX;
-        float maxX = gridManager.maxX;
+        float minX = gridManager.GetBounds().minX;
+        float maxX = gridManager.GetBounds().maxX;
         Vector3? lastPoint = null;
         for (float x = minX; x <= maxX; x += step)
         {
