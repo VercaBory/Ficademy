@@ -20,8 +20,9 @@ public class GeometrySceneData
 public class GridProperties // TODO implement all this
 {
     public bool showGridLines = true;
-    public bool showAxes = true; // TODO implement this
-    public bool showNumbers = true; // TODO implement this
+    public bool showAxes = true;
+    public bool showNumbers = true;
+    public bool showZeroLabel = false;
     public List<List<float>> basisVectors = new List<List<float>>()
     {
         new List<float>() { 1f, 0f }, // Default basis vector X (1, 0)

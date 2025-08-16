@@ -9,18 +9,19 @@ public class GridManager : MonoBehaviour
     private float cellSize = 1.0f;
     private GridBounds gridBounds = new GridBounds(-5f, 5f, -5f, 5f);
     private Vector3 gridShiftedOrigin;
-    public float cellSize = 1.0f;
-    public float minX = -5f;
-    public float maxX = 5f;
-    public float minY = -5f;
-    public float maxY = 5f;
-    public Vector3 gridShiftedOrigin;
+
+    private bool showGridLines = true;
+    private bool showAxes = true;
+    private bool showNumbers = true;
+    private bool showZeroLabel = false;
 
     // Basis vectors for the grid (default: orthonormal)
     private Vector2 basisVectorX = Vector2.right;
     private Vector2 basisVectorY = Vector2.up;
 
     public GameObject linePrefab;
+    public GameObject gridLabelPrefab;
+
 
     public void InitializeGrid(RectTransform parent, GridProperties properties, float margin = 0.0f)
     {
@@ -28,7 +29,10 @@ public class GridManager : MonoBehaviour
         SetupGridSize(properties.gridBounds, margin);
         SetupOrigin();
 
-
+        this.showGridLines = properties.showGridLines;
+        this.showAxes = properties.showAxes;
+        this.showNumbers = properties.showNumbers;
+        this.showZeroLabel = properties.showZeroLabel;
 
         // TODO implement custom basis vectors
         // this.basisVectorX = customBasisX.Value;
@@ -128,10 +132,15 @@ public class GridManager : MonoBehaviour
             Vector3 startWorld = PosToScreen(new Vector2(x, gridBounds.minY));
             Vector3 endWorld = PosToScreen(new Vector2(x, gridBounds.maxY));
 
-            Vector3 startWorld = PosToScreen(new Vector2(x, minY));
-            Vector3 endWorld = PosToScreen(new Vector2(x, maxY));
-            float thickness = x == 0 ? 8 : 4;
-            DrawGridLine(startWorld, endWorld, thickness, Color.black);
+            if (showAxes && x == 0)
+            {
+                DrawGridLine(startWorld, endWorld, 8.0f, Color.black);
+            }
+
+            if (showGridLines && (x != 0 || !showAxes))
+            {
+                DrawGridLine(startWorld, endWorld, 2.0f, Color.gray);
+            }
         }
         // Draw lines parallel to basisVectorX (varying y)
         for (float y = Mathf.Floor(gridBounds.minY); y <= gridBounds.maxY; y++)
@@ -142,12 +151,17 @@ public class GridManager : MonoBehaviour
             if (showAxes && y == 0)
             {
                 DrawGridLine(startWorld, endWorld, 8.0f, Color.black);
-                // TODO Add label y
             }
-            else
+
+            if (showGridLines && (y != 0 || !showAxes))
             {
-                DrawGridLine(startWorld, endWorld, 4.0f, Color.black);
+                DrawGridLine(startWorld, endWorld, 2.0f, Color.gray);
             }
+        }
+
+        if (showNumbers)
+        {
+            DrawGridLabels();
         }
     }
 
@@ -160,6 +174,48 @@ public class GridManager : MonoBehaviour
         RectTransform rt = line.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(Vector3.Distance(start, end), thickness);
         SetColor(line, color);
+    }
+
+    private void DrawGridLabels()
+    {
+        // Add zero label
+        if (showZeroLabel)
+        {
+            GameObject labelObj = Instantiate(gridLabelPrefab, gridRect);
+            Vector3 pos = PosToScreen(new Vector2(0, 0));
+            float labelWidth = labelObj.GetComponent<RectTransform>().rect.width;
+            float labelHeight = labelObj.GetComponent<RectTransform>().rect.height;
+            labelObj.transform.localPosition = pos + new Vector3(-labelWidth / 2, -labelHeight, 0);
+            labelObj.transform.localScale = Vector3.one;
+            labelObj.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = "0";
+        }
+
+        // Draw labels for the x axis
+        for (float x = Mathf.Floor(gridBounds.minX); x <= gridBounds.maxX; x++)
+        {
+            // Create a label for the x-axis
+            if (x == 0) continue; // Skip the zero
+            GameObject labelObj = Instantiate(gridLabelPrefab, gridRect);
+            Vector3 pos = PosToScreen(new Vector2(x, 0));
+            float labelHeight = labelObj.GetComponent<RectTransform>().rect.height;
+            labelObj.transform.localPosition = pos + new Vector3(0, -labelHeight, 0); // Slightly below the line
+            labelObj.transform.localScale = Vector3.one;
+            labelObj.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = x.ToString();
+        }
+
+        // Draw labels for the y axis
+        for (float y = Mathf.Floor(gridBounds.minY); y <= gridBounds.maxY; y++)
+        {
+            // Create a label for the x-axis
+            if (y == 0) continue; // Skip the zero
+            GameObject labelObj = Instantiate(gridLabelPrefab, gridRect);
+            Vector3 pos = PosToScreen(new Vector2(0, y));
+            float labelWidth = labelObj.GetComponent<RectTransform>().rect.width;
+            labelObj.transform.localPosition = pos + new Vector3(-labelWidth / 2, 0, 0); // Slightly below the line
+            labelObj.transform.localScale = Vector3.one;
+            labelObj.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = y.ToString();
+        }
+
     }
 
     private void SetColor(GameObject gameObject, Color color)

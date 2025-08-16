@@ -2863,6 +2863,10 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3905491727226413835, guid: 36b61362bdb04594c8feae89eee39f82, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4403479560993729384, guid: 36b61362bdb04594c8feae89eee39f82, type: 3}
       propertyPath: m_Pivot.y
       value: 1
@@ -3395,6 +3399,11 @@ PrefabInstance:
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2772497745838721128, guid: 108cc8586d2b74244a9c4ea77901e34c, type: 3}
   m_PrefabInstance: {fileID: 1331674952}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1343895892 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2905751555539271283, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
+  m_PrefabInstance: {fileID: 1584997853969695707}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1530010614
 GameObject:
@@ -5252,6 +5261,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3196201721482820826, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
+      propertyPath: extraIcon
+      value: 
+      objectReference: {fileID: 1343895892}
+    - target: {fileID: 3196201721482820826, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
+      propertyPath: extraIcons.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3196201721482820826, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
+      propertyPath: extraIcons.Array.data[0]
+      value: 
+      objectReference: {fileID: 1343895892}
     - target: {fileID: 4801033293821160784, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -5266,7 +5287,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4966396549215803053, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 228.33
+      value: 238.33
       objectReference: {fileID: 0}
     - target: {fileID: 5375060775537733531, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
       propertyPath: m_AnchorMax.x
@@ -5276,9 +5297,17 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5375060775537733531, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7714146268575221069, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
       propertyPath: m_Name
       value: Main Menu Dark
+      objectReference: {fileID: 0}
+    - target: {fileID: 7749865891136958359, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -0.000022888184
       objectReference: {fileID: 0}
     - target: {fileID: 8240673656847722010, guid: d9e545080ab8918469287139f1c1a9d4, type: 3}
       propertyPath: m_SizeDelta.x
