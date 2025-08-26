@@ -1,0 +1,335 @@
+{
+    "title": "Rocket Navigation with Polar Coordinates",
+    "description": "Pilot must convert rocket coordinates from Cartesian to polar to navigate among stars.",
+    "pathToSources": "resources/planeLanding",
+    "steps": [
+        {
+            "speaker": "Teacher",
+            "message": "Pilot, your rocket’s current position is given in Cartesian coordinates — but all nearby stars are listed in polar coordinates.",
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "gridBounds": {
+                        "minX": -4,
+                        "maxX": 4,
+                        "minY": -3,
+                        "maxY": 6
+                    },
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "showZeroLabel": true
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "rocket1",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "rocket",
+                                "tag": "Rocket",
+                                "position": [
+                                    -3.464,
+                                    2
+                                ],
+                                "rotation": -20,
+                                "scale": [
+                                    1,
+                                    1
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star1",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "position": [
+                                    4,
+                                    0
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    0.8,
+                                    0.8
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star2",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "position": [
+                                    3.064,
+                                    2.571
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    0.8,
+                                    0.8
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star3",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "position": [
+                                    0,
+                                    4
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    0.8,
+                                    0.8
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star4",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "position": [
+                                    -1.368,
+                                    3.758
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    0.8,
+                                    0.8
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "Teacher",
+            "message": "We need to convert your position before we can navigate.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Convert the rocket’s position [-2√3, 2] into polar coordinates (r, θ). What is the result?",
+            "contentType": "OnlyText",
+            "interaction": "MultipleChoice",
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "id": "ans1",
+                        "text": "r = 2 , θ ≈ 330°",
+                        "isCorrect": false,
+                        "feedback": "This is the wrong quadrant."
+                    },
+                    {
+                        "id": "ans2",
+                        "text": "r = 4, θ ≈ -30°",
+                        "isCorrect": false,
+                        "feedback": "This is the wrong quadrant."
+                    },
+                    {
+                        "id": "ans3",
+                        "text": "r = 2, θ ≈ 150°",
+                        "isCorrect": false,
+                        "feedback": "Check your distance — the radius is not 2."
+                    },
+                    {
+                        "id": "ans4",
+                        "text": "r = 4 , θ ≈ 150°",
+                        "isCorrect": true,
+                        "feedback": "Well done! We get the radius using the Pythagorean theorem, and the angle from the arctangent — just be careful about the quadrant."
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Well done! Here’s the triangle with formulas.",
+            "contentType": "Image",
+            "interaction": "Continue",
+            "imageData": {
+                "imageName": "polar_triangle.png",
+                "description": "Triangle showing conversion formulas from Cartesian to polar coordinates"
+            }
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Good job! Now that we have your position in polar coordinates, I notice something interesting… Can you spot it?",
+            "contentType": "OnlyText",
+            "interaction": "MultipleChoice",
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "id": "opt1",
+                        "text": "Same angle",
+                        "isCorrect": false,
+                        "feedback": "Not quite — look carefully at their distances."
+                    },
+                    {
+                        "id": "opt2",
+                        "text": "All in the first quadrant",
+                        "isCorrect": false,
+                        "feedback": "Not all of them are in the first quadrant."
+                    },
+                    {
+                        "id": "opt3",
+                        "text": "Same radius",
+                        "isCorrect": true,
+                        "feedback": "Yes! They all have radius 4."
+                    }
+                ]
+            }
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Yes! So they all lay on the same circle, and our rocket as well.",
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "gridBounds": {
+                        "minX": -4,
+                        "maxX": 4,
+                        "minY": -3,
+                        "maxY": 6
+                    },
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "showZeroLabel": true
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "rocket1",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "rocket",
+                                "tag": "Rocket",
+                                "position": [
+                                    -3.464,
+                                    2
+                                ],
+                                "rotation": -20,
+                                "scale": [
+                                    1,
+                                    1
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star1",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "position": [
+                                    4,
+                                    0
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    0.8,
+                                    0.8
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star2",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "position": [
+                                    3.064,
+                                    2.571
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    0.8,
+                                    0.8
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star3",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "position": [
+                                    0,
+                                    4
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    0.8,
+                                    0.8
+                                ]
+                            }
+                        },
+                        {
+                            "id": "star4",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "star",
+                                "tag": "Star",
+                                "position": [
+                                    -1.368,
+                                    3.758
+                                ],
+                                "rotation": 0,
+                                "scale": [
+                                    0.8,
+                                    0.8
+                                ]
+                            }
+                        },
+                        {
+                            "id": "circle1",
+                            "objectType": "Circle",
+                            "circleData": {
+                                "center": [
+                                    0,
+                                    0
+                                ],
+                                "radius": 4,
+                                "filled": false
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Let’s launch in that circular trajectory, shall we?",
+            "contentType": "Transformation",
+            "interaction": "Continue",
+            "transformation": {
+                "id": "traj1",
+                "objectId": "rocket1",
+                "type": "Trajectory",
+                "trajectoryData": {
+                    "expression": "sqrt(16 - x^2)",
+                    "usage": "UseAsTrajectory",
+                    "domainStart": -4,
+                    "domainEnd": 4,
+                    "step": 0.1
+                }
+            }
+        }
+    ]
+}
