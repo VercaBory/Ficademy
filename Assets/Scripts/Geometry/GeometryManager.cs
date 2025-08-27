@@ -275,7 +275,7 @@ public class GeometryManager : MonoBehaviour
         // TODO tady by mozna melo byt jen to zavolani, pripadne validity check a vsechno vybalovani properties by melo byt primo ve tridach
         if (functionData != null && functionData.usage == FunctionUsage.Plot2D)
         {
-            return functionPlotter.PlotFunction(parent, functionData.expression, color);
+            return functionPlotter.PlotFunction(parent, functionData, color);
             // TODO pass additional parameters like step size, range, etc.   
         }
         // TODO handle other usage types
@@ -290,11 +290,12 @@ public class GeometryManager : MonoBehaviour
     Action onComplete = null)
     {
         Debug.Log($"Animating object {obj.name} along trajectory: {trajectoryData.expression}");
-        float step = 0.1f;
-        float delay = 0.05f;
 
         Vector3 startPosition = gridManager.ScreenToPos(obj.GetComponent<RectTransform>().anchoredPosition);
         float x = startPosition.x;
+        // TODO use trajectoryData.steps // make it same as FunctionPlotter
+        float step = Math.Abs(startPosition.x - trajectoryData.domainStart) / 50f; // Adjust step size for speed
+        float delay = 0.05f;
         Vector3 previousPos = startPosition;
 
         while (x <= trajectoryData.domainEnd)
@@ -310,6 +311,7 @@ public class GeometryManager : MonoBehaviour
             }
 
             previousPos = localPos;
+            Debug.Log($"Object {obj.name} moved to position: {localPos}");
             x += step;
             yield return new WaitForSeconds(delay);
         }

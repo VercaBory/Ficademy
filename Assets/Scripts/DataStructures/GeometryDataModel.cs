@@ -142,7 +142,7 @@ public class VectorData
     public List<float> start;
     public List<float> end;
     public bool normalize = false; // show only direction, ignore magnitude
-    public string label = "";
+    public string label = ""; // TODO implement this
     public bool showArrowhead = true;
     public Color color = new Color32(0x8E, 0xCA, 0xE6, 0xFF);
     public int thickness = 4;
@@ -176,7 +176,7 @@ public class FunctionData
     public FunctionUsage usage = FunctionUsage.Plot2D;
     public float domainStart = -10f;
     public float domainEnd = 10f;
-    public float step = 0.1f;
+    public int steps = 50; // Number of segments to use when plotting the function
     public string label = "f(x)";
     public Color color = new Color32(0x21, 0x9E, 0xBC, 0xFF);
     public ErrorType playerErrorType = ErrorType.NoError; // How to visualize the error (distance from player to the curve), if any
