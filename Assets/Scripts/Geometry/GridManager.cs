@@ -161,12 +161,12 @@ public class GridManager : MonoBehaviour
     private void DrawGridLines()
     {
         // Set step (to not draw too many lines)
-        int maxExtent = (int)Mathf.Max(gridBounds.maxX - gridBounds.minX, gridBounds.maxY - gridBounds.minY);
+        float maxExtent = (int)Mathf.Max(gridBounds.maxX - gridBounds.minX, gridBounds.maxY - gridBounds.minY);
         int step = Mathf.CeilToInt(maxExtent / maxLines);
 
         // Find the starting points
-        int startX = Mathf.FloorToInt(gridBounds.minX / step) * step;
-        int startY = Mathf.FloorToInt(gridBounds.minY / step) * step;
+        int startX = Mathf.CeilToInt(gridBounds.minX / step) * step;
+        int startY = Mathf.CeilToInt(gridBounds.minY / step) * step;
 
         /*int skipStepX = Mathf.Max(1, Mathf.CeilToInt((gridBounds.maxX - gridBounds.minX) / maxLines));
             int skipStepY = Mathf.Max(1, Mathf.CeilToInt((gridBounds.maxY - gridBounds.minY) / maxLines));*/
@@ -227,12 +227,12 @@ public class GridManager : MonoBehaviour
         }
 
         // Set step (to not draw too many lines)
-        int maxExtent = (int)Mathf.Max(gridBounds.maxX - gridBounds.minX, gridBounds.maxY - gridBounds.minY);
-        int step = (int)Mathf.Ceil(maxExtent / maxLines);
+        float maxExtent = (int)Mathf.Max(gridBounds.maxX - gridBounds.minX, gridBounds.maxY - gridBounds.minY);
+        int step = Mathf.CeilToInt(maxExtent / maxLines);
 
         // Find the starting points
-        int startX = Mathf.FloorToInt(gridBounds.minX / step) * step;
-        int startY = Mathf.FloorToInt(gridBounds.minY / step) * step;
+        int startX = Mathf.CeilToInt(gridBounds.minX / step) * step;
+        int startY = Mathf.CeilToInt(gridBounds.minY / step) * step;
 
         // Draw labels for the x axis
         for (float x = startX; x <= gridBounds.maxX; x += step)
