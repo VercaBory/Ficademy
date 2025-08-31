@@ -316,6 +316,19 @@ public class StepFlowManager : MonoBehaviour
             GameObject activityPanel = Instantiate(geometryManager.geometryPrefab, messageContainer); // stores the geometry panel and the multiple choice panel
             currentActivityPanel = activityPanel.transform;
             var gridPanel = activityPanel.transform.Find("GridPanel");
+            var rectActivity = activityPanel.gameObject.GetComponent<RectTransform>();
+            var rectGrid = gridPanel.gameObject.GetComponent<RectTransform>();
+            
+            rectActivity.sizeDelta = new Vector2(
+                rectActivity.rect.width,
+                step.geometry.properties.gridHeight
+            );
+
+            rectGrid.sizeDelta = new Vector2(
+                rectGrid.rect.width,
+                step.geometry.properties.gridHeight
+            );
+            
             geometryManager.Setup(step.geometry, gridPanel.GetComponent<RectTransform>());
         }
 

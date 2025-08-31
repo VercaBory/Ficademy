@@ -31,7 +31,6 @@ public class GeometryManager : MonoBehaviour
     // Call this to initialize the grid from the data model
     public void InitializeGrid(GridProperties properties)
     {
-        // TODO udelat tam to doplneni aby grid byl vzdy az po okraj (resp. klidne muze pretekat)
         float margin = 0.5f;
         gridManager.InitializeGrid(this.geometryPanel, properties, margin);
         if (properties.showAxes || properties.showGridLines)

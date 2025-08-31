@@ -28,6 +28,7 @@ public class GridProperties // TODO implement all this
         new List<float>() { 1f, 0f }, // Default basis vector X (1, 0)
         new List<float>() { 0f, 1f }  // Default basis vector Y (0, 1)
     }; // TODO implement this
+    public int gridHeight = 550;
     public GridBounds gridBounds = new GridBounds(-10.0f, 10.0f, -5.0f, 5.0f); // (minX, maxX, minY, maxY)
 
     // TODO 3D version ?
