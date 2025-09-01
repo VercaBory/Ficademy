@@ -1,7 +1,7 @@
 {
     "title": "Converting Polar to Cartesian",
     "description": "Pilot must convert star positions from polar to Cartesian coordinates to navigate.",
-    "pathToSources": "resources/planeLanding",
+    "pathToSources": "Courses/MathForComputerGraphics/Chapter 1/Block 2/",
     "steps": [
         {
             "speaker": "Assistant",
@@ -155,8 +155,9 @@
             "contentType": "Image",
             "interaction": "Continue",
             "imageData": {
-                "imageName": "polar_to_cartesian.png",
-                "description": "Triangle and formula for converting polar to Cartesian coordinates"
+                "imageName": "polarToCartesian.png",
+                "description": "Triangle and formula for converting polar to Cartesian coordinates. TODO find better image or create a new one",
+                "height": 400
             }
         },
         {
@@ -374,7 +375,7 @@
                     "expression": "sqrt(4 - x^2)",
                     "usage": "UseAsTrajectory",
                     "domainStart": -2,
-                    "domainEnd": 2,
+                    "domainEnd": 1.9,
                     "step": 0.1,
                     "label": "trajectory"
                 }

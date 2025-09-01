@@ -369,17 +369,14 @@ public class StepFlowManager : MonoBehaviour
         }
 
 
-        // TODO implement image instantiation
-        // GameObject imageObject = Instantiate(imagePrefab, messageContainer);
-        // imageObject.GetComponent<Image>().sprite = LoadSpriteFromPath(step.imagePath);
         GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
         currentActivityPanel = activityPanel.transform;
         GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
-        var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
+        var imageComponent = imagePanel.GetComponent<UnityEngine.UI.RawImage>();
         string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources + step.imageData.imageName);
         if (File.Exists(imgPath))
         {
-            SetImage(imageComponent, imgPath);
+            SetImage(imageComponent, imgPath, (float)step.imageData.height);
         }
         else
         {
@@ -389,7 +386,7 @@ public class StepFlowManager : MonoBehaviour
 
     }
 
-    void SetImage(RawImage imageComponent, string imgPath)
+    void SetImage(RawImage imageComponent, string imgPath, float newHeight = -1f)
     {
         Debug.Log("Image file found: " + imgPath);
         byte[] imgData = File.ReadAllBytes(imgPath);
