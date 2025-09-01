@@ -113,12 +113,6 @@ public class MultipleChoiceManager : MonoBehaviour
         if (answer.isCorrect)
         {
             correctAnswersSelected++;
-            if (clickedButton != null)
-            {
-                clickedButton.GetComponent<Image>().color = Color.green;
-                clickedButton.interactable = false;
-            }
-
 
             Debug.Log("Correct answers selected: " + correctAnswersSelected + " out of " + totalCorrectAnswers);
             if (totalCorrectAnswers == 1)
@@ -126,8 +120,19 @@ public class MultipleChoiceManager : MonoBehaviour
                 foreach (Transform child in answersParent)
                 {
                     var btn = child.GetComponent<Button>();
-                    if (btn != null) btn.interactable = false;
+                    if (btn != null) {
+                        btn.interactable = false;
+                        if (btn.GetComponent<Image>().color == Color.white){
+                            btn.GetComponent<Image>().color = AppColors.Gray;
+                        }
+                    }
                 }
+            }
+
+            if (clickedButton != null) // NOTE: this has to be set last
+            {
+                clickedButton.GetComponent<Image>().color = AppColors.Green;
+                clickedButton.interactable = false;
             }
 
             onAnsweredCallback?.Invoke(true, answer.feedback);
@@ -137,7 +142,7 @@ public class MultipleChoiceManager : MonoBehaviour
             if (clickedButton != null)
             {
                 clickedButton.interactable = false;
-                clickedButton.GetComponent<Image>().color = Color.red;
+                clickedButton.GetComponent<Image>().color = AppColors.Red;
             }
             if (invokeOnAnyAnswer)
             {

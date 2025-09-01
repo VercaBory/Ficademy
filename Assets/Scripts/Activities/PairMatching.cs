@@ -60,14 +60,13 @@ public class PairMatching : MonoBehaviour
 
     private void OnButtonClick(MatchItem clicked)
     {
-        if (clicked.isMatched) return;
 
         bool isLeft = leftButtons.Contains(clicked);
 
         // First selection — accept anything
         if (selected == null)
         {
-            Highlight(clicked, Color.yellow);
+            Highlight(clicked, AppColors.Yellow);
             selected = clicked;
             selectingLeft = !isLeft; // flip to opposite side
             return;
@@ -78,7 +77,7 @@ public class PairMatching : MonoBehaviour
         {
             Debug.Log("Must select from opposite column!");
             Highlight(selected, Color.white);
-            Highlight(clicked, Color.yellow);
+            Highlight(clicked, AppColors.Yellow);
             selected = clicked;
             selectingLeft = !isLeft;
             return;
@@ -89,13 +88,6 @@ public class PairMatching : MonoBehaviour
         {
 
             StartCoroutine(ShowMatchFeedback(clicked, selected));
-
-            clicked.isMatched = true;
-            selected.isMatched = true;
-
-            // Mark as matched (disable buttons & gray them out)
-            SetMatched(clicked);
-            SetMatched(selected);
 
             matches++;
             if (matches == leftButtons.Count)
@@ -108,7 +100,7 @@ public class PairMatching : MonoBehaviour
         {
             StartCoroutine(ShowMismatchFeedback(clicked, selected));
         }
-
+           
         // Reset
         selected = null;
     }
@@ -120,30 +112,29 @@ public class PairMatching : MonoBehaviour
             image.color = color;
     }
 
-    private void SetMatched(MatchItem item)
+
+    private IEnumerator ShowMatchFeedback(MatchItem clicked, MatchItem selected)
     {
-        item.button.interactable = false;
-        //Highlight(item, Color.white);
-        item.isMatched = true;
-    }
+        Highlight(clicked, AppColors.Green);
+        Highlight(selected, AppColors.Green);
 
-    private IEnumerator ShowMatchFeedback(MatchItem a, MatchItem b)
-    {
-        Highlight(a, Color.green);
-        Highlight(b, Color.green);
+        yield return new WaitForSeconds(0.5f);
 
-        yield return new WaitForSeconds(0.3f);
+        clicked.button.interactable = false;
+        selected.button.interactable = false;
 
-        Highlight(a, Color.white);
-        Highlight(b, Color.white);
+        yield return new WaitForSeconds(0.1f);
+
+        Highlight(clicked, AppColors.Gray);
+        Highlight(selected, AppColors.Gray);
     }
 
     private IEnumerator ShowMismatchFeedback(MatchItem a, MatchItem b)
     {
-        Highlight(a, Color.red);
-        Highlight(b, Color.red);
+        Highlight(a, AppColors.Red);
+        Highlight(b, AppColors.Red);
 
-        yield return new WaitForSeconds(0.3f);
+        yield return new WaitForSeconds(0.5f);
 
         Highlight(a, Color.white);
         Highlight(b, Color.white);
@@ -162,7 +153,6 @@ public class PairMatching : MonoBehaviour
     {
         public Button button;
         public string id;
-        public bool isMatched = false;
         public bool isLeft;
     }
 }

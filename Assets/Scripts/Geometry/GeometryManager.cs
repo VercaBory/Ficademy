@@ -294,7 +294,11 @@ public class GeometryManager : MonoBehaviour
         float x = startPosition.x;
         // TODO use trajectoryData.steps // make it same as FunctionPlotter
         float step = Math.Abs(startPosition.x - trajectoryData.domainStart) / 50f; // Adjust step size for speed
-        float delay = 0.05f;
+        float delay = 0.005f;
+        // TODO adjust the step and delay so that the whole animation takes about 2 seconds
+
+        
+        // TODO na kruhu je hodne videt jak se meni rychlost raketky, protoze pro stejny krok na x, muzou byt body velmi rezdilne vzdalene
         Vector3 previousPos = startPosition;
 
         while (x <= trajectoryData.domainEnd)

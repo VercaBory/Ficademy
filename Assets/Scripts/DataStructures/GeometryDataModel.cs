@@ -116,7 +116,7 @@ public class LineData
     public List<float> pointA;
     public List<float> pointB;
     public bool dashed = false;
-    public Color color = Color.blue;
+    public Color color = AppColors.Blue;
     public int thickness = 4;
 }
 

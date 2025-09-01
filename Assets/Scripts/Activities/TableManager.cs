@@ -12,7 +12,7 @@ public class TableManager : MonoBehaviour
     public GameObject tablePanelPrefab;
 
     [Header("Settings")]
-    public Color highlightColor = Color.yellow;
+    private Color highlightColor = AppColors.Yellow;
 
     // Private variables
     private GameObject tablePanel;
