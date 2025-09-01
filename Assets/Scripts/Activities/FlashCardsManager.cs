@@ -102,11 +102,11 @@ public class FlashCardsManager : MonoBehaviour
             nextCardFrontTextUI.text = currentDeck[1].frontText;
         }
 
-
         frontTextUI.gameObject.SetActive(true);
         backTextUI.gameObject.SetActive(false);
         isFront = true;
-        //}
+        flipButton.SetActive(true);
+        backButtonsGroup.SetActive(false);
     }
 
     public void FlipCard()
