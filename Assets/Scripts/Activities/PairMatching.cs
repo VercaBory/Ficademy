@@ -87,6 +87,9 @@ public class PairMatching : MonoBehaviour
         // Check for match
         if (clicked.id == selected.id)
         {
+
+            StartCoroutine(ShowMatchFeedback(clicked, selected));
+
             clicked.isMatched = true;
             selected.isMatched = true;
 
@@ -120,8 +123,19 @@ public class PairMatching : MonoBehaviour
     private void SetMatched(MatchItem item)
     {
         item.button.interactable = false;
-        Highlight(item, Color.white);
+        //Highlight(item, Color.white);
         item.isMatched = true;
+    }
+
+    private IEnumerator ShowMatchFeedback(MatchItem a, MatchItem b)
+    {
+        Highlight(a, Color.green);
+        Highlight(b, Color.green);
+
+        yield return new WaitForSeconds(0.3f);
+
+        Highlight(a, Color.white);
+        Highlight(b, Color.white);
     }
 
     private IEnumerator ShowMismatchFeedback(MatchItem a, MatchItem b)
