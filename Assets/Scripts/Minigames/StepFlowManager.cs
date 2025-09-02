@@ -388,29 +388,40 @@ public class StepFlowManager : MonoBehaviour
 
     void SetImage(RawImage imageComponent, string imgPath, float newHeight = -1f)
     {
-        Debug.Log("Image file found: " + imgPath);
-        byte[] imgData = File.ReadAllBytes(imgPath);
-        Texture2D tex = new Texture2D(2, 2);
-        tex.LoadImage(imgData);
-        imageComponent.texture = tex;
-
-        // Maintain aspect ratio and prevent upscaling
+        // Get max size from the image place holder
         RectTransform rt = imageComponent.GetComponent<RectTransform>();
-        float aspect = (float)tex.width / tex.height;
         float maxHeight = rt.rect.height;
         float maxWidth = rt.rect.width;
 
+        // Load image
+        Debug.Log("Image file found: " + imgPath);
+        byte[] imgData = File.ReadAllBytes(imgPath);
+        Texture2D tex = new Texture2D(2, 2); // Create texture for the image
+        tex.LoadImage(imgData);
+        imageComponent.texture = tex;
+
+        // Compute aspect ratio
+        float aspect = (float)tex.width / tex.height;
+
+        // Set initial display size to original image size
         float displayWidth = tex.width;
         float displayHeight = tex.height;
 
-        // Only shrink if image is larger than the display area
-        if (tex.width > maxWidth || tex.height > maxHeight)
+        // Set height to newHeight and adjust width to maintain aspect ratio
+        if (newHeight != -1f)
         {
-            float widthRatio = maxWidth / tex.width;
-            float heightRatio = maxHeight / tex.height;
+            displayHeight = newHeight;
+            displayWidth = newHeight * aspect;
+        }
+
+        // Only shrink if image is larger than the display area
+        if (displayWidth > maxWidth || displayHeight > maxHeight)
+        {
+            float widthRatio = maxWidth / displayWidth;
+            float heightRatio = maxHeight / displayHeight;
             float scale = Mathf.Min(widthRatio, heightRatio);
-            displayWidth = tex.width * scale;
-            displayHeight = tex.height * scale;
+            displayWidth = displayWidth * scale;
+            displayHeight = displayHeight * scale;
         }
 
         Debug.Log($"Setting image size: {displayWidth}x{displayHeight}");
@@ -418,7 +429,7 @@ public class StepFlowManager : MonoBehaviour
         rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, displayWidth);
         rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, displayHeight);
 
-        // TODO Set heigh of the parent panel to match the image height
+        // Set height of the parent panel to match the image height
         RectTransform parentRect = currentActivityPanel.GetComponent<RectTransform>();
         if (parentRect != null)
         {
