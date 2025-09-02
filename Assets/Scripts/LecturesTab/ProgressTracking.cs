@@ -79,7 +79,10 @@ public static class ProgressTracking
 
     public static void UpdateCard(ExerciseProgress progress, GameObject lessonCard)
     {
-        if (lessonCard == null) return;
+        if (lessonCard == null) {
+            Debug.LogWarning("Lesson Card is null!");
+            return;
+        }
 
         // Update status bar
         float width = lessonCard.transform.Find("ProgressBarFull").gameObject.GetComponent<RectTransform>().sizeDelta.x;

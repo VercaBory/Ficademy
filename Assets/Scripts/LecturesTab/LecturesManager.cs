@@ -16,8 +16,7 @@ public class LecturesManager : MonoBehaviour
     public GameObject backButton;
 
     private CourseIndex currentCourse;
-    private Dictionary<string, CourseProgress> courseProgress = new Dictionary<string, CourseProgress>();
-    //private CourseProgress courseProgress; // TODO only for current course
+    private CourseProgress courseProgress;
 
     // TODO zkontrolovat, ze se vsude updatuje currentCourse
     void Start()
@@ -94,13 +93,17 @@ public class LecturesManager : MonoBehaviour
 
     void LoadCourse(CourseIndex course)
     {
+        // Load progress from disk for the current course
+        courseProgress = ProgressTracking.LoadProgress(course.id);
 
+        // Clear UI
         foreach (Transform child in courseParent.transform)
         {
             Destroy(child.gameObject);
         }
         backButton.SetActive(false);
 
+        // Create course list
         GameObject courseList = Instantiate(courseGridPrefab, courseParent);
 
         foreach (var chapterFolder in course.chapters)
@@ -132,12 +135,12 @@ public class LecturesManager : MonoBehaviour
             chapterCard.transform.Find("Description").GetComponent<TMP_Text>().text = chapter.description;
 
             // Progress Tracking
-            if (courseProgress.ContainsKey(course.id) &&
-                        courseProgress[course.id].chaptersProgress != null &&
-                        courseProgress[course.id].chaptersProgress.ContainsKey(chapter.id))
+            if (courseProgress != null &&
+                        courseProgress.chaptersProgress != null &&
+                        courseProgress.chaptersProgress.ContainsKey(chapter.id))
             {
-                ChapterProgress progress = courseProgress[course.id].chaptersProgress[chapter.id];
-                ProgressTracking.UpdateCard(progress, chapterCard);
+                ChapterProgress chapterProgress = courseProgress.chaptersProgress[chapter.id];
+                ProgressTracking.UpdateCard(chapterProgress, chapterCard);
             }
             else
             {
@@ -150,8 +153,9 @@ public class LecturesManager : MonoBehaviour
     // TODO clean this function, it is too long
     void ShowLectures(ChapterIndex chapter)
     {
-        // TODO pass course or use currentCourse?
         currentCourse = CourseManager.Instance.GetActiveCourse();
+        // Load progress from disk for the current course
+        courseProgress = ProgressTracking.LoadProgress(currentCourse.id);
 
         Debug.Log("ShowLectures");
         foreach (Transform child in courseParent)
@@ -219,13 +223,13 @@ public class LecturesManager : MonoBehaviour
                 lessonCard.transform.Find("Description").GetComponent<TMP_Text>().text = lecture.description;
 
                 // Progress Tracking
-                if (courseProgress.ContainsKey(currentCourse.id) &&
-                    courseProgress[currentCourse.id].chaptersProgress != null &&
-                    courseProgress[currentCourse.id].chaptersProgress.ContainsKey(chapter.id) &&
-                    courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress != null &&
-                    courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress.ContainsKey(lecture.id))
+                if (courseProgress != null &&
+                    courseProgress.chaptersProgress != null &&
+                    courseProgress.chaptersProgress.ContainsKey(chapter.id) &&
+                    courseProgress.chaptersProgress[chapter.id].lessonsProgress != null &&
+                    courseProgress.chaptersProgress[chapter.id].lessonsProgress.ContainsKey(lecture.id))
                 {
-                    ExerciseProgress progress = courseProgress[currentCourse.id].chaptersProgress[chapter.id].lessonsProgress[lecture.id];
+                    ExerciseProgress progress = courseProgress.chaptersProgress[chapter.id].lessonsProgress[lecture.id];
                     ProgressTracking.UpdateCard(progress, lessonCard);
                 }
                 else
@@ -248,26 +252,26 @@ public class LecturesManager : MonoBehaviour
         }
 
         // Ensure course progress exists
-        if (!courseProgress.ContainsKey(currentCourse.id) || courseProgress[currentCourse.id] == null)
+        if (courseProgress == null)
         {
-            courseProgress[currentCourse.id] = new CourseProgress { courseId = currentCourse.id };
+            courseProgress = new CourseProgress { courseId = currentCourse.id };
         }
 
         // Ensure chapter progress exists
-        if (courseProgress[currentCourse.id].chaptersProgress == null)
+        if (courseProgress.chaptersProgress == null)
         {
-            courseProgress[currentCourse.id].chaptersProgress = new Dictionary<string, ChapterProgress>();
+            courseProgress.chaptersProgress = new Dictionary<string, ChapterProgress>();
         }
-        if (!courseProgress[currentCourse.id].chaptersProgress.ContainsKey(chapter.id))
+        if (!courseProgress.chaptersProgress.ContainsKey(chapter.id))
         {
-            courseProgress[currentCourse.id].chaptersProgress[chapter.id] = new ChapterProgress();
+            courseProgress.chaptersProgress[chapter.id] = new ChapterProgress();
         }
 
         // Set totalLessons
-        courseProgress[currentCourse.id].chaptersProgress[chapter.id].totalLessons = totalLessons;
+        courseProgress.chaptersProgress[chapter.id].totalLessons = totalLessons;
 
         // Save Progress
-        ProgressTracking.SaveProgress(courseProgress[currentCourse.id]);
+        ProgressTracking.SaveProgress(courseProgress);
     }
 
     void OnActiveCourseChanged(string courseId)
