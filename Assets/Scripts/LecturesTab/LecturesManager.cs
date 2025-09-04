@@ -116,9 +116,9 @@ public class LecturesManager : MonoBehaviour
             ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(json);
 
             // If a new ID was generated, persist it, otherwise generate a new id
-            string oldId = chapter.id;
+            string oldChapterId = chapter.id;
             chapter.EnsureId();
-            if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(chapter.id))
+            if (string.IsNullOrEmpty(oldChapterId) && !string.IsNullOrEmpty(chapter.id))
             {
                 string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
                 File.WriteAllText(chapterIndexPath, updatedJson);
@@ -181,10 +181,10 @@ public class LecturesManager : MonoBehaviour
             BlockIndex block = JsonConvert.DeserializeObject<BlockIndex>(json);
 
             // If a new ID was generated, persist it, otherwise generate a new id
-            string oldId = block.id;
+            string oldBlockID = block.id;
             block.EnsureId();
             bool needsUpdate = false;
-            if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(block.id))
+            if (string.IsNullOrEmpty(oldBlockID) && !string.IsNullOrEmpty(block.id))
             {
                 needsUpdate = true;
                 // string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented);
@@ -202,9 +202,9 @@ public class LecturesManager : MonoBehaviour
             foreach (var lecture in block.lectures)
             {
                 // If a new ID was generated, persist it, otherwise generate a new id
-                string oldid = lecture.id;
+                string oldLectureID = lecture.id;
                 lecture.EnsureId();
-                if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(lecture.id))
+                if (string.IsNullOrEmpty(oldLectureID) && !string.IsNullOrEmpty(lecture.id))
                 {
                     needsUpdate = true;
                 }
