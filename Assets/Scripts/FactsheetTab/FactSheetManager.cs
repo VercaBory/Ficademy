@@ -4,6 +4,7 @@ using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Newtonsoft.Json;
 
 public class FactSheetManager : MonoBehaviour
 {
@@ -38,7 +39,7 @@ public class FactSheetManager : MonoBehaviour
         return Path.Combine(Application.streamingAssetsPath, factsheetRootPath, $"{courseId}_factsheet.json");
     }
 
-    public void SaveFact(string text1, string text2, bool isFormal)
+    public void SaveFact(string text1, string text2, Speaker speaker)
     {
         string path = GetFactsheetPath();
         FactSheet factSheet;
@@ -47,8 +48,9 @@ public class FactSheetManager : MonoBehaviour
         {
             string json = File.ReadAllText(path);
             factSheet = JsonUtility.FromJson<FactSheet>(json);
-            if (factSheet.facts == null)
+            if (factSheet.facts == null){
                 factSheet.facts = new List<FactEntry>();
+            }
         }
         else
         {
@@ -62,12 +64,13 @@ public class FactSheetManager : MonoBehaviour
             text1 = text1,
             text2 = text2,
             createdAt = DateTime.UtcNow.ToString("o"),
-            speaker = isFormal ? Speaker.Teacher : Speaker.Assistant
+            speaker = speaker,
+            lectureOrigin = LectureSessionManager.GetCurrentLectureData()
         };
-
+        
         factSheet.facts.Add(newFact);
-        string newJson = JsonUtility.ToJson(factSheet, true);
-        File.WriteAllText(path, newJson);
+        string updatedJson = JsonConvert.SerializeObject(factSheet, Formatting.Indented);
+        File.WriteAllText(path, updatedJson);
     }
 
     private void DisplayFacts()

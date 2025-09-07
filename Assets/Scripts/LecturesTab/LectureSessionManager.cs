@@ -10,21 +10,20 @@ using Unity.VisualScripting;
 public static class LectureSessionManager
 {
     public static string jsonToLoad;
-
-    private static string courseID;
-    private static string chapterID;
-    private static string blockID;
-    private static string lectureID;
+    public static LectureMetaData currentLectureData = null;
     private static bool isLecture = true; // states whether it is a lecture or practice
 
-    public static void SetLectureContext(string course, string chapter, string block, string lecture, bool isLecture)
+    public static void SetLectureContext(LectureMetaData lecture, bool isLecture)
     {
-        courseID = course;
-        chapterID = chapter;
-        blockID = block;
-        lectureID = lecture;
+        currentLectureData = lecture;
         LectureSessionManager.isLecture = isLecture;
-        Debug.Log("Lecture context:" + ", " + course + ", " + chapter + ", " + block + ", " + lecture);
+        Debug.Log($"Lecture context set: {currentLectureData.name} of type {currentLectureData.lectureType}, isLecture: {isLecture}, "+
+            $"IDs - Course: {currentLectureData.CourseID}, Chapter: {currentLectureData.ChapterID}, Block: {currentLectureData.BlockID}, Lecture: {currentLectureData.id}");
+    }
+
+    public static LectureMetaData GetCurrentLectureData()
+    {
+        return currentLectureData;
     }
 
     public static void StartExercise(LectureMetaData lecture, string fullJsonPath, bool isLecture = true)
@@ -34,7 +33,7 @@ public static class LectureSessionManager
         // Save the file to load
         LectureSessionManager.jsonToLoad = fullJsonPath;
         // Set context
-        SetLectureContext(lecture.CourseID, lecture.ChapterID, lecture.BlockID, lecture.id, isLecture);
+        SetLectureContext(lecture, isLecture);
 
         // Load scene based on type
         switch (lecture.lectureType)
@@ -73,21 +72,24 @@ public static class LectureSessionManager
 
     public static void MarkCompleted()
     {
-        if (courseID == null || chapterID == null || blockID == null || lectureID == null)
+        if (currentLectureData.CourseID == null || 
+            currentLectureData.ChapterID == null || 
+            currentLectureData.BlockID == null || 
+            currentLectureData.id == null)
         {
             Debug.LogWarning("Uncomplete info about lesson identidication. Lesson cannot marked as completed.");
         }
         Debug.Log("Marking Lesson as Completed");
         // Load progress
-        var progress = ProgressTracking.LoadProgress(courseID);
+        var progress = ProgressTracking.LoadProgress(currentLectureData.CourseID);
 
         // Ensure chapter exists
-        if (progress == null || !progress.chaptersProgress.ContainsKey(chapterID))
+        if (progress == null || !progress.chaptersProgress.ContainsKey(currentLectureData.ChapterID))
         {
-            progress.chaptersProgress[chapterID] = new ChapterProgress();
+            progress.chaptersProgress[currentLectureData.ChapterID] = new ChapterProgress();
         }
 
-        ChapterProgress chapterProgress = progress.chaptersProgress[chapterID];
+        ChapterProgress chapterProgress = progress.chaptersProgress[currentLectureData.ChapterID];
 
         ExerciseProgress exerciceProgress;
         if (isLecture)
@@ -95,24 +97,24 @@ public static class LectureSessionManager
             // Ensure lesson exists
             if (chapterProgress == null ||
                 chapterProgress.lessonsProgress == null ||
-                !chapterProgress.lessonsProgress.ContainsKey(lectureID))
+                !chapterProgress.lessonsProgress.ContainsKey(currentLectureData.id))
             {
-                chapterProgress.lessonsProgress[lectureID] = new ExerciseProgress();
+                chapterProgress.lessonsProgress[currentLectureData.id] = new ExerciseProgress();
             }
 
-            exerciceProgress = chapterProgress.lessonsProgress[lectureID];
+            exerciceProgress = chapterProgress.lessonsProgress[currentLectureData.id];
         }
         else
         {
             // Ensure practice exists
             if (chapterProgress == null ||
                 chapterProgress.practiceProgress == null ||
-                !chapterProgress.practiceProgress.ContainsKey(lectureID))
+                !chapterProgress.practiceProgress.ContainsKey(currentLectureData.id))
             {
-                chapterProgress.practiceProgress[lectureID] = new ExerciseProgress();
+                chapterProgress.practiceProgress[currentLectureData.id] = new ExerciseProgress();
             }
 
-            exerciceProgress = chapterProgress.practiceProgress[lectureID];
+            exerciceProgress = chapterProgress.practiceProgress[currentLectureData.id];
         }
 
         if (exerciceProgress == null)

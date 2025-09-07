@@ -7,6 +7,12 @@
             "message": "Now let’s take a look if we can find the right equation for this line:",
             "interaction": "Continue",
             "contentType": "Geometry",
+            "saveFact": true,
+            "factData": {
+                "text1": "Line equation",
+                "text2": "Ax + By + C = 0",
+                "speaker": "Teacher"
+            },
             "geometry": {
                 "isNewScene": true,
                 "properties": {
@@ -133,7 +139,7 @@
             "message": "Just testing",
             "interaction": "MultipleChoice",
             "contentType": "Geometry",
-            "factType": "Formal",
+            "saveFact": true,
             "geometry": {
                 "isNewScene": false,
                 "geometryObjects": {
@@ -175,7 +181,7 @@
             "message": "Just testing",
             "interaction": "Continue",
             "contentType": "Geometry",
-            "factType": "Formal",
+            "saveFact": true,
             "geometry": {
                 "isNewScene": true,
                 "properties": {
@@ -223,7 +229,7 @@
             "interaction": "Continue",
             "contentType": "Latex",
             "latexDef": "\\sqrt{\\frac{a}{b}+x^2 + 6x + 7} = \\sum_0^6 x_i",
-            "factType": "Informal"
+            "saveFact": true
         }
     ]
 }

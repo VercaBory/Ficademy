@@ -218,8 +218,7 @@ public class StepFlowManager : MonoBehaviour
 
     void HandleContinueInteraction(Step step)
     {
-        bool showFactButton = step.factType != FactType.NotToSave;
-        NavigationPanelUtility.SetupPanel(navigationPanel, true, showFactButton, () =>
+        NavigationPanelUtility.SetupPanel(navigationPanel, true, step.saveFact, () =>
         {
             awaitingResponse = false;
             ScrollToBottomSmooth();
@@ -233,11 +232,10 @@ public class StepFlowManager : MonoBehaviour
         }
 
         GameObject panel = InstantiateAnswerPanel(step);
-        bool showFactButton = step.factType != FactType.NotToSave;
 
         multipleChoiceManager.Setup(
             step.multipleChoice,
-            (isCorrect, feedbackText) => HandleAnswerFeedback(isCorrect, feedbackText, showFactButton),
+            (isCorrect, feedbackText) => HandleAnswerFeedback(isCorrect, feedbackText, step.saveFact),
             true, // invoke on any answer to show feedback
             false, // terminate after any answer - false to allow continuing with multiple correct answers
             panel.transform
@@ -604,27 +602,32 @@ public class StepFlowManager : MonoBehaviour
     {
         Debug.Log("Saving fact for step: " + currentStep);
         var step = steps[currentStep];
-        if (step.factType == FactType.NotToSave)
+        if (!step.saveFact)
         {
             return; // No fact to save
         }
 
-        bool isFormal = step.factType == FactType.Formal;
+        if(step.factData != null && step.factData.text1 != "")
+        {
+            factSheetManager.SaveFact(step.factData.text1, step.factData.text2, step.factData.speaker);
+            return;
+        }
+
 
         switch (step.interaction)
         {
             case Interaction.Continue:
-                factSheetManager.SaveFact(step.message, "", isFormal);
+                factSheetManager.SaveFact(step.message, "",  step.factData.speaker);
                 break;
 
             case Interaction.MultipleChoice:
                 Debug.Log("Saving fact for multiple choice interaction");
                 string correctAnswer = multipleChoiceManager.GetCorrectAnswerText();
-                factSheetManager.SaveFact(step.message, correctAnswer, isFormal);
+                factSheetManager.SaveFact(step.message, correctAnswer,  step.factData.speaker);
                 break;
 
             default:
-                factSheetManager.SaveFact(step.message, "", isFormal);
+                factSheetManager.SaveFact(step.message, "",  step.factData.speaker);
                 break;
         }
     }

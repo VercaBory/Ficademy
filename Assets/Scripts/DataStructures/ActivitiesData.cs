@@ -116,11 +116,4 @@ public enum Speaker
     Assistant
 }
 
-[System.Serializable]
-public enum FactType
-{
-    NotToSave,
-    Formal,
-    Informal
-}
 
