@@ -15,7 +15,11 @@ public class FactEntry
     public string text2 = ""; // e.g. a^2 + b^2 = c^2 // NOTE: can be empty
     public string createdAt; // ISO timestamp
     public Speaker speaker = Speaker.Teacher;
-    public LectureMetaData lectureOrigin; // Metadata about the lecture where this fact was created
+
+    // TODO refactor following, when LecturesManager is finished
+    //public LectureMetaData lectureOrigin; // Metadata about the lecture where this fact was created 
+    public string chapterName = "";
+    public string lessonName = "";
 
     // Nice to have:
     // public List<string> tags; // e.g. ["math", "geometry"]

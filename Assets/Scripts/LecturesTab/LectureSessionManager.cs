@@ -12,13 +12,14 @@ public static class LectureSessionManager
     public static string jsonToLoad;
     public static LectureMetaData currentLectureData = null;
     private static bool isLecture = true; // states whether it is a lecture or practice
+    private static string chapterName = ""; // TODO do this better: get chapter name from chapter ID or make it part of LectureMetaData
 
-    public static void SetLectureContext(LectureMetaData lecture, bool isLecture)
+    public static void SetLectureContext(LectureMetaData lecture, bool isLecture, string chapterName = "")
     {
         currentLectureData = lecture;
         LectureSessionManager.isLecture = isLecture;
-        Debug.Log($"Lecture context set: {currentLectureData.name} of type {currentLectureData.lectureType}, isLecture: {isLecture}, "+
-            $"IDs - Course: {currentLectureData.CourseID}, Chapter: {currentLectureData.ChapterID}, Block: {currentLectureData.BlockID}, Lecture: {currentLectureData.id}");
+        LectureSessionManager.chapterName = chapterName;
+        Debug.Log("Chapter name: " + chapterName);
     }
 
     public static LectureMetaData GetCurrentLectureData()
@@ -26,14 +27,19 @@ public static class LectureSessionManager
         return currentLectureData;
     }
 
-    public static void StartExercise(LectureMetaData lecture, string fullJsonPath, bool isLecture = true)
+    public static string GetCurrentChapterName()
+    {
+        return chapterName;
+    }
+
+    public static void StartExercise(LectureMetaData lecture, string fullJsonPath, bool isLecture = true, string chapterName = "")
     {
         Debug.Log($"Starting lecture: {lecture.name} of type {lecture.lectureType} from {fullJsonPath}");
 
         // Save the file to load
         LectureSessionManager.jsonToLoad = fullJsonPath;
         // Set context
-        SetLectureContext(lecture, isLecture);
+        SetLectureContext(lecture, isLecture, chapterName);
 
         // Load scene based on type
         switch (lecture.lectureType)

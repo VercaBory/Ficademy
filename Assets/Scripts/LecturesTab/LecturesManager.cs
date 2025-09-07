@@ -6,6 +6,8 @@ using System.IO;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
+// TODO add functionality to search infor about chapters and lessons based on their IDs
+
 public class LecturesManager : MonoBehaviour
 {
     public string coursesRootPath = "Courses"; // folder under StreamingAssets
@@ -197,7 +199,7 @@ public class LecturesManager : MonoBehaviour
                 GameObject lessonCard = Instantiate(lessonCardPrefab, courseList.transform);
                 lessonCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = lecture.name;
                 string lectureJsonFullPath = Path.Combine(block.Path, lecture.jsonFileName);
-                lessonCard.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartExercise(lecture, lectureJsonFullPath, isLecture: true));
+                lessonCard.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartExercise(lecture, lectureJsonFullPath, isLecture: true, chapter.name));
                 lessonCard.transform.Find("Description").GetComponent<TMP_Text>().text = lecture.description;
 
                 // Progress Tracking

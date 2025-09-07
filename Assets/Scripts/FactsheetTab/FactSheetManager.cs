@@ -58,6 +58,8 @@ public class FactSheetManager : MonoBehaviour
             factSheet = new FactSheet { facts = new List<FactEntry>() };
         }
 
+        LectureMetaData lectureData = LectureSessionManager.GetCurrentLectureData();
+
         FactEntry newFact = new FactEntry
         {
             id = Guid.NewGuid().ToString(),
@@ -65,7 +67,9 @@ public class FactSheetManager : MonoBehaviour
             text2 = text2,
             createdAt = DateTime.UtcNow.ToString("o"),
             speaker = speaker,
-            lectureOrigin = LectureSessionManager.GetCurrentLectureData()
+            chapterName = LectureSessionManager.GetCurrentChapterName(),
+            lessonName = lectureData != null ? lectureData.name : ""
+            
         };
         
         factSheet.facts.Add(newFact);
@@ -106,18 +110,23 @@ public class FactSheetManager : MonoBehaviour
 
         foreach (var fact in factSheet.facts)
         {
+            GameObject factCard;
             if (fact.speaker == Speaker.Assistant)
             {
-                GameObject go = Instantiate(assistantFactPrefab, factsParent);
-                string text = string.IsNullOrEmpty(fact.text2) ? fact.text1 : $"{fact.text1}: {fact.text2}";
-                go.GetComponentInChildren<TextMeshProUGUI>().text = text;
+                factCard = Instantiate(assistantFactPrefab, factsParent);
             }
             else // Speaker.Teacher
             {
-                GameObject go = Instantiate(teacherFactPrefab, factsParent);
-                string text = string.IsNullOrEmpty(fact.text2) ? fact.text1 : $"{fact.text1}: {fact.text2}";
-                go.GetComponentInChildren<TextMeshProUGUI>().text = text;
+                factCard = Instantiate(teacherFactPrefab, factsParent);
             }
+
+            if (factCard != null){
+                factCard.transform.Find("Text1").GetComponentInChildren<TextMeshProUGUI>().text = fact.text1;
+                factCard.transform.Find("Text2").GetComponentInChildren<TextMeshProUGUI>().text = fact.text2;
+                factCard.transform.Find("Label").GetComponent<TMP_Text>().text = fact.chapterName +  " • " + fact.lessonName;
+
+            }
+                            
         }
     }
 
