@@ -68,17 +68,13 @@ public class CourseManager : MonoBehaviour
             string json = File.ReadAllText(indexPath);
             CourseIndex course = JsonConvert.DeserializeObject<CourseIndex>(json);
 
-            // If a new ID was generated, persist it, otherwise generate a new id
+            // Set ID and path and serialize back
+            // TODO optionally add here if statement to not serialize back if everything is already set
             string oldId = course.id;
             course.EnsureId();
-            if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(course.id))
-            {
-                string updatedJson = JsonConvert.SerializeObject(course, Formatting.Indented);
-                File.WriteAllText(indexPath, updatedJson);
-            }
-
-            // Set course path
             course.Path = courseDir;
+            string updatedJson = JsonConvert.SerializeObject(course, Formatting.Indented);
+            File.WriteAllText(indexPath, updatedJson);
 
             courses[course.id] = course;
 

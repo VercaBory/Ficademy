@@ -76,18 +76,14 @@ public class PracticeManager : MonoBehaviour
 
             ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(File.ReadAllText(chapterIndexPath));
 
-            // If a new ID was generated, persist it, otherwise generate a new id
-            string oldId = chapter.id;
-            chapter.EnsureId();
-            if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(chapter.id))
-            {
-                string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
-                File.WriteAllText(chapterIndexPath, updatedJson);
-            }
-
             // Set private fields
+            chapter.EnsureId();
             chapter.CourseID = course.id;
             chapter.Path = chapterPath;
+
+            // Serialize back
+            string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
+            File.WriteAllText(chapterIndexPath, updatedJson);
 
             // Load Blocks
             LoadBlocks(chapter);
@@ -120,19 +116,15 @@ public class PracticeManager : MonoBehaviour
     {
         foreach (var exercise in block.practice)
         {
-            // Ensure ID
-            string oldId = exercise.id;
-            exercise.EnsureId();
-            if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(exercise.id))
-            {
-                // Optionally persist updated block if needed
-                string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented);
-                File.WriteAllText(Path.Combine(block.Path, "index.json"), updatedJson);
-            }
-
             // Set private fields
+            exercise.EnsureId();
             exercise.CourseID = block.CourseID;
             exercise.ChapterID = block.ChapterID;
+            exercise.BlockID = block.id;
+
+            // Serialize back
+            string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented); // NOTE: here has to be block, not exercise!!
+            File.WriteAllText(Path.Combine(block.Path, "index.json"), updatedJson);
 
             // Create Exercise Card
             GameObject btn = Instantiate(lessonCardPrefab, practiceListParent.transform);

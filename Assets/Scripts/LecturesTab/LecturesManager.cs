@@ -115,18 +115,13 @@ public class LecturesManager : MonoBehaviour
             string json = File.ReadAllText(chapterIndexPath);
             ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(json);
 
-            // If a new ID was generated, persist it, otherwise generate a new id
-            string oldChapterId = chapter.id;
+            // Set private fields and serialize back
+            // TODO optionally add here if statement to not serialize back if everything is already set
             chapter.EnsureId();
-            if (string.IsNullOrEmpty(oldChapterId) && !string.IsNullOrEmpty(chapter.id))
-            {
-                string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
-                File.WriteAllText(chapterIndexPath, updatedJson);
-            }
-
-            // Set private fields
             chapter.CourseID = course.id;
             chapter.Path = chapterPath;
+            string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
+            File.WriteAllText(chapterIndexPath, updatedJson);
 
             // Create Chapter Card
             GameObject chapterCard = Instantiate(lessonCardPrefab, courseList.transform);
@@ -180,18 +175,8 @@ public class LecturesManager : MonoBehaviour
             string json = File.ReadAllText(blockIndexPath);
             BlockIndex block = JsonConvert.DeserializeObject<BlockIndex>(json);
 
-            // If a new ID was generated, persist it, otherwise generate a new id
-            string oldBlockID = block.id;
-            block.EnsureId();
-            bool needsUpdate = false;
-            if (string.IsNullOrEmpty(oldBlockID) && !string.IsNullOrEmpty(block.id))
-            {
-                needsUpdate = true;
-                // string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented);
-                // File.WriteAllText(blockIndexPath, updatedJson);
-            }
-
             // Set private fields
+            block.EnsureId();
             block.CourseID = chapter.CourseID;
             block.ChapterID = chapter.id;
             block.Path = blockPath;
@@ -201,15 +186,8 @@ public class LecturesManager : MonoBehaviour
 
             foreach (var lecture in block.lectures)
             {
-                // If a new ID was generated, persist it, otherwise generate a new id
-                string oldLectureID = lecture.id;
-                lecture.EnsureId();
-                if (string.IsNullOrEmpty(oldLectureID) && !string.IsNullOrEmpty(lecture.id))
-                {
-                    needsUpdate = true;
-                }
-
                 // Set private fields
+                lecture.EnsureId();
                 lecture.CourseID = block.CourseID;
                 lecture.ChapterID = block.ChapterID;
                 lecture.BlockID = block.id;
@@ -244,11 +222,10 @@ public class LecturesManager : MonoBehaviour
                 Instantiate(blockDelimiterPrefab, courseParent);
             }
 
-            if (needsUpdate)
-            {
-                string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented);
-                File.WriteAllText(blockIndexPath, updatedJson);
-            }
+            // Serialize back
+            string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented);
+            File.WriteAllText(blockIndexPath, updatedJson);
+            
         }
 
         // Ensure course progress exists
