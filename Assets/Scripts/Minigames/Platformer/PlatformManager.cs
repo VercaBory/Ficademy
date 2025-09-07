@@ -30,6 +30,8 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
 
     public MultipleChoiceManager multipleChoiceManager;
 
+    public bool shuffleOnWrongAnswer = true; // Controls whether shuffling is enabled
+
     public float correctAnswerDelay = 0.5f;
     public float wrongAnswerDelay = 1.5f;
     private string jsonFileName = "";
@@ -88,6 +90,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
             string json = File.ReadAllText(path);
             PlatformerData jsonData = JsonConvert.DeserializeObject<PlatformerData>(json);
             steps = jsonData.steps;
+            this.shuffleOnWrongAnswer = jsonData.shuffleOnWrongAnswer;
         }
         else
         {
@@ -192,6 +195,31 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         // Fall down animation
         character.FallDown();
         StartCoroutine(RestartWorld());
+
+        // Shuffle already answered questions if enabled
+        if (shuffleOnWrongAnswer && currentQuestionIndex > 0)
+        {
+            // Shuffle steps[0..currentQuestionIndex-1]
+            var rng = new System.Random();
+            var answered = steps.GetRange(0, currentQuestionIndex);
+            int n = answered.Count;
+            for (int i = n - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                var temp = answered[i];
+                answered[i] = answered[j];
+                answered[j] = temp;
+            }
+            // Place the last wrong-answered question as the first
+            var lastWrong = steps[currentQuestionIndex];
+            answered.Remove(lastWrong);
+            answered.Insert(0, lastWrong);
+            // Update steps
+            for (int i = 0; i < answered.Count; i++)
+            {
+                steps[i] = answered[i];
+            }
+        }
 
         // Go to the first question
         currentQuestionIndex = 0;
