@@ -47,10 +47,15 @@
         },
         {
             "speaker": "Teacher",
-            "message": "Before combining sets, always convert them into the SAME coordinate system.",
+            "message": "Before combining sets, always convert them into the same coordinate system.",
             "contentType": "OnlyText",
             "interaction": "Continue",
-            "saveFact": true
+            "saveFact": true,
+            "factData": {
+                "text1": "Never mix coordinate systems",
+                "text2": "Convert sets into the same notation before combining them",
+                "speaker": "Assistant"
+            }
         },
         {
             "speaker": "Teacher",

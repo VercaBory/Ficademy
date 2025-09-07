@@ -15,6 +15,7 @@ public class LecturesManager : MonoBehaviour
     public GameObject lessonCardPrefab;
     public GameObject blockDelimiterPrefab;
     public GameObject courseGridPrefab;
+    public GameObject blockNamePrefab;
     public GameObject backButton;
 
     private CourseIndex currentCourse;
@@ -182,6 +183,10 @@ public class LecturesManager : MonoBehaviour
             block.CourseID = chapter.CourseID;
             block.ChapterID = chapter.id;
             block.Path = blockPath;
+
+            // Create Block Name
+            GameObject blockName = Instantiate(blockNamePrefab, courseParent);
+            blockName.GetComponent<TMP_Text>().text = block.name;
 
             // Create course list
             GameObject courseList = Instantiate(courseGridPrefab, courseParent);
