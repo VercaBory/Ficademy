@@ -137,6 +137,8 @@ public class PracticeManager : MonoBehaviour
             // Create Exercise Card
             GameObject btn = Instantiate(lessonCardPrefab, practiceListParent.transform);
             btn.GetComponentInChildren<TMP_Text>().text = exercise.name;
+            btn.transform.Find("Description").GetComponent<TMP_Text>().text = exercise.description;
+
 
             // Progress Tracking
             // Load or create course progress
