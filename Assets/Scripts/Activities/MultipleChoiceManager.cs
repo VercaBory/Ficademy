@@ -6,7 +6,6 @@ using TMPro;
 public class MultipleChoiceManager : MonoBehaviour
 {
     [Header("Prefabs")]
-    public GameObject teacherMessagePrefab; // Optional: use for scroll views where messages are instantiated
     public GameObject answerButtonPrefab;
 
     [Header("Default UI References")]
@@ -59,6 +58,45 @@ public class MultipleChoiceManager : MonoBehaviour
         totalCorrectAnswers = 0;
         correctAnswersSelected = 0;
 
+        // Check if any answer text is longer than 40 characters
+        int maxLength = 0;
+        bool hasLongAnswer = false;
+        foreach (var answer in multipleChoice.answers)
+        {
+            if (answer.text.Length > maxLength)
+            {
+            maxLength = answer.text.Length;
+            }
+        }
+
+        // Compute new button size if needed
+        int newHeight = 69; // Default height
+        int newWidth = 300; // Default width
+        bool needsResize = maxLength > 40 && answersParent.GetComponent<HorizontalLayoutGroup>() != null;
+        if (needsResize)
+        {
+            hasLongAnswer = true;
+            int answerCount = multipleChoice.answers.Count;
+            float maxTotalWidth = 1450f;
+            float minButtonWidth = 300f;
+            float maxButtonWidth = maxTotalWidth / answerCount;
+            newWidth = Mathf.Clamp(Mathf.RoundToInt(maxButtonWidth), Mathf.RoundToInt(minButtonWidth), Mathf.RoundToInt(maxTotalWidth));
+
+            // Estimate characters per line based on button width and font size
+            int charsPerLine = Mathf.FloorToInt((newWidth / 300f) * 15f);
+            int lines = Mathf.CeilToInt((float)maxLength / charsPerLine);
+            newHeight = Mathf.Max(100, lines * 50); // Minimum height 100
+
+            // Set parent width if needed
+            var parentRect = answersParent.GetComponent<RectTransform>();
+            if (parentRect != null)
+            {
+            //parentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(maxTotalWidth, newWidth * answerCount));
+            parentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, newHeight + 10);
+            }
+        }
+
+
 
         // Instantiate answer buttons
         for (int i = 0; i < multipleChoice.answers.Count; i++)
@@ -69,7 +107,14 @@ public class MultipleChoiceManager : MonoBehaviour
                 totalCorrectAnswers++;
                 correctAnswerText = answer.text; // Store the correct answer text
             }
-            var buttonObj = Instantiate(answerButtonPrefab, answersParent);
+            GameObject buttonObj = Instantiate(answerButtonPrefab, answersParent);
+
+            if(needsResize)
+            {
+                buttonObj.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, newWidth);
+                buttonObj.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, newHeight);
+            }
+
             var btn = buttonObj.GetComponent<Button>();
             var txt = buttonObj.GetComponentInChildren<TextMeshProUGUI>();
             if (txt != null) txt.text = answer.text;

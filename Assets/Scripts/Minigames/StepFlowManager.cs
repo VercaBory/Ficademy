@@ -13,7 +13,6 @@ public class StepFlowManager : MonoBehaviour
     [Header("Prefabs")]
     public GameObject teacherMessagePrefab;
     public GameObject asistentMessagePrefab;
-    public GameObject userMessagePrefab;
     public GameObject answerButtonPrefab;
     public GameObject yesNoButtonsPrefab; // TODO tohle dat eventuelne taky do QuestionManageru
     public GameObject horizontalAnswerPanelPrefab;
