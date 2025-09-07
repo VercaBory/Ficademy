@@ -239,6 +239,7 @@ public class StepFlowManager : MonoBehaviour
             step.multipleChoice,
             (isCorrect, feedbackText) => HandleAnswerFeedback(isCorrect, feedbackText, showFactButton),
             true, // invoke on any answer to show feedback
+            false, // terminate after any answer - false to allow continuing with multiple correct answers
             panel.transform
         );
 

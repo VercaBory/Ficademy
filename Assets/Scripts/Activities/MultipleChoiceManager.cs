@@ -17,6 +17,7 @@ public class MultipleChoiceManager : MonoBehaviour
 
     private Action<bool, string> onAnsweredCallback;
     private bool invokeOnAnyAnswer = false;
+    private bool terminateAfterAnyAnswer = false; // If true, disable all buttons after any answer (for platformer)
     private int totalCorrectAnswers = 0;
     private int correctAnswersSelected = 0;
     private string correctAnswerText = "";
@@ -27,11 +28,13 @@ public class MultipleChoiceManager : MonoBehaviour
         MultipleChoice multipleChoice,
         Action<bool, string> onAnswered,
         bool invokeOnAnyAnswer = false,
+        bool terminateAfterAnyAnswer = false, // For platformer true, becuase any answer ends the question
         //Transform questionParentOverride = null,
         Transform answersParentOverride = null)
     {
         onAnsweredCallback = onAnswered;
         this.invokeOnAnyAnswer = invokeOnAnyAnswer;
+        this.terminateAfterAnyAnswer = terminateAfterAnyAnswer;
 
         // Handle question text ---> TODO asi smazat, kdyz uz jsme vytahli otazku mimo tento manager
         /*TextMeshProUGUI qText = questionParent; // note: could be null
@@ -60,7 +63,6 @@ public class MultipleChoiceManager : MonoBehaviour
 
         // Check if any answer text is longer than 40 characters
         int maxLength = 0;
-        bool hasLongAnswer = false;
         foreach (var answer in multipleChoice.answers)
         {
             if (answer.text.Length > maxLength)
@@ -75,7 +77,6 @@ public class MultipleChoiceManager : MonoBehaviour
         bool needsResize = maxLength > 40 && answersParent.GetComponent<HorizontalLayoutGroup>() != null;
         if (needsResize)
         {
-            hasLongAnswer = true;
             int answerCount = multipleChoice.answers.Count;
             float maxTotalWidth = 1450f;
             float minButtonWidth = 300f;
@@ -159,7 +160,6 @@ public class MultipleChoiceManager : MonoBehaviour
         {
             correctAnswersSelected++;
 
-            Debug.Log("Correct answers selected: " + correctAnswersSelected + " out of " + totalCorrectAnswers);
             if (totalCorrectAnswers == 1)
             {
                 foreach (Transform child in answersParent)
@@ -189,11 +189,28 @@ public class MultipleChoiceManager : MonoBehaviour
                 clickedButton.interactable = false;
                 clickedButton.GetComponent<Image>().color = AppColors.Red;
             }
+
             if (invokeOnAnyAnswer)
             {
                 onAnsweredCallback?.Invoke(false, answer.feedback);
+            } // If not, do NOT call the callback, allow more attempts
+
+            if(terminateAfterAnyAnswer)
+            {
+                // Disable all buttons
+                foreach (Transform child in answersParent)
+                {
+                    var btn = child.GetComponent<Button>();
+                    if (btn != null)
+                    {
+                        btn.interactable = false;
+                        if (btn.GetComponent<Image>().color == Color.white)
+                        {
+                            btn.GetComponent<Image>().color = AppColors.Gray;
+                        }
+                    }
+                }
             }
-            // If not, do NOT call the callback, allow more attempts
         }
     }
 

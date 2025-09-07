@@ -35,6 +35,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
     private string jsonFileName = "";
     private List<PlatformerData.Step> steps = new();
     private int currentQuestionIndex = 0;
+    private Vector3 initialWorldPosition;
 
     // TODO this part I have to reimplement later when I decide how to handle the end of the games
     public GameObject finishScreen;
@@ -51,6 +52,8 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         GeneratePlatforms(steps.Count);
         DisplayCurrentQuestion();
         finishScreen.SetActive(false);
+
+        initialWorldPosition = world.localPosition;
     }
 
     public void GeneratePlatforms(int count)
@@ -117,6 +120,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
                     // TODO show feedback? or maybe set it somewhere where the students can click to see it, like "Explain my mistake button"
                 },
                 true, // invoke on any answer
+                true, // terminate after any answer - true because any answer ends the question (either jumps up or falls down)
                 answersGridPanel.transform
             );
 
@@ -223,7 +227,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         {
             movedPlatformsCount = currentQuestionIndex - maxVisiblePlatforms + 1;
         }
-        Vector3 end = start + Vector3.up * verticalSpacing * movedPlatformsCount;
+        Vector3 end = initialWorldPosition;
 
         float duration = 0.6f;
         // TODO maybe: float duration = wrongAnswerDelay;
