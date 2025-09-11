@@ -17,7 +17,7 @@ public class GeometrySceneData
 
 
 [System.Serializable]
-public class GridProperties // TODO implement all this
+public class GridProperties 
 {
     public bool showGridLines = true;
     public bool showAxes = true;
@@ -106,7 +106,7 @@ public class PointData
     public string label = "";             // Optional label, like "A", "P", etc.
     public bool draggable = false;        // Can the user move this point?
     public bool highlight = false;        // Visually emphasize the point
-    public Color color = new Color(0x00, 0xA3, 0xFF, 0xFF);
+    public Color color = AppColors.Blue;
 }
 
 
@@ -126,7 +126,7 @@ public class CircleData
     public List<float> center;
     public float radius = 1f;
     public bool filled = false;
-    public Color color = new Color32(0xD7, 0xD7, 0x42, 0xCC);
+    public Color color = AppColors.Green;
 }
 
 [System.Serializable]
@@ -145,7 +145,7 @@ public class VectorData
     public bool normalize = false; // show only direction, ignore magnitude
     public string label = ""; // TODO implement this
     public bool showArrowhead = true;
-    public Color color = new Color32(0x8E, 0xCA, 0xE6, 0xFF);
+    public Color color = AppColors.Blue;
     public int thickness = 4;
 }
 
@@ -157,7 +157,7 @@ public class IconData
     //public string color = "white"; // Color of the icon, e.g. "red", "blue"
     public List<float> position; // Position in the grid
     public float rotation = 0f; // Rotation angle in degrees
-    public List<float> scale;
+    public Vector3 scale = new Vector3(0.5f, 0.5f, 1);
 }
 
 [System.Serializable]

@@ -22,7 +22,7 @@ public class GeometryObjectPlotter : MonoBehaviour
             // Create a new GameObject for the label
             GameObject labelObj = new GameObject("PointLabel");
             labelObj.transform.SetParent(point.transform);
-            labelObj.transform.localPosition = new Vector3(0, 0.6f, 0); // Slightly above the point
+            labelObj.transform.localPosition = new Vector3(20, -5, 0); // Slightly offset from the point
             labelObj.transform.localScale = Vector3.one;
 
             // Add TextMeshProUGUI component
@@ -32,7 +32,7 @@ public class GeometryObjectPlotter : MonoBehaviour
             tmp.fontStyle = TMPro.FontStyles.Bold;
             tmp.font = Resources.Load<TMPro.TMP_FontAsset>("Fonts & Materials/Jua SDF");
             tmp.color = color;
-            tmp.alignment = TMPro.TextAlignmentOptions.Center;
+            tmp.alignment = TMPro.TextAlignmentOptions.Left;
 
             // Set pivot to (0,1)
             var rectTransform = labelObj.GetComponent<RectTransform>();
@@ -113,6 +113,7 @@ public class GeometryObjectPlotter : MonoBehaviour
 
 
     // TODO otestovat jestli to funguje na point, line, circle (zbytek nejsou primitiva a musi se o to starat jejich plotteri)
+    // pro point to funguje
     private void SetColor(GameObject gameObject, Color color)
     {
         var figmaImage = gameObject.GetComponentInChildren<UnityFigmaBridge.Runtime.UI.FigmaImage>();

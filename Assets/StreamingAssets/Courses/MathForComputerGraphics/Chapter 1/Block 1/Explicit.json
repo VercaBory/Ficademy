@@ -1,28 +1,96 @@
 {
-    "title": "Explicit Definition of Point Set",
+    "title": "Explicit Representation of Point Set",
     "pathToSources": "Courses/MathForComputerGraphics/Chapter 1/Block 1/",
     "steps": [
         {
             "speaker": "Teacher",
-            "message": "Hey there, let's explore the concept of explicit definition of a set of points.",
+            "message": "Hey there, in this part we’re going to explore how to define a set of points explicitly.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
-            "message": "When we specify a formula or rule that generates each point in a set, we’re giving an explicit definition",
-            "contentType": "OnlyText",
-            "interaction": "Continue"
-        },
-        {
-            "speaker": "Assistant",
-            "message": "Think of a vending machine: you put in a value (like x), and it gives you a result (like y).",
+            "message": "An explicit representation can be as simple as listing the points in the set.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
-            "message": "For example, the explicit definition of a linear function can look like this \n{[x, y] | y = x + 2}.",
+            "message": "For example: { [0,0], [1,2], [2,4], [3,6] }.",
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "gridBounds": {
+                        "minX": -1,
+                        "maxX": 5,
+                        "minY": -1,
+                        "maxY": 7
+                    },
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "pt0",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    0,
+                                    0
+                                ],
+                                "label": "P0"
+                            }
+                        },
+                        {
+                            "id": "pt1",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    1,
+                                    2
+                                ],
+                                "label": "P1"
+                            }
+                        },
+                        {
+                            "id": "pt2",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    2,
+                                    4
+                                ],
+                                "label": "P2"
+                            }
+                        },
+                        {
+                            "id": "pt3",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    3,
+                                    6
+                                ],
+                                "label": "P3"
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Another, more interesting, way is to specify a formula or rule that generates each point in a set.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "Teacher",
+            "message": "For example, the explicit representation of a linear function can look like this \n{[x, y] | y = x + 2}.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
@@ -34,13 +102,23 @@
         },
         {
             "speaker": "Assistant",
-            "message": "This explicit form tells us how to compute y value by putting in x values.",
+            "message": "This explicit equation tells us how to compute y value by putting in x values.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
+            "speaker": "Assistant",
+            "message": "It’s like a juicer: you put in an orange (x), press it, and the machine gives you orange juice (y).",
+            "contentType": "Image",
+            "interaction": "Continue",
+            "imageData": {
+                "imageName": "juicer.png",
+                "height": 400
+            }
+        },
+        {
             "speaker": "Teacher",
-            "message": "Let’s take a look at how explicit definition of a line helps us draw the points step by step.",
+            "message": "Let’s take a look at how the explicit form of a line helps us plot the points step by step.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
@@ -302,27 +380,14 @@
             "interaction": "Continue"
         },
         {
-            "speaker": "Teacher",
-            "message": "Here’s another way to write an explicit definition using set notation:",
-            "contentType": "Latex",
-            "interaction": "Continue",
-            "latexDef": "S = \\{[x, x+2]\\,|\\,x \\in \\mathbb{R}\\}"
-        },
-        {
             "speaker": "Assistant",
-            "message": "This tells us: the set S contains all points of the form \n[x, x+2], for every real number x.",
-            "contentType": "OnlyText",
-            "interaction": "Continue"
-        },
-        {
-            "speaker": "Assistant",
-            "message": "Explicit definitions are like a recipe — you feed it x, and it tells you exactly where the point goes.",
+            "message": "Explicit representations are like a recipe — you feed it x, and it tells you exactly where the point goes.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
-            "message": "Let’s match some explicit definitions to what they describe. (note: x ∈ ℝ)",
+            "message": "Let’s match some explicit representation with the shapes they represent. (note: x ∈ ℝ)",
             "contentType": "OnlyText",
             "interaction": "Pairing",
             "pairs": [
@@ -350,32 +415,32 @@
             "interaction": "Flashcards",
             "flashcards": [
                 {
-                    "frontText": "What is an explicit definition of a set of points?",
-                    "backText": "A rule that tells you exactly how to generate the points, often by expressing one coordinate in terms of the other(s)."
+                    "frontText": "What is an explicit representation of a set of points?",
+                    "backText": "A direct description of the set, e.g. by listing points or giving a formula that directly generates the points."
                 },
                 {
-                    "frontText": "Is this explicit definition? x² + y² = 1",
-                    "backText": "No"
+                    "frontText": "Is this an explicit equation? x² + y² = 1",
+                    "backText": "No, that’s implicit."
                 },
                 {
-                    "frontText": "Is this explicit definition? ‘All points where x is 0, and y ranges from 1 to 5’",
+                    "frontText": "Is this an explicit description? ‘All points where x is 0, and y ranges from 1 to 5’",
                     "backText": "Yes"
                 },
                 {
-                    "frontText": "An explicit rule tells me ___",
+                    "frontText": "An explicit form tells me ...",
                     "backText": "… how to generate each point in the set."
                 },
                 {
-                    "frontText": "Is this explicit form? y = x²",
+                    "frontText": "Is this explicit form? \ny = x²",
                     "backText": "Yes"
                 },
                 {
-                    "frontText": "Is this explicit form? S = {(1,2), (3,4), (5,6)}",
+                    "frontText": "Is this explicit form? \nS = {(1,2), (3,4), (5,6)}",
                     "backText": "Yes"
                 },
                 {
                     "frontText": "How does explicit form differ from implicit?",
-                    "backText": "Explicit says how to calculate points. Implicit tells us a condition the points must satisfy."
+                    "backText": "Explicit: directly generates the points. \nImplicit: gives a condition they must satisfy."
                 }
             ]
         }

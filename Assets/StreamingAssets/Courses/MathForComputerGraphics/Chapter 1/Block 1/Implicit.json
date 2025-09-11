@@ -1,5 +1,5 @@
 {
-    "title": "Implicit Definition of Point Set",
+    "title": "Implicit Representation of Point Set",
     "pathToSources": "Courses/MathForComputerGraphics/Chapter 1/Block 1/",
     "steps": [
         {
@@ -10,43 +10,76 @@
         },
         {
             "speaker": "Teacher",
-            "message": "Sometimes we state a rule that all points must follow — that's called implicit condition.",
+            "message": "One approach is to give a condition that every point must satisfy — for example, that all points must satisfy the equation x + y = 5.",
+            "contentType": "Image",
+            "interaction": "Continue",
+            "imageData": {
+                "imageName": "implicit-line.png",
+                "height": 700
+            }
+        },
+        {
+            "speaker": "Teacher",
+            "message": "That's called an implicit condition, and it gives us an implicit representation of the set.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Assistant",
-            "message": "It’s like saying ‘you are an adult if you're over 18.’",
+            "message": "Think of it like a rule: ‘you are an adult if you’re over 18.’ The rule decides who belongs to the group.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
-            "message": "Or with point set, we can say that all points that satisfy the equation x² + y² = 1 form a circle.",
+            "message": "For instance, the condition x² + y² = 1 describes all points on a circle.",
+            "interaction": "Continue",
+            "contentType": "Geometry",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "showGridLines": false,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "gridBounds": {
+                        "minX": -1,
+                        "maxX": 1,
+                        "minY": -1,
+                        "maxY": 1
+                    }
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "circle1",
+                            "objectType": "Circle",
+                            "circleData": {
+                                "center": [
+                                    0,
+                                    0
+                                ],
+                                "radius": 1
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "Assistant",
+            "message": "So here, the circle is not listed point by point. Instead, the equation itself defines the whole set.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Formally, we can describe this circle as { [x, y] ∈ ℝ² ∣ x² + y² = 1 }.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Assistant",
-            "message": "That is an implicit condition ___TODO____ a circle.",
-            "contentType": "OnlyText",
-            "interaction": "Continue"
-        },
-        {
-            "speaker": "Teacher",
-            "message": "So, if a point [x, y] satisfies the equation x² + y² = 1, it belongs to the circle.",
-            "contentType": "OnlyText",
-            "interaction": "Continue"
-        },
-        {
-            "speaker": "Teacher",
-            "message": "And formally we can write implicit definition of a circle as: {[x, y] | x² + y² = 1} TODO je tam potreba psat z jakeho oboru jsou x a y?",
-            "contentType": "OnlyText",
-            "interaction": "Continue"
-        },
-        {
-            "speaker": "Assistant",
-            "message": "Let's practice with some implicit equations.",
+            "message": "Let's now review some important implicit equations.",
             "contentType": "OnlyText",
             "interaction": "None"
         },
@@ -138,7 +171,7 @@
         },
         {
             "speaker": "Assistant",
-            "message": "We know the implicit equation doesn’t tell us where to start, or how to move — it just says: if [x, y] satisfies this, then it's on the line.",
+            "message": "The equation isn’t a recipe for drawing the line. It’s just a test: does the point satisfy it? Then it belongs.",
             "contentType": "Geometry",
             "interaction": "Continue",
             "geometry": {
@@ -148,7 +181,7 @@
         },
         {
             "speaker": "Assistant",
-            "message": "Does point A = [3, 2] lay on the line x+2y-3=0?",
+            "message": "Does point A = [3, 2] lie on the line defined by x+2y-3=0?",
             "interaction": "MultipleChoice",
             "contentType": "Geometry",
             "geometry": {
@@ -160,7 +193,7 @@
                     {
                         "text": "Yes",
                         "isCorrect": false,
-                        "feedback": "No, because 3 + 2×2 = 7, and 7 ≠ 3."
+                        "feedback": "No, because 3 + 2*2 - 3 ≠ 0."
                     },
                     {
                         "text": "No",
@@ -193,7 +226,7 @@
         },
         {
             "speaker": "Assistant",
-            "message": "Does point B = [5, -1] lay on the line x+2y-3=0?",
+            "message": "Does point B = [5, -1] lie on the line x+2y-3=0?",
             "interaction": "MultipleChoice",
             "contentType": "Geometry",
             "geometry": {
@@ -238,13 +271,13 @@
         },
         {
             "speaker": "Teacher",
-            "message": "And you know what? Equations aren't the only way to define point sets implicitly – inequalities work too!",
+            "message": "And you know what? Equations aren't the only way to decribe point sets implicitly – inequalities or other conditions work too!",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
-            "message": "For example: x² + y² ≤ 4 means all points inside or on the circle with radius 2, so it's a disc.",
+            "message": "For example: x² + y² ≤ 4 represents all points inside or on the circle with radius 2.",
             "interaction": "Continue",
             "contentType": "Geometry",
             "geometry": {
@@ -304,8 +337,7 @@
             "contentType": "Image",
             "interaction": "MultipleChoice",
             "imageData": {
-                "imageName": "implicit-1.png",
-                "isNewScene": false
+                "imageName": "implicit-1.png"
             },
             "multipleChoice": {
                 "answers": [
@@ -331,8 +363,8 @@
             "interaction": "Flashcards",
             "flashcards": [
                 {
-                    "frontText": "What is an implicit form of a point set? TODO TODO",
-                    "backText": "A condition (like an equation or inequality) that all points in the set satisfy"
+                    "frontText": "How are sets of points described implicitly?",
+                    "backText": "By giving a condition that all points in the set satisfy"
                 },
                 {
                     "frontText": "How do you check if a point belongs to a set defined implicitly?",
@@ -340,7 +372,7 @@
                 },
                 {
                     "frontText": "What kind of sets can be described implicitly?",
-                    "backText": "Lines, curves, surfaces — even regions using equations or inequalities."
+                    "backText": "Any geometric shape like lines, curves, surfaces, regions, etc., using equations or inequalities."
                 }
             ]
         }

@@ -4,27 +4,33 @@
     "steps": [
         {
             "speaker": "Teacher",
-            "message": "We already know that explicit definitions let us compute points using formulas like y = x².",
+            "message": "We already know that explicit definitions let us compute points using formulas like y = x² - 5.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
-            "message": "But sometimes, neither x nor y is independent — both depend on a third variable. This is where parametric definitions come in.",
+            "message": "But sometimes, expressing one variable directly in terms of the other is difficult or impossible.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
-            "message": "A parametric definition expresses each coordinate as a function of a third variable — called the parameter.",
+            "message": "For example, the implicit equation of a unit circle x² + y² = 1 would be tricky to rearrange into y = f(x).",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
-            "message": "For example the expression x = cos(t), y = sin(t) describes a circle.",
+            "message": "In such cases, we rather use a parametric definition, where both variables are functions of a third parameter.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Let's see — how could the unit circle be represented parametrically? (note: t ∈ ℝ)",
             "contentType": "Geometry",
-            "interaction": "Continue",
+            "interaction": "MultipleChoice",
             "geometry": {
                 "isNewScene": true,
                 "properties": {
@@ -39,25 +45,129 @@
                     }
                 },
                 "geometryObjects": {
-                    "Add": [
-                        {
-                            "id": "circleParam",
-                            "objectType": "Circle",
-                            "circleData": {
-                                "center": [
-                                    0,
-                                    0
-                                ],
-                                "radius": 1
+                    "Add": []
+                }
+            },
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "x = t, y = 2t + 1",
+                        "isCorrect": false,
+                        "feedback": "That’s the equation of a line, not a circle.",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Remove": [
+                                        {
+                                            "id": "circleParam"
+                                        },
+                                        {
+                                            "id": "parabolaCandidate"
+                                        }
+                                    ],
+                                    "Add": [
+                                        {
+                                            "id": "lineCandidate",
+                                            "objectType": "Line",
+                                            "lineData": {
+                                                "pointA": [
+                                                    -3,
+                                                    -5
+                                                ],
+                                                "pointB": [
+                                                    3,
+                                                    7
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
                             }
                         }
-                    ]
-                }
+                    },
+                    {
+                        "text": "x = t, y = t²",
+                        "isCorrect": false,
+                        "feedback": "That describes a parabola, not the unit circle.",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Remove": [
+                                        {
+                                            "id": "circleParam"
+                                        },
+                                        {
+                                            "id": "lineCandidate"
+                                        }
+                                    ],
+                                    "Add": [
+                                        {
+                                            "id": "parabolaCandidate",
+                                            "objectType": "Function",
+                                            "functionData": {
+                                                "expression": "x^2",
+                                                "usage": "Plot2D",
+                                                "domainStart": -1.5,
+                                                "domainEnd": 1.5,
+                                                "steps": 50,
+                                                "label": "y = x²"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "text": "x = cos(t), y = sin(t)",
+                        "isCorrect": true,
+                        "feedback": "Correct! That’s the parametric form of the unit circle.",
+                        "action": {
+                            "actionType": "Geometric",
+                            "geometricData": {
+                                "isNewScene": false,
+                                "geometryObjects": {
+                                    "Remove": [
+                                        {
+                                            "id": "lineCandidate"
+                                        },
+                                        {
+                                            "id": "parabolaCandidate"
+                                        }
+                                    ],
+                                    "Add": [
+                                        {
+                                            "id": "circleParam",
+                                            "objectType": "Circle",
+                                            "circleData": {
+                                                "center": [
+                                                    0,
+                                                    0
+                                                ],
+                                                "radius": 1
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                ]
             }
         },
         {
             "speaker": "Teacher",
-            "message": "And the parameter t helps us generate points on the circle.",
+            "message": "Very well, so we now know that x = cos(t), y = sin(t), where t ∈ ℝ, is the parametric representation of a unit circle.",
+            "contentType": "Geometry",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "Teacher",
+            "message": "And the parameter t is what helps us generate points on the circle.",
             "contentType": "Geometry",
             "interaction": "Continue",
             "geometry": {
@@ -113,19 +223,27 @@
             }
         },
         {
-            "speaker": "Teacher",
-            "message": "Which of these is a parametric definition?",
+            "speaker": "Assistant",
+            "message": "Now let's practice with some more examples of parametric representations.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "Assistant",
+            "message": "Which of these has a parametric form?",
             "contentType": "OnlyText",
             "interaction": "MultipleChoice",
             "multipleChoice": {
                 "answers": [
                     {
                         "text": "y = 2x + 1",
-                        "isCorrect": false
+                        "isCorrect": false,
+                        "feedback": "This is an explicit form."
                     },
                     {
                         "text": "x² + y² = 9",
-                        "isCorrect": false
+                        "isCorrect": false,
+                        "feedback": "This is an implicit form."
                     },
                     {
                         "text": "x = t, y = t²",
@@ -133,27 +251,27 @@
                     },
                     {
                         "text": "y = sin(x)",
-                        "isCorrect": false
+                        "isCorrect": false,
+                        "feedback": "This is an explicit form."
                     }
                 ]
             }
         },
         {
             "speaker": "Teacher",
-            "message": "TODO TODO TODO vyzkouset jiny font, co podporuje vic unicode znaku: {(x = t, y = t²) | t ∈ ℝ}",
+            "message": "Very well, {[x = t, y = t²] | t ∈ ℝ} is indeed a parametric representation of a parabola.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+                {
+            "speaker": "Teacher",
+            "message": "Let’s take a look at how easy it is to generate points with this representation...",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
-            "message": "Let’s generate some points using:",
-            "contentType": "Latex",
-            "interaction": "Continue",
-            "latexDef": "S = \\{[t, t²]\\,|\\,t \\in \\mathbb{R}\\}"
-        },
-        {
-            "speaker": "Teacher",
-            "message": "We’ll fill out the values step by step. First: what is y when t = -2?",
+            "message": "We’ll fill out the values step by step. First: what is the y-coordinate when t = -2?",
             "contentType": "Table",
             "interaction": "MultipleChoice",
             "table": {
@@ -192,7 +310,8 @@
                 "answers": [
                     {
                         "text": "2",
-                        "isCorrect": false
+                        "isCorrect": false,
+                        "feedback": "Think again, the formula is x = t, y = t², so if we plug in t = -2, what do we get?"
                     },
                     {
                         "text": "4",
@@ -201,14 +320,15 @@
                     },
                     {
                         "text": "-4",
-                        "isCorrect": false
+                        "isCorrect": false,
+                        "feedback": "Think again, the formula is x = t, y = t², so if we plug in t = -2, what do we get?"
                     }
                 ]
             }
         },
         {
             "speaker": "Teacher",
-            "message": "Next: what are x and y when t = -1?",
+            "message": "Next: what are both coordinates (x,y) when t = –1?",
             "contentType": "Table",
             "interaction": "MultipleChoice",
             "table": {
@@ -264,7 +384,7 @@
         },
         {
             "speaker": "Teacher",
-            "message": "We’ll fill out the values step by step.",
+            "message": "Finally: what is the x-coordinate when t = 0?",
             "contentType": "Table",
             "interaction": "MultipleChoice",
             "table": {
@@ -390,7 +510,7 @@
         },
         {
             "speaker": "Teacher",
-            "message": "Match the parametric rule with its resulting shape",
+            "message": "What about other famous curves? Match the parametric rule with its resulting shape. (note: t ∈ ℝ)",
             "contentType": "OnlyText",
             "interaction": "Pairing",
             "pairs": [
@@ -417,42 +537,6 @@
             ]
         },
         {
-            "speaker": "Teacher",
-            "message": "Can the parametric form describe motion along a curve?",
-            "contentType": "OnlyText",
-            "interaction": "MultipleChoice",
-            "multipleChoice": {
-                "answers": [
-                    {
-                        "text": "Yes",
-                        "isCorrect": true
-                    },
-                    {
-                        "text": "No",
-                        "isCorrect": false
-                    }
-                ]
-            }
-        },
-        {
-            "speaker": "Teacher",
-            "message": "Can a parametric definition use t values from -∞ to ∞?",
-            "contentType": "OnlyText",
-            "interaction": "MultipleChoice",
-            "multipleChoice": {
-                "answers": [
-                    {
-                        "text": "Yes",
-                        "isCorrect": true
-                    },
-                    {
-                        "text": "No",
-                        "isCorrect": false
-                    }
-                ]
-            }
-        },
-        {
             "speaker": "Assistant",
             "message": "Let’s finish up with a short recap",
             "contentType": "OnlyText",
@@ -463,8 +547,8 @@
                     "backText": "It’s an independent variable (often t) that defines both x and y."
                 },
                 {
-                    "frontText": "True or false: Parametric definitions always produce curves.",
-                    "backText": "False. They can define lines, circles, spirals… even 3D shapes."
+                    "frontText": "True or False: Parametric definitions only exist in 2D.",
+                    "backText": "False. They can be used in 3D and higher dimensions too."
                 }
             ]
         }

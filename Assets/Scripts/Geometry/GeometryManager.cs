@@ -292,8 +292,7 @@ public class GeometryManager : MonoBehaviour
 
         Vector3 startPosition = gridManager.ScreenToPos(obj.GetComponent<RectTransform>().anchoredPosition);
         float x = startPosition.x;
-        // TODO use trajectoryData.steps // make it same as FunctionPlotter
-        float step = Math.Abs(startPosition.x - trajectoryData.domainStart) / 50f; // Adjust step size for speed
+        float step = Math.Abs(startPosition.x - trajectoryData.domainStart) / trajectoryData.steps; // Adjust step size for speed
         float delay = 0.005f;
         // TODO adjust the step and delay so that the whole animation takes about 2 seconds
 

@@ -66,11 +66,6 @@
                                 "position": [
                                     1,
                                     1
-                                ],
-                                "rotation": 0,
-                                "scale": [
-                                    1,
-                                    1
                                 ]
                             }
                         }
@@ -175,11 +170,6 @@
                                 "position": [
                                     1,
                                     1
-                                ],
-                                "rotation": 0,
-                                "scale": [
-                                    1,
-                                    1
                                 ]
                             }
                         },
@@ -192,11 +182,6 @@
                                 "position": [
                                     0.5,
                                     10
-                                ],
-                                "rotation": 0,
-                                "scale": [
-                                    0.8,
-                                    0.8
                                 ]
                             }
                         }
@@ -229,8 +214,114 @@
         {
             "speaker": "Teacher",
             "message": "Perfect! Let’s enter them in the system and land.",
-            "contentType": "OnlyText",
-            "interaction": "Continue"
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": true,
+                "properties": {
+                    "gridBounds": {
+                        "minX": -7,
+                        "maxX": 7,
+                        "minY": -2,
+                        "maxY": 11
+                    },
+                    "showGridLines": true,
+                    "showAxes": true,
+                    "showNumbers": true,
+                    "showZeroLabel": true
+                },
+                "geometryObjects": {
+                    "Add": [
+                        {
+                            "id": "towerA",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    -2,
+                                    -1
+                                ],
+                                "label": "A"
+                            }
+                        },
+                        {
+                            "id": "towerB",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    5,
+                                    1
+                                ],
+                                "label": "B"
+                            }
+                        },
+                        {
+                            "id": "towerC",
+                            "objectType": "Point",
+                            "pointData": {
+                                "position": [
+                                    1,
+                                    5
+                                ],
+                                "label": "C"
+                            }
+                        },
+                        {
+                            "id": "runwayUnknown",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "question",
+                                "tag": "Runway",
+                                "position": [
+                                    0.5,
+                                    10
+                                ]
+                            }
+                        },
+                        {
+                            "id": "plane1",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "airplane",
+                                "tag": "Airplane",
+                                "position": [
+                                    1,
+                                    1
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "speaker": "Teacher",
+            "message": "Success!",
+            "contentType": "Geometry",
+            "interaction": "Continue",
+            "geometry": {
+                "isNewScene": false,
+                "geometryObjects": {
+                    "Remove": [
+                        {
+                            "id": "plane1"
+                        }
+                    ],
+                    "Add": [
+                        {
+                            "id": "plane2",
+                            "objectType": "Icon",
+                            "iconData": {
+                                "iconName": "airplane",
+                                "tag": "Airplane",
+                                "position": [
+                                    0.5,
+                                    10
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
         }
     ]
 }
