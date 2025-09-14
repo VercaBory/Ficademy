@@ -32,7 +32,7 @@ public class Flashcard
 {
     public string frontText;
     public string backText;
-    public FlashcardStatus status = FlashcardStatus.New;
+    // TODO implement this: public FlashcardStatus status = FlashcardStatus.New;
 }
 
 [System.Serializable]
@@ -108,6 +108,7 @@ public enum ActionType
     // TODO:
     // Animation,        // Fade, slide, winning confetti, etc.
     // Reset,            // Reset to previous state
+    // TODO image
 }
 
 public enum Speaker

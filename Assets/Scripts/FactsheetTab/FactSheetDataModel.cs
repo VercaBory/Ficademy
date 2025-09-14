@@ -19,6 +19,7 @@ public class FactEntry
     // TODO refactor following, when LecturesManager is finished
     //public LectureMetaData lectureOrigin; // Metadata about the lecture where this fact was created 
     public string chapterName = "";
+    public string blockName = "";
     public string lessonName = "";
 
     // Nice to have:

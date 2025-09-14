@@ -68,6 +68,7 @@ public class FactSheetManager : MonoBehaviour
             createdAt = DateTime.UtcNow.ToString("o"),
             speaker = speaker,
             chapterName = LectureSessionManager.GetCurrentChapterName(),
+            blockName = LectureSessionManager.GetCurrentBlockName(),
             lessonName = lectureData != null ? lectureData.name : ""
             
         };
@@ -123,7 +124,7 @@ public class FactSheetManager : MonoBehaviour
             if (factCard != null){
                 factCard.transform.Find("Text1").GetComponentInChildren<TextMeshProUGUI>().text = fact.text1;
                 factCard.transform.Find("Text2").GetComponentInChildren<TextMeshProUGUI>().text = fact.text2;
-                factCard.transform.Find("Label").GetComponent<TMP_Text>().text = fact.chapterName +  " • " + fact.lessonName;
+                factCard.transform.Find("Label").GetComponent<TMP_Text>().text = fact.blockName +  " • " + fact.lessonName;
 
             }
                             

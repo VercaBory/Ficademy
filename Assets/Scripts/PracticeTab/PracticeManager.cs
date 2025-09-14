@@ -191,7 +191,7 @@ public class PracticeManager : MonoBehaviour
             string lectureJsonFullPath = Path.Combine(block.Path, exercise.jsonFileName);
             btn.GetComponent<Button>().onClick.AddListener(() =>
             {
-                LectureSessionManager.StartExercise(exercise, lectureJsonFullPath, isLecture: false, "");
+                LectureSessionManager.StartExercise(exercise, lectureJsonFullPath, isLecture: false, "", block.name);
                 // Mark as completed after lecture (could be called from LectureSessionManager)
                 // lessonProgress.completed = true;
                 // lessonProgress.lastVisited = System.DateTime.UtcNow.ToString("o");

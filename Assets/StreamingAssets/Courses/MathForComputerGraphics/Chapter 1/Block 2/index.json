@@ -6,12 +6,19 @@
       "name": "Overview",
       "description": "",
       "jsonFileName": "Overview.json",
-      "lectureType": "MathGuide"
+      "lectureType": "MathGuide",
+    },
+    {
+      "name": "Barycentric Coordinates in 1D",
+      "description": "",
+      "jsonFileName": "Barycentric1D.json",
+      "lectureType": "MathGuide",
     },
     {
       "name": "Barycentric Coordinates in 2D",
       "description": "",
       "jsonFileName": "Barycentric2D.json",
+      "lectureType": "MathGuide",
     },
     {
       "name": "Common Mistakes",
@@ -22,22 +29,33 @@
   ],
   "practice": [
     {
-      "name": "Cartesian to Polar",
-      "description": "",
+      "name": "Coordinate Systems",
+      "description": "Guess What",
+      "jsonFileName": "GuessWhat.json",
+      "lectureType": "GuessWhat",
+    },
+    {
+      "name": "Coordinate Systems",
+      "description": "Cartesian to Polar",
       "jsonFileName": "CartesianToPolar.json",
       "lectureType": "CatchThemAll"
     },
     {
-      "name": "Polar to Cartesian",
-      "description": "",
+      "name": "Coordinate Systems",
+      "description": "Polar to Cartesian",
       "jsonFileName": "PolarToCartesian.json",
       "lectureType": "CatchThemAll"
     },
     {
-      "name": "Barycentric Landing",
-      "description": "Plane Landing",
+      "name": "Coordinate Systems",
+      "description": "Barycentric Landing",
       "jsonFileName": "BarycentricLanding.json",
-      "lectureType": "PlaneLanding"
+    },
+    {
+      "name": "Coordinate Systems",
+      "description": "Barycentric to Cartesian",
+      "jsonFileName": "BarycentricToCartesian.json",
+      "lectureType": "PlaneLanding",
     }
   ]
 }

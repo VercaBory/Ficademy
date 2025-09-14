@@ -204,7 +204,7 @@ public class LecturesManager : MonoBehaviour
                 GameObject lessonCard = Instantiate(lessonCardPrefab, courseList.transform);
                 lessonCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = lecture.name;
                 string lectureJsonFullPath = Path.Combine(block.Path, lecture.jsonFileName);
-                lessonCard.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartExercise(lecture, lectureJsonFullPath, isLecture: true, chapter.name));
+                lessonCard.GetComponent<Button>().onClick.AddListener(() => LectureSessionManager.StartExercise(lecture, lectureJsonFullPath, isLecture: true, chapter.name, block.name));
                 lessonCard.transform.Find("Description").GetComponent<TMP_Text>().text = lecture.description;
 
                 // Progress Tracking

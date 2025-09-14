@@ -96,7 +96,6 @@ public class FlashCardsManager : MonoBehaviour
         Debug.Log("Initializing top card with index: " + currentCardIndex + currentDeck[0].frontText);
         frontTextUI.text = currentDeck[0].frontText;
         backTextUI.text = currentDeck[0].backText;
-        Debug.Log("flashcard status: " + currentDeck[0].status);
         if (currentDeck.Count > 1)
         {
             nextCardFrontTextUI.text = currentDeck[1].frontText;
@@ -329,7 +328,6 @@ public class FlashCardsManager : MonoBehaviour
             var nextCard = activeDeck[currentCardIndex];
             nextCardFrontTextUI.text = nextCard.frontText;
             nextCardFrontTextUI.gameObject.SetActive(true);
-            Debug.Log("flashcard " + currentCardIndex + " status: " + nextCard.status);
 
         }
         else

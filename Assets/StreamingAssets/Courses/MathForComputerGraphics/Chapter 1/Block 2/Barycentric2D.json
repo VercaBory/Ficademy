@@ -16,7 +16,7 @@
     },
     {
       "speaker": "Teacher",
-      "message": "Let’s look at a triangle with vertices A, B, and C, and a point P.",
+      "message": "Let’s break down how barycentric coordinates describe any point P in the plane:",
       "contentType": "Image",
       "interaction": "Continue",
       "imageData": {
@@ -25,15 +25,33 @@
     },
     {
       "speaker": "Teacher",
-      "message": "Here’s how barycentric coordinates work:",
+      "message": "We express P as a weighted sum of the triangle’s vertices: \nP = αA + βB + γC.",
+      "contentType": "OnlyText",
+      "interaction": "Continue",
+      "saveFact": true,
+      "factData": {
+        "text1": "Point P in 2D Barycentric coords",
+        "text2": "can be expressed as a weighted sum of the vertices: P = αA + βB + γC, \nwhere α + β + γ = 1 and A, B, C are the reference points (triangle's vertices).",
+        "speaker": "Teacher"
+      }
+    },
+    {
+      "speaker": "Teacher",
+      "message": "The weights α, β, and γ always add up to 1.",
       "contentType": "OnlyText",
       "interaction": "Continue"
     },
     {
-      "speaker": "Teacher",
-      "message": "P = αA + βB + γC, with α + β + γ = 1.",
+      "speaker": "Assistant",
+      "message": "Each weight tells us how much influence its vertex has on P’s position.",
       "contentType": "OnlyText",
-      "interaction": "Continue"
+      "interaction": "Continue",
+      "saveFact": true,
+      "factData": {
+        "text1": "Barycentric weights",
+        "text2": "Weights sum up to 1. Each weight (α, β, γ) indicates the influence of its corresponding vertex (A, B, C) on the point P's position.",
+        "speaker": "Teacher"
+      }
     },
     {
       "speaker": "Assistant",
@@ -42,6 +60,12 @@
       "interaction": "Continue",
       "imageData": {
         "imageName": "barycentric-inside.png"
+      },
+      "saveFact": true,
+      "factData": {
+        "text1": "Barycentric weights",
+        "text2": "If all weights (α, β, γ) are between 0 and 1, then point P lies inside the triangle ABC.",
+        "speaker": "Assistant"
       }
     },
     {
@@ -76,6 +100,11 @@
       "saveFact": true,
       "imageData": {
         "imageName": "barycentric-lambda1(2).png"
+      },
+      "factData": {
+        "text1": "Barycentric coords with negative weights",
+        "text2": "If one weight is negative, the point lies in the half-plane opposite the corresponding vertex.",
+        "speaker": "Assistant"
       }
     },
     {
