@@ -29,7 +29,7 @@ public class MultipleChoiceManager : MonoBehaviour
         Action<bool, string> onAnswered,
         bool invokeOnAnyAnswer = false,
         bool terminateAfterAnyAnswer = false, // For platformer true, becuase any answer ends the question
-        //Transform questionParentOverride = null,
+                                              //Transform questionParentOverride = null,
         Transform answersParentOverride = null)
     {
         onAnsweredCallback = onAnswered;
@@ -67,7 +67,7 @@ public class MultipleChoiceManager : MonoBehaviour
         {
             if (answer.text.Length > maxLength)
             {
-            maxLength = answer.text.Length;
+                maxLength = answer.text.Length;
             }
         }
 
@@ -92,8 +92,8 @@ public class MultipleChoiceManager : MonoBehaviour
             var parentRect = answersParent.GetComponent<RectTransform>();
             if (parentRect != null)
             {
-            //parentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(maxTotalWidth, newWidth * answerCount));
-            parentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, newHeight + 10);
+                //parentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(maxTotalWidth, newWidth * answerCount));
+                parentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, newHeight + 10);
             }
         }
 
@@ -110,7 +110,7 @@ public class MultipleChoiceManager : MonoBehaviour
             }
             GameObject buttonObj = Instantiate(answerButtonPrefab, answersParent);
 
-            if(needsResize)
+            if (needsResize)
             {
                 buttonObj.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, newWidth);
                 buttonObj.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, newHeight);
@@ -137,7 +137,7 @@ public class MultipleChoiceManager : MonoBehaviour
                 if (geomData.isNewScene)
                 {
                     Debug.Log("Setting up new geometry scene");
-                    var panel = Instantiate(geometryManager.geometryPrefab, answersParent.parent);
+                    var panel = Instantiate(geometryManager.gridPrefab, answersParent.parent);
                     geometryManager.Setup(geomData, panel.GetComponent<RectTransform>());
                 }
 
@@ -153,6 +153,7 @@ public class MultipleChoiceManager : MonoBehaviour
             // TODO validity check?
 
             geometryManager.HandleTransformation(transformationData, revertAfter: !answer.isCorrect);
+            geometryManager.DisplayTransformationMatrix(transformationData.matrixData);
         }
 
         // Handle the answer
@@ -165,9 +166,11 @@ public class MultipleChoiceManager : MonoBehaviour
                 foreach (Transform child in answersParent)
                 {
                     var btn = child.GetComponent<Button>();
-                    if (btn != null) {
+                    if (btn != null)
+                    {
                         btn.interactable = false;
-                        if (btn.GetComponent<Image>().color == Color.white){
+                        if (btn.GetComponent<Image>().color == Color.white)
+                        {
                             btn.GetComponent<Image>().color = AppColors.Gray;
                         }
                     }
@@ -195,7 +198,7 @@ public class MultipleChoiceManager : MonoBehaviour
                 onAnsweredCallback?.Invoke(false, answer.feedback);
             } // If not, do NOT call the callback, allow more attempts
 
-            if(terminateAfterAnyAnswer)
+            if (terminateAfterAnyAnswer)
             {
                 // Disable all buttons
                 foreach (Transform child in answersParent)

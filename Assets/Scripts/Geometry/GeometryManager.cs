@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using System.Collections;
+using TMPro;
 
 public class GeometryManager : MonoBehaviour
 {
@@ -9,12 +10,14 @@ public class GeometryManager : MonoBehaviour
     public GeometryObjectPlotter objectPlotter;
     public GameObjectPlacer objectPlacer;
     public FunctionPlotter functionPlotter;
-    private RectTransform geometryPanel;
+    private RectTransform gridPanel; // current grid parent
     public Dictionary<string, GameObject> currentGeometryObjects = new Dictionary<string, GameObject>();
-    public GameObject geometryPrefab; // has RectTransform
-    public RectTransform GetGeometryPanel()
+    public GameObject gridPrefab; // has RectTransform
+    public GameObject matrixPanelPrefab; // has the whole layout for matrix (for 2d and 3D)
+
+    public RectTransform GetGridPanel()
     {
-        return geometryPanel;
+        return gridPanel;
     }
     public void Setup(GeometrySceneData geometryData, RectTransform parent)
     {
@@ -24,7 +27,7 @@ public class GeometryManager : MonoBehaviour
             return;
         }
 
-        this.geometryPanel = parent;
+        this.gridPanel = parent;
         InitializeGrid(geometryData.properties);
     }
 
@@ -32,13 +35,12 @@ public class GeometryManager : MonoBehaviour
     public void InitializeGrid(GridProperties properties)
     {
         float margin = 0.5f;
-        gridManager.InitializeGrid(this.geometryPanel, properties, margin);
+        gridManager.InitializeGrid(this.gridPanel, properties, margin);
         if (properties.showAxes || properties.showGridLines)
         {
             gridManager.DrawGrid();
         }
     }
-
 
     public void HandleGeometryScene(GeometrySceneData geometryData)
     {
@@ -62,6 +64,15 @@ public class GeometryManager : MonoBehaviour
                 {
                     Debug.Log($"Object with ID {obj.id} not found for removal.");
                 }
+            }
+        }
+
+        // If there is any MatrixPanel in the gridPanel.parent, remove it
+        foreach (Transform child in gridPanel.parent)
+        {
+            if (child.name.Contains("MatrixPanel"))
+            {
+                Destroy(child.gameObject);
             }
         }
     }
@@ -193,21 +204,21 @@ public class GeometryManager : MonoBehaviour
             {
                 case GeometryObjectType.Point:
                     var position = new Vector2(obj.pointData.position[0], obj.pointData.position[1]);
-                    gameObject = objectPlotter.PlotPoint(this.geometryPanel.gameObject, position, obj.pointData.color, obj.pointData.label);
+                    gameObject = objectPlotter.PlotPoint(this.gridPanel.gameObject, position, obj.pointData.color, obj.pointData.label);
                     break;
                 case GeometryObjectType.Line:
                     var pointA = new Vector2(obj.lineData.pointA[0], obj.lineData.pointA[1]);
                     var pointB = new Vector2(obj.lineData.pointB[0], obj.lineData.pointB[1]);
-                    gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, pointA, pointB, obj.lineData.color, obj.lineData.thickness);
+                    gameObject = objectPlotter.PlotLine(this.gridPanel.gameObject, pointA, pointB, obj.lineData.color, obj.lineData.thickness);
                     break;
 
                 case GeometryObjectType.Icon:
-                    gameObject = objectPlacer.PlaceIcon(this.geometryPanel.gameObject, obj.iconData);
+                    gameObject = objectPlacer.PlaceIcon(this.gridPanel.gameObject, obj.iconData);
                     break;
 
                 /*case GeometryObjectType.Image:
                     Debug.LogWarning("Image plotting is not implemented yet.");
-                    //TODO gameObject = objectPlacer.PlaceImage(this.geometryPanel.gameObject, obj.imageData);
+                    //TODO gameObject = objectPlacer.PlaceImage(this.gridPanel.gameObject, obj.imageData);
                     break;*/
 
                 case GeometryObjectType.Vector:
@@ -221,28 +232,28 @@ public class GeometryManager : MonoBehaviour
 
                     if (obj.vectorData.showArrowhead)
                     {
-                        gameObject = objectPlotter.PlotVector(this.geometryPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
+                        gameObject = objectPlotter.PlotVector(this.gridPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
                     }
                     else
                     {
-                        gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
+                        gameObject = objectPlotter.PlotLine(this.gridPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
                     }
                     break;
 
                 case GeometryObjectType.Circle:
                     var center = new Vector2(obj.circleData.center[0], obj.circleData.center[1]);
-                    gameObject = objectPlotter.PlotCircle(this.geometryPanel.gameObject, center, obj.circleData.radius, obj.circleData.color, obj.circleData.filled);
+                    gameObject = objectPlotter.PlotCircle(this.gridPanel.gameObject, center, obj.circleData.radius, obj.circleData.color, obj.circleData.filled);
                     break;
 
                 /*case GeometryObjectType.Polygon:
                     Debug.LogWarning("Polygon plotting is not implemented yet.");
-                    //TODO gameObject = objectPlacer.PlacePolygon(this.geometryPanel.gameObject, obj.polygonData);
+                    //TODO gameObject = objectPlacer.PlacePolygon(this.gridPanel.gameObject, obj.polygonData);
                     break;*/
 
                 case GeometryObjectType.Function:
                     if (obj.functionData != null && obj.functionData.usage == FunctionUsage.Plot2D)
                     {
-                        gameObject = PlotFunction(obj.functionData, this.geometryPanel.gameObject, obj.functionData.color);
+                        gameObject = PlotFunction(obj.functionData, this.gridPanel.gameObject, obj.functionData.color);
                     }
                     else
                     {
@@ -335,6 +346,54 @@ public class GeometryManager : MonoBehaviour
         }
 
         onComplete?.Invoke();
+    }
+
+    public void DisplayTransformationMatrix(MatrixData matrixData)
+    {
+        if (matrixData == null || matrixData.matrix.Count == 0)
+        {
+            Debug.Log("No matrix data available to display.");
+            return;
+        }
+
+        int size = matrixData.matrix.Count;
+        if (size != 2 && size != 3)
+        {
+            Debug.LogWarning("Matrix only support sizes 2x2 or 3x3.");
+
+            return;
+        }
+
+        GameObject matrixPanel = Instantiate(matrixPanelPrefab, gridPanel.parent);
+        matrixPanel.transform.Find("MatrixName").GetComponentInChildren<TextMeshProUGUI>().text = matrixData.name;
+        // TODO check matrixData.name != ""
+
+        // Validate all rows have enough elements
+        for (int i = 0; i < size; i++)
+        {
+            if (matrixData.matrix[i].Count < size)
+            {
+                Debug.LogWarning($"Matrix row {i} does not have enough elements.");
+                return;
+            }
+        }
+
+        string matrixContainerName = size == 2 ? "Matrix2x2" : "Matrix3x3";
+        Transform matrixContainer = matrixPanel.transform.Find(matrixContainerName);
+        matrixContainer.gameObject.SetActive(true);
+
+        for (int i = 0; i < size; i++)
+        {
+            var row = matrixData.matrix[i];
+            for (int j = 0; j < size; j++)
+            {
+                // Children are ordered row-major: a11, a12, ..., a21, a22, ...
+                int childIndex = i * size + j;
+                matrixContainer.GetChild(childIndex).GetComponentInChildren<TextMeshProUGUI>().text = row[j];
+            }
+        }
+
+        return;
     }
 
 }

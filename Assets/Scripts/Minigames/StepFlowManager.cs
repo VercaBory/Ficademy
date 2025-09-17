@@ -311,12 +311,12 @@ public class StepFlowManager : MonoBehaviour
         if (step.geometry.isNewScene)
         {
             Debug.Log("Setting up new geometry scene");
-            GameObject activityPanel = Instantiate(geometryManager.geometryPrefab, messageContainer); // stores the geometry panel and the multiple choice panel
+            GameObject activityPanel = Instantiate(geometryManager.gridPrefab, messageContainer); // stores the geometry panel and the multiple choice panel
             currentActivityPanel = activityPanel.transform;
             var gridPanel = activityPanel.transform.Find("GridPanel");
             var rectActivity = activityPanel.gameObject.GetComponent<RectTransform>();
             var rectGrid = gridPanel.gameObject.GetComponent<RectTransform>();
-            
+
             rectActivity.sizeDelta = new Vector2(
                 rectActivity.rect.width,
                 step.geometry.properties.gridHeight
@@ -326,7 +326,7 @@ public class StepFlowManager : MonoBehaviour
                 rectGrid.rect.width,
                 step.geometry.properties.gridHeight
             );
-            
+
             geometryManager.Setup(step.geometry, gridPanel.GetComponent<RectTransform>());
         }
 
@@ -607,7 +607,7 @@ public class StepFlowManager : MonoBehaviour
             return; // No fact to save
         }
 
-        if(step.factData != null && step.factData.text1 != "")
+        if (step.factData != null && step.factData.text1 != "")
         {
             factSheetManager.SaveFact(step.factData.text1, step.factData.text2, step.factData.speaker);
             return;
@@ -617,17 +617,17 @@ public class StepFlowManager : MonoBehaviour
         switch (step.interaction)
         {
             case Interaction.Continue:
-                factSheetManager.SaveFact(step.message, "",  step.factData.speaker);
+                factSheetManager.SaveFact(step.message, "", step.factData.speaker);
                 break;
 
             case Interaction.MultipleChoice:
                 Debug.Log("Saving fact for multiple choice interaction");
                 string correctAnswer = multipleChoiceManager.GetCorrectAnswerText();
-                factSheetManager.SaveFact(step.message, correctAnswer,  step.factData.speaker);
+                factSheetManager.SaveFact(step.message, correctAnswer, step.factData.speaker);
                 break;
 
             default:
-                factSheetManager.SaveFact(step.message, "",  step.factData.speaker);
+                factSheetManager.SaveFact(step.message, "", step.factData.speaker);
                 break;
         }
     }
