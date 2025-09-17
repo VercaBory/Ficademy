@@ -558,7 +558,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -157, y: -1.6023}
+  m_AnchoredPosition: {x: -62, y: -1.6025}
   m_SizeDelta: {x: 238.33, y: 77.205}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!222 &5850629826268037201
@@ -661,6 +661,8 @@ MonoBehaviour:
   extraIcons:
   - {fileID: 2905751555539271283}
   parentRect: {fileID: 4966396549215803053}
+  padding: 15
+  separatorDist: 10
 --- !u!1 &4265936227436499738
 GameObject:
   m_ObjectHideFlags: 0
@@ -1791,7 +1793,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 947215191091069876, guid: beffd00057de63b498f2d167bd3f4712, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2325243765878371559, guid: beffd00057de63b498f2d167bd3f4712, type: 3}
       propertyPath: m_Pivot.x
