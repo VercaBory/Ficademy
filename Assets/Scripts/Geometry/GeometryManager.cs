@@ -170,7 +170,8 @@ public class GeometryManager : MonoBehaviour
                     onComplete: () =>
                     {
                         Debug.Log("Trajectory animation completed.");
-                    }));
+                    },
+                    transformationData.duration));
                 break;
 
             // TODO Handle other transformation types?
@@ -286,18 +287,33 @@ public class GeometryManager : MonoBehaviour
     // TODO: Add methods to clear the grid, add geometry objects, plot functions, etc.
 
     private IEnumerator AnimateObjectAlongTrajectory(GameObject obj, FunctionData trajectoryData,
-    Action onComplete = null)
+    Action onComplete = null, float duration = 2f)
     {
         Debug.Log($"Animating object {obj.name} along trajectory: {trajectoryData.expression}");
 
         Vector3 startPosition = gridManager.ScreenToPos(obj.GetComponent<RectTransform>().anchoredPosition);
         float x = startPosition.x;
-        float step = Math.Abs(startPosition.x - trajectoryData.domainStart) / trajectoryData.steps; // Adjust step size for speed
         float delay = 0.005f;
-        // TODO adjust the step and delay so that the whole animation takes about 2 seconds
+        float targetEnd = trajectoryData.domainEnd;
 
-        
         // TODO na kruhu je hodne videt jak se meni rychlost raketky, protoze pro stejny krok na x, muzou byt body velmi rezdilne vzdalene
+
+        if (duration > 0f)
+        {
+            duration = 2f;
+        }
+
+        int iterations = Mathf.Max(1, Mathf.RoundToInt(duration / delay));
+        float step = (targetEnd - x) / iterations;
+
+        // Avoid infinite loop on zero step
+        if (Mathf.Approximately(step, 0f))
+        {
+            Debug.LogWarning("Computed step is zero; aborting trajectory animation.");
+            yield break;
+        }
+
+        // Keep track of previous position for rotation
         Vector3 previousPos = startPosition;
 
         while (x <= trajectoryData.domainEnd)

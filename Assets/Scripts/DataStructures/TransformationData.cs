@@ -12,6 +12,7 @@ public class TransformationData
     public List<float> parameters; // Parameters for the transformation, e.g., [tx, ty] for translation, [angle] for rotation, [a, b, c, d] for matrix [[a, b], [c, d]], etc.
     public ReflectionData reflectionData; // Optional: for reflection transformations
     public FunctionData trajectoryData; // Optional: for trajectory-based transformations
+    public float duration = 2f; // Duration of the transformation in seconds
 }
 
 
