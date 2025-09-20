@@ -86,6 +86,8 @@ public class GuessWhatManager : MonoBehaviour
             yield break;
         }
 
+        Logger.LogStepShown(currentTerm.questions[currentQuestionIndex].questionText);
+
         yesNoQuestionManager.Setup(
             currentTerm.questions[currentQuestionIndex],
             (isCorrect) =>

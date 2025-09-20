@@ -30,6 +30,11 @@ public static class NavigationPanelUtility
                     {
                         panel.SetActive(false);
                         onButton?.Invoke();
+
+                        if (buttonText == "Confirm")
+                        {
+                            Logger.LogConfirmedButtonClicked();
+                        }
                     });
                 }
             }

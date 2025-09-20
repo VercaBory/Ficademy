@@ -87,6 +87,7 @@ public class StepFlowManager : MonoBehaviour
             Step step = steps[currentStep];
 
             HandleIncomingMessage(step);
+            Logger.LogStepShown(step.message, step.contentType.ToString(), step.interaction.ToString());
             //yield return new WaitForSeconds(0.5f);
             InstantiateStep(step);
             ScrollToBottomSmooth();

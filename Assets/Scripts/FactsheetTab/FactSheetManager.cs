@@ -41,6 +41,7 @@ public class FactSheetManager : MonoBehaviour
 
     public void SaveFact(string text1, string text2, Speaker speaker)
     {
+        Logger.LogFactSaved(text1, text2, speaker);
         string path = GetFactsheetPath();
         FactSheet factSheet;
 
@@ -48,7 +49,8 @@ public class FactSheetManager : MonoBehaviour
         {
             string json = File.ReadAllText(path);
             factSheet = JsonUtility.FromJson<FactSheet>(json);
-            if (factSheet.facts == null){
+            if (factSheet.facts == null)
+            {
                 factSheet.facts = new List<FactEntry>();
             }
         }
@@ -70,9 +72,9 @@ public class FactSheetManager : MonoBehaviour
             chapterName = LectureSessionManager.GetCurrentChapterName(),
             blockName = LectureSessionManager.GetCurrentBlockName(),
             lessonName = lectureData != null ? lectureData.name : ""
-            
+
         };
-        
+
         factSheet.facts.Add(newFact);
         string updatedJson = JsonConvert.SerializeObject(factSheet, Formatting.Indented);
         File.WriteAllText(path, updatedJson);
@@ -121,13 +123,14 @@ public class FactSheetManager : MonoBehaviour
                 factCard = Instantiate(teacherFactPrefab, factsParent);
             }
 
-            if (factCard != null){
+            if (factCard != null)
+            {
                 factCard.transform.Find("Text1").GetComponentInChildren<TextMeshProUGUI>().text = fact.text1;
                 factCard.transform.Find("Text2").GetComponentInChildren<TextMeshProUGUI>().text = fact.text2;
-                factCard.transform.Find("Label").GetComponent<TMP_Text>().text = fact.blockName +  " • " + fact.lessonName;
+                factCard.transform.Find("Label").GetComponent<TMP_Text>().text = fact.blockName + " • " + fact.lessonName;
 
             }
-                            
+
         }
     }
 

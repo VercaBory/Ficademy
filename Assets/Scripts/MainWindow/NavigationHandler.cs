@@ -25,12 +25,14 @@ public class NavigationHandler : MonoBehaviour // TODO rename this class
 
     public void GoToLectures()
     {
+        Logger.LogLectureTabClicked();
         MainWindowLaunchContext.targetTab = NavigationTab.Lectures;
         NavigateTo(NavigationTab.Lectures);
     }
 
     public void GoToHome()
     {
+        Logger.LogHomeTabClicked();
         MainWindowLaunchContext.targetTab = NavigationTab.Home;
         NavigateTo(NavigationTab.Home);
 
@@ -38,12 +40,14 @@ public class NavigationHandler : MonoBehaviour // TODO rename this class
 
     public void GoToPractice()
     {
+        Logger.LogPracticeTabClicked();
         MainWindowLaunchContext.targetTab = NavigationTab.Practice;
         NavigateTo(NavigationTab.Practice);
     }
 
     public void GoToFactSheets()
     {
+        Logger.LogFactSheetTabClicked();
         MainWindowLaunchContext.targetTab = NavigationTab.FactSheets;
         NavigateTo(NavigationTab.FactSheets);
     }

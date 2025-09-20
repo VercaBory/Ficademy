@@ -67,5 +67,6 @@ public class CourseDropdown : MonoBehaviour
         string selectedName = dropdown.options[index].text;
 
         CourseManager.Instance.SetActiveCourse(selectedId);
+        Logger.LogCourseChanged(selectedId, selectedName);
     }
 }

@@ -127,6 +127,8 @@ public class MultipleChoiceManager : MonoBehaviour
     private void OnAnswerSelected(Answer answer, Button clickedButton)
     {
 
+        Logger.LogAnswerClicked(answer.text, answer.isCorrect);
+
         // Geometric action
         if (answer.action.actionType == ActionType.Geometric)
         {

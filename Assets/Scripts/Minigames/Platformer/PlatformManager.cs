@@ -106,6 +106,8 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
             TMP_Text questionText = questionPanel.GetComponentInChildren<TMP_Text>();
             questionText.text = steps[currentQuestionIndex].question;
 
+            Logger.LogStepShown(steps[currentQuestionIndex].question);
+
             // Set up multiple choice answers
             multipleChoiceManager.Setup(
                 steps[currentQuestionIndex].multipleChoice,

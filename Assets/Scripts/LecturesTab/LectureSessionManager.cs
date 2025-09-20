@@ -47,6 +47,7 @@ public static class LectureSessionManager
         LectureSessionManager.jsonToLoad = fullJsonPath;
         // Set context
         SetLectureContext(lecture, isLecture, chapterName, blockName);
+        Logger.LogLectureOpened(lecture.id, lecture.name, lecture.lectureType.ToString());
 
         // Load scene based on type
         switch (lecture.lectureType)
@@ -75,6 +76,7 @@ public static class LectureSessionManager
 
     public static void OnLectureCompleted()
     {
+        Logger.LogLectureCompleted(currentLectureData.id, currentLectureData.name);
         // Show congratulation UI 
         UIManager.Instance.ShowCongratulationsScreen();
         // TODO nice to have: set stars
@@ -85,9 +87,9 @@ public static class LectureSessionManager
 
     public static void MarkCompleted()
     {
-        if (currentLectureData.CourseID == null || 
-            currentLectureData.ChapterID == null || 
-            currentLectureData.BlockID == null || 
+        if (currentLectureData.CourseID == null ||
+            currentLectureData.ChapterID == null ||
+            currentLectureData.BlockID == null ||
             currentLectureData.id == null)
         {
             Debug.LogWarning("Uncomplete info about lesson identidication. Lesson cannot marked as completed.");

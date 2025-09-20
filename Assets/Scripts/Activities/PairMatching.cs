@@ -86,7 +86,9 @@ public class PairMatching : MonoBehaviour
         // Check for match
         if (clicked.id == selected.id)
         {
-
+            Logger.LogPairMatched(selected.button.GetComponentInChildren<TextMeshProUGUI>().text,
+                                  clicked.button.GetComponentInChildren<TextMeshProUGUI>().text,
+                                  true);
             StartCoroutine(ShowMatchFeedback(clicked, selected));
 
             matches++;
@@ -98,9 +100,12 @@ public class PairMatching : MonoBehaviour
         }
         else
         {
+            Logger.LogPairMatched(selected.button.GetComponentInChildren<TextMeshProUGUI>().text,
+                                  clicked.button.GetComponentInChildren<TextMeshProUGUI>().text,
+                                  false);
             StartCoroutine(ShowMismatchFeedback(clicked, selected));
         }
-           
+
         // Reset
         selected = null;
     }
