@@ -14,45 +14,24 @@ public class GeometryObjectPlotter : MonoBehaviour
         GameObject point = Instantiate(pointPrefab);
         point.transform.SetParent(parent.transform);
         point.GetComponent<RectTransform>().anchoredPosition = gridManager.PosToScreen(pos);
-        point.transform.localScale = new Vector3(0.5f, 0.5f, 1); // TODO why 0.5??
+        RectTransform rt = point.GetComponent<RectTransform>();
+        rt.sizeDelta = new Vector2(25, 25); // Good visibility size
         SetColor(point, color);
 
-        if (!string.IsNullOrEmpty(label))
-        {
-            // Create a new GameObject for the label
-            GameObject labelObj = new GameObject("PointLabel");
-            labelObj.transform.SetParent(point.transform);
-            labelObj.transform.localPosition = new Vector3(20, -5, 0); // Slightly offset from the point
-            labelObj.transform.localScale = Vector3.one;
-
-            // Add TextMeshProUGUI component
-            var tmp = labelObj.AddComponent<TMPro.TextMeshProUGUI>();
-            tmp.text = label;
-            tmp.fontSize = 52;
-            tmp.fontStyle = TMPro.FontStyles.Bold;
-            tmp.font = Resources.Load<TMPro.TMP_FontAsset>("Fonts & Materials/Jua SDF");
-            tmp.color = color;
-            tmp.alignment = TMPro.TextAlignmentOptions.Left;
-
-            // Set pivot to (0,1)
-            var rectTransform = labelObj.GetComponent<RectTransform>();
-            if (rectTransform != null)
-            {
-                rectTransform.pivot = new Vector2(0f, 1f);
-            }
-        }
+        AddLabel(label, point.transform, color, new Vector3(20, -5, 0));
 
         return point;
     }
 
-    public GameObject PlotCircle(GameObject parent, Vector3 center, float radius, Color color, bool filled = false)
+    public GameObject PlotCircle(GameObject parent, CircleData circleData)
     {
-        GameObject circle = filled ? Instantiate(filledCirclePrefab) : Instantiate(circlePrefab);
+        GameObject circle = circleData.filled ? Instantiate(filledCirclePrefab) : Instantiate(circlePrefab);
         circle.transform.SetParent(parent.transform);
+        var center = new Vector2(circleData.center[0], circleData.center[1]);
         circle.GetComponent<RectTransform>().anchoredPosition = gridManager.PosToScreen(center);
 
         var cellSize = gridManager.GetCellSize();
-        float diameter = 2 * radius * cellSize;
+        float diameter = 2 * circleData.radius * cellSize;
         RectTransform rt = circle.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(diameter, diameter); // Set width and height based on cell size*/
 
@@ -65,21 +44,23 @@ public class GeometryObjectPlotter : MonoBehaviour
         {
             Debug.LogWarning("Child GameObject 'Rectangle' not found in circle prefab.");
         }
-        if (!filled)
+        if (!circleData.filled)
         {
-            SetColor(circleImage, new Color(color.r, color.g, color.b, 0.0f)); // transparent color
-            SetStroke(circleImage, color, 4f); // Set stroke color and width
+            SetColor(circleImage, new Color(circleData.color.r, circleData.color.g, circleData.color.b, 0.0f)); // transparent color
+            SetStroke(circleImage, circleData.color, 4f); // Set stroke color and width
         }
         else
         {
-            SetColor(circleImage, color); // TODO fix this
-            SetStroke(circleImage, color, 0f); // No stroke for filled circle
+            SetColor(circleImage, circleData.color); // TODO fix this
+            SetStroke(circleImage, circleData.color, 0f); // No stroke for filled circle
         }
+
+        AddLabel(circleData.label, circle.transform, circleData.color, new Vector3(circleData.radius * cellSize * 0.8f, circleData.radius * cellSize, 0));
 
         return circle;
     }
 
-    public GameObject PlotLine(GameObject parent, Vector3 beg, Vector3 end, Color color, float thickness = 4f)
+    public GameObject PlotLine(GameObject parent, Vector3 beg, Vector3 end, Color color, float thickness = 4f, string label = "")
     {
         GameObject line = Instantiate(linePrefab);
         line.transform.SetParent(parent.transform);
@@ -88,10 +69,11 @@ public class GeometryObjectPlotter : MonoBehaviour
         RectTransform rt = line.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(Vector3.Distance(beg, end) * gridManager.GetCellSize(), thickness);
         SetColor(line, color);
+        AddLabel(label, line.transform, color, new Vector3(20, -5, 0)); // TODO do the offset based on the line angle
         return line;
     }
 
-    public GameObject PlotVector(GameObject parent, Vector3 beg, Vector3 end, Color color, float thickness = 4f)
+    public GameObject PlotVector(GameObject parent, Vector3 beg, Vector3 end, Color color, float thickness = 4f, string label = "")
     {
         // Create empty GameObject to hold the vector components
         GameObject vectorObject = new GameObject("Vector");
@@ -99,7 +81,7 @@ public class GeometryObjectPlotter : MonoBehaviour
         vectorObject.transform.localPosition = Vector3.zero; // Reset position
 
         // Main line
-        PlotLine(vectorObject, beg, end, color, thickness);
+        PlotLine(vectorObject, beg, end, color, thickness, label);
 
         // Arrowhead
         Vector3 dir = (end - beg).normalized;
@@ -142,5 +124,37 @@ public class GeometryObjectPlotter : MonoBehaviour
         }
     }
 
-    // TODO: Add more geometry object plotting methods (circle, polygon, etc.)
+    public void AddLabel(string label, Transform parent, Color color, Vector3 offset = default)
+    {
+        if (string.IsNullOrEmpty(label))
+        {
+            return;
+        }
+
+        Debug.Log("Label offset: " + offset);
+        // Create a new GameObject for the label
+        GameObject labelObj = new GameObject("Label");
+        labelObj.transform.SetParent(parent);
+        labelObj.transform.localPosition = offset; // Slightly offset from the point
+        labelObj.transform.localScale = Vector3.one;
+
+        // Add TextMeshProUGUI component
+        var tmp = labelObj.AddComponent<TMPro.TextMeshProUGUI>();
+        tmp.text = label;
+        tmp.fontSize = 42;
+        tmp.fontStyle = TMPro.FontStyles.Bold;
+        tmp.font = Resources.Load<TMPro.TMP_FontAsset>("Fonts & Materials/Jua SDF"); // TODO change the font to the math one?
+        tmp.color = color;
+        tmp.alignment = TMPro.TextAlignmentOptions.Left;
+
+        // Set pivot to (0,1)
+        var rectTransform = labelObj.GetComponent<RectTransform>();
+        if (rectTransform != null)
+        {
+            rectTransform.pivot = new Vector2(0f, 1f);
+        }
+
+    }
+
+    // TODO: Add more geometry object plotting methods (polygon, filled polygon, etc.)
 }

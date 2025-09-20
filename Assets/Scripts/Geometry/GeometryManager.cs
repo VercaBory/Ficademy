@@ -209,7 +209,7 @@ public class GeometryManager : MonoBehaviour
                 case GeometryObjectType.Line:
                     var pointA = new Vector2(obj.lineData.pointA[0], obj.lineData.pointA[1]);
                     var pointB = new Vector2(obj.lineData.pointB[0], obj.lineData.pointB[1]);
-                    gameObject = objectPlotter.PlotLine(this.gridPanel.gameObject, pointA, pointB, obj.lineData.color, obj.lineData.thickness);
+                    gameObject = objectPlotter.PlotLine(this.gridPanel.gameObject, pointA, pointB, obj.lineData.color, obj.lineData.thickness, obj.lineData.label);
                     break;
 
                 case GeometryObjectType.Icon:
@@ -232,17 +232,16 @@ public class GeometryManager : MonoBehaviour
 
                     if (obj.vectorData.showArrowhead)
                     {
-                        gameObject = objectPlotter.PlotVector(this.gridPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
+                        gameObject = objectPlotter.PlotVector(this.gridPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness, obj.vectorData.label);
                     }
                     else
                     {
-                        gameObject = objectPlotter.PlotLine(this.gridPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
+                        gameObject = objectPlotter.PlotLine(this.gridPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness, obj.vectorData.label);
                     }
                     break;
 
                 case GeometryObjectType.Circle:
-                    var center = new Vector2(obj.circleData.center[0], obj.circleData.center[1]);
-                    gameObject = objectPlotter.PlotCircle(this.gridPanel.gameObject, center, obj.circleData.radius, obj.circleData.color, obj.circleData.filled);
+                    gameObject = objectPlotter.PlotCircle(this.gridPanel.gameObject, obj.circleData);
                     break;
 
                 /*case GeometryObjectType.Polygon:

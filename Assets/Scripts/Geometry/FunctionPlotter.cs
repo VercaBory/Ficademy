@@ -1,3 +1,5 @@
+using System.Reflection.Emit;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class FunctionPlotter : MonoBehaviour
@@ -35,8 +37,12 @@ public class FunctionPlotter : MonoBehaviour
                     vec = new Vector3(0, 0, 0); // no extension
                 }
 
-
-                plotter.PlotLine(curve, lastPoint.Value, currentPoint + vec, color, thickness);
+                string label = "";
+                if (i == Mathf.RoundToInt(functionData.steps * 0.8f))
+                {
+                    label = functionData.label;
+                }
+                plotter.PlotLine(curve, lastPoint.Value, currentPoint + vec, color, thickness, label);
             }
             lastPoint = currentPoint;
         }

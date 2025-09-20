@@ -17,7 +17,7 @@ public class GeometrySceneData
 
 
 [System.Serializable]
-public class GridProperties 
+public class GridProperties
 {
     public bool showGridLines = true;
     public bool showAxes = true;
@@ -118,6 +118,7 @@ public class LineData
     public bool dashed = false;
     public Color color = AppColors.Blue;
     public int thickness = 4;
+    public string label = ""; // Optional label, like "l", etc.
 }
 
 [System.Serializable]
@@ -127,6 +128,7 @@ public class CircleData
     public float radius = 1f;
     public bool filled = false;
     public Color color = AppColors.Green;
+    public string label = ""; // Optional label, like "c", etc.
 }
 
 [System.Serializable]
