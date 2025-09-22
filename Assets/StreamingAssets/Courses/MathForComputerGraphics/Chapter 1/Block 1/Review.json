@@ -104,30 +104,30 @@
             }
         },
         {
-        "speaker": "Teacher",
-        "message": "Compare these two sets: A = {[x, y] | x = t, y = t + 1} \nB = {[x, y] | y = x + 1}. What do they describe?",
-        "contentType": "OnlyText",
-        "interaction": "MultipleChoice",
-        "multipleChoice": {
-            "answers": [
-                {
-                    "text": "The same line",
-                    "isCorrect": true,
-                    "feedback": "Correct! Both describe the same line."
-                },
-                {
-                    "text": "Two different curves",
-                    "isCorrect": false,
-                    "feedback": "Not quite. They look different, but they define the same set of points."
-                }
-            ]
-        }
+            "speaker": "Teacher",
+            "message": "Compare these two sets: A = {[x, y] | x = t, y = t + 1} \nB = {[x, y] | y = x + 1}. What do they describe?",
+            "contentType": "OnlyText",
+            "interaction": "MultipleChoice",
+            "multipleChoice": {
+                "answers": [
+                    {
+                        "text": "The same line",
+                        "isCorrect": true,
+                        "feedback": "Correct! Both describe the same line."
+                    },
+                    {
+                        "text": "Two different curves",
+                        "isCorrect": false,
+                        "feedback": "Not quite. They look different, but they define the same set of points."
+                    }
+                ]
+            }
         },
         {
-        "speaker": "Teacher",
-        "message": "The difference is in how the points are described: parametric form uses a parameter to generate them, while explicit form gives y directly in terms of x.",
-        "contentType": "OnlyText",
-        "interaction": "Continue"
+            "speaker": "Teacher",
+            "message": "The difference is in how the points are described: parametric form uses a parameter to generate them, while explicit form gives y directly in terms of x.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
@@ -185,7 +185,7 @@
         },
         {
             "speaker": "Assistant",
-            "message": "Let's wrap up with a simple question: Explicit, Implicit, or Parametric?",
+            "message": "Let's wrap up with a simple question: explicit, implicit, or parametric?",
             "contentType": "OnlyText",
             "interaction": "Flashcards",
             "flashcards": [
@@ -244,7 +244,6 @@
                     }
                 ]
             }
-}
-
+        }
     ]
 }

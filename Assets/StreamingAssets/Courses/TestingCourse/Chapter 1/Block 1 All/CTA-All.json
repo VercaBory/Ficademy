@@ -250,9 +250,18 @@
                                             "id": "f3",
                                             "objectType": "Function",
                                             "functionData": {
-                                                "expression": "exp(2) - 5",
+                                                "expression": "exp(x) - 5",
                                                 "usage": "Plot2D",
                                                 "label": "Exponential LS",
+                                                "domainStart": -10,
+                                                "domainEnd": 10,
+                                                "steps": 100,
+                                                "color": {
+                                                    "r": 1,
+                                                    "g": 0,
+                                                    "b": 1,
+                                                    "a": 1
+                                                },
                                                 "objectsErrorType": "Vertical"
                                             }
                                         }
