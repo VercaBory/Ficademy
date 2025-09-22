@@ -14,6 +14,7 @@ public class MultipleChoiceManager : MonoBehaviour
 
     [Header("Activities Managers")]
     public GeometryManager geometryManager;
+    public ImageManager imageManager;
 
     private Action<bool, string> onAnsweredCallback;
     private bool invokeOnAnyAnswer = false;
@@ -61,7 +62,7 @@ public class MultipleChoiceManager : MonoBehaviour
         totalCorrectAnswers = 0;
         correctAnswersSelected = 0;
 
-        // Check if any answer text is longer than 40 characters
+        // Check if any answer text is longer than 30 characters
         int maxLength = 0;
         foreach (var answer in multipleChoice.answers)
         {
@@ -74,7 +75,7 @@ public class MultipleChoiceManager : MonoBehaviour
         // Compute new button size if needed
         int newHeight = 69; // Default height
         int newWidth = 300; // Default width
-        bool needsResize = maxLength > 40 && answersParent.GetComponent<HorizontalLayoutGroup>() != null;
+        bool needsResize = maxLength > 30 && answersParent.GetComponent<HorizontalLayoutGroup>() != null;
         if (needsResize)
         {
             int answerCount = multipleChoice.answers.Count;
@@ -156,6 +157,16 @@ public class MultipleChoiceManager : MonoBehaviour
 
             geometryManager.HandleTransformation(transformationData, revertAfter: !answer.isCorrect);
             geometryManager.DisplayTransformationMatrix(transformationData.matrixData);
+        }
+
+        // Replace image action
+        if (answer.action.actionType == ActionType.Image)
+        {
+            var imageData = answer.action.imageData;
+            if (imageData != null)
+            {
+                imageManager.ShowImage(imageData);
+            }
         }
 
         // Handle the answer

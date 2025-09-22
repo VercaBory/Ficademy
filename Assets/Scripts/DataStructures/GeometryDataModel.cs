@@ -104,8 +104,8 @@ public class PointData
 {
     public List<float> position; // TODO extendable to 3D, but not implemented yet // TODO change to Vector2
     public string label = "";             // Optional label, like "A", "P", etc.
-    public bool draggable = false;        // Can the user move this point?
-    public bool highlight = false;        // Visually emphasize the point
+    //public bool draggable = false;        // Can the user move this point?
+    //public bool highlight = false;        // Visually emphasize the point 
     public Color color = AppColors.Blue;
 }
 

@@ -92,6 +92,7 @@ public class ActionData
     public ActionType actionType = ActionType.None; // Type of action to perform when this answer is selected
     public GeometrySceneData geometricData; // Optional: data for ActionType.Geometric
     public TransformationData transformationData; // Optional: data for ActionType.Transformation
+    public ImageData imageData; // Optional: data for ActionType.Image
 }
 
 [System.Serializable]
@@ -100,6 +101,7 @@ public enum ActionType
     None,
     Geometric, // Add or remove geometric object (e.g., point, vector, function) in the current GeometryScene.
     Transformation, // Applying transformation (e.g., translation, rotation) to an existing geometric object
+    Image, // Change the image to a new one (note: only for ContentType.Image)
 
     // NOTE: Geometric and Transformation types can be only used if the interaction is happening in the GeometryScene. 
     // Otherwise add step before the question that will load the GeometryScene.

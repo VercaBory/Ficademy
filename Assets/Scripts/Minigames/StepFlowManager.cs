@@ -42,6 +42,7 @@ public class StepFlowManager : MonoBehaviour
     public MultipleChoiceManager multipleChoiceManager;
     public YesNoQuestionManager yesNoQuestionManager;
     public GeometryManager geometryManager;
+    public ImageManager imageManager;
     public TableManager tableManager;
     public FactSheetManager factSheetManager;
 
@@ -371,75 +372,10 @@ public class StepFlowManager : MonoBehaviour
         GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
         currentActivityPanel = activityPanel.transform;
         GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
-        var imageComponent = imagePanel.GetComponent<UnityEngine.UI.RawImage>();
-        string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources + step.imageData.imageName);
-        if (File.Exists(imgPath))
-        {
-            SetImage(imageComponent, imgPath, (float)step.imageData.height);
-        }
-        else
-        {
-            Debug.LogError("Image file not found: " + imgPath);
-            return;
-        }
-
+        imageManager.SetupImagePanel(imagePanel, pathToSources);
+        imageManager.ShowImage(step.imageData);
     }
 
-    void SetImage(RawImage imageComponent, string imgPath, float newHeight = -1f)
-    {
-        // Get max size from the image place holder
-        RectTransform rt = imageComponent.GetComponent<RectTransform>();
-        float maxHeight = rt.rect.height;
-        float maxWidth = rt.rect.width;
-
-        // Load image
-        Debug.Log("Image file found: " + imgPath);
-        byte[] imgData = File.ReadAllBytes(imgPath);
-        Texture2D tex = new Texture2D(2, 2); // Create texture for the image
-        tex.LoadImage(imgData);
-        imageComponent.texture = tex;
-
-        // Compute aspect ratio
-        float aspect = (float)tex.width / tex.height;
-
-        // Set initial display size to original image size
-        float displayWidth = tex.width;
-        float displayHeight = tex.height;
-
-        // Set height to newHeight and adjust width to maintain aspect ratio
-        if (newHeight != -1f)
-        {
-            displayHeight = newHeight;
-            displayWidth = newHeight * aspect;
-        }
-
-        // Only shrink if image is larger than the display area
-        if (displayWidth > maxWidth || displayHeight > maxHeight)
-        {
-            float widthRatio = maxWidth / displayWidth;
-            float heightRatio = maxHeight / displayHeight;
-            float scale = Mathf.Min(widthRatio, heightRatio);
-            displayWidth = displayWidth * scale;
-            displayHeight = displayHeight * scale;
-        }
-
-        Debug.Log($"Setting image size: {displayWidth}x{displayHeight}");
-
-        rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, displayWidth);
-        rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, displayHeight);
-
-        // Set height of the parent panel to match the image height
-        RectTransform parentRect = currentActivityPanel.GetComponent<RectTransform>();
-        if (parentRect != null)
-        {
-            float parentHeight = displayHeight + 20f; // Add some padding
-            parentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, parentHeight);
-        }
-        else
-        {
-            Debug.LogWarning("Parent RectTransform not found for current activity panel.");
-        }
-    }
 
     void InstantiateLatex(Step step)
     {
@@ -462,22 +398,17 @@ public class StepFlowManager : MonoBehaviour
 
         // WOKRING VERSION
         Debug.Log("Latex content type");
-        string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources, "latex_output.png");
+        string imgName = "latex_output.png";
+        string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources, imgName);
         LatexRenderer.RenderLatex(step.latexDef, imgPath);
         Debug.Log("Latex rendered to image: " + imgPath);
         GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
         currentActivityPanel = activityPanel.transform;
         GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
-        var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
-        if (File.Exists(imgPath))
-        {
-            SetImage(imageComponent, imgPath);
-        }
-        else
-        {
-            Debug.LogError("Image file not found: " + imgPath);
-            return;
-        }
+        ImageData imageData = new ImageData();
+        imageData.imageName = imgName;
+        imageManager.SetupImagePanel(imagePanel, pathToSources);
+        imageManager.ShowImage(imageData);
 
     }
 
