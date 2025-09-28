@@ -308,10 +308,12 @@ public class GeometryManager : MonoBehaviour
 
         // TODO na kruhu je hodne videt jak se meni rychlost raketky, protoze pro stejny krok na x, muzou byt body velmi rezdilne vzdalene
 
-        if (duration > 0f)
+        if (duration < 0f)
         {
             duration = 2f;
         }
+
+        Debug.Log("Duraion: " + duration);
 
         int iterations = Mathf.Max(1, Mathf.RoundToInt(duration / delay));
         float step = (targetEnd - x) / iterations;

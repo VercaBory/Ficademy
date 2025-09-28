@@ -7,6 +7,7 @@ public class GeometryObjectPlotter : MonoBehaviour
     public GameObject linePrefab;
     public GameObject circlePrefab;
     public GameObject filledCirclePrefab;
+    public GameObject lineLabelPrefab;
     public GridManager gridManager;
 
     public GameObject PlotPoint(GameObject parent, Vector3 pos, Color color, string label = "")
@@ -69,7 +70,8 @@ public class GeometryObjectPlotter : MonoBehaviour
         RectTransform rt = line.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(Vector3.Distance(beg, end) * gridManager.GetCellSize(), thickness);
         SetColor(line, color);
-        AddLabel(label, line.transform, color, new Vector3(20, -5, 0)); // TODO do the offset based on the line angle
+        AddLabelFromPrefab(label, line.transform, color, new Vector3(0, 0, 0));
+
         return line;
     }
 
@@ -147,12 +149,30 @@ public class GeometryObjectPlotter : MonoBehaviour
         tmp.color = color;
         tmp.alignment = TMPro.TextAlignmentOptions.Left;
 
+
         // Set pivot to (0,1)
         var rectTransform = labelObj.GetComponent<RectTransform>();
         if (rectTransform != null)
         {
             rectTransform.pivot = new Vector2(0f, 1f);
         }
+
+    }
+
+    public void AddLabelFromPrefab(string label, Transform parent, Color color, Vector3 offset = default)
+    {
+        if (string.IsNullOrEmpty(label))
+        {
+            return;
+        }
+
+        Debug.Log("Label offset: " + offset);
+        // Create a new GameObject for the label
+        GameObject labelObj = Instantiate(lineLabelPrefab, parent);
+        labelObj.transform.localPosition = offset; // Slightly offset from the point
+        labelObj.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = label;
+        labelObj.GetComponentInChildren<TMPro.TextMeshProUGUI>().color = color;
+        labelObj.transform.rotation = Quaternion.Euler(0, 0, 0);
 
     }
 
