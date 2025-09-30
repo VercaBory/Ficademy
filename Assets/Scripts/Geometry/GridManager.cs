@@ -46,19 +46,13 @@ public class GridManager : MonoBehaviour
     public void SetupGridSize(GridBounds bounds, float margin)
     {
         // Add margin
-        this.gridBounds.minX = bounds.minX -  margin;
-        this.gridBounds.maxX = bounds.maxX +  margin;
-        this.gridBounds.minY = bounds.minY -  margin;
-        this.gridBounds.maxY = bounds.maxY +  margin;
+        this.gridBounds.minX = bounds.minX - margin;
+        this.gridBounds.maxX = bounds.maxX + margin;
+        this.gridBounds.minY = bounds.minY - margin;
+        this.gridBounds.maxY = bounds.maxY + margin;
         Debug.Log($"Grid bounds set to: {gridBounds.minX}, {gridBounds.maxX}, {gridBounds.minY}, {gridBounds.maxY}");
 
-        // Compute cell size
-        float gridWidth = gridBounds.maxX - gridBounds.minX;
-        float gridHeight = gridBounds.maxY - gridBounds.minY;
-        float cellSizeX = gridRect.rect.width / gridWidth;
-        float cellSizeY = gridRect.rect.height / gridHeight;
-        cellSize = Mathf.Min(cellSizeX, cellSizeY);
-
+        UpdateCellSize();
     }
 
     private void SetupOrigin()
@@ -72,6 +66,16 @@ public class GridManager : MonoBehaviour
             shiftY * cellSize,
             0
         );
+    }
+
+    private void UpdateCellSize()
+    {
+        // Compute cell size
+        float gridWidth = gridBounds.maxX - gridBounds.minX;
+        float gridHeight = gridBounds.maxY - gridBounds.minY;
+        float cellSizeX = gridRect.rect.width / gridWidth;
+        float cellSizeY = gridRect.rect.height / gridHeight;
+        cellSize = Mathf.Min(cellSizeX, cellSizeY);
     }
 
     /*

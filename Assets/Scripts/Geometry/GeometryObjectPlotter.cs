@@ -15,12 +15,12 @@ public class GeometryObjectPlotter : MonoBehaviour
         GameObject point = Instantiate(pointPrefab);
         point.transform.SetParent(parent.transform);
         point.GetComponent<RectTransform>().anchoredPosition = gridManager.PosToScreen(pos);
+        point.transform.localScale = Vector3.one; // Reset scale to 1
         RectTransform rt = point.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(25, 25); // Good visibility size
         SetColor(point, color);
 
         AddLabel(label, point.transform, color, new Vector3(20, -5, 0));
-
         return point;
     }
 
@@ -91,6 +91,8 @@ public class GeometryObjectPlotter : MonoBehaviour
         float arrowHeadAngle = 30f; // in degrees
         PlotLine(vectorObject, end, end + Quaternion.Euler(0, 0, arrowHeadAngle) * -dir * arrowHeadLength, color, thickness);
         PlotLine(vectorObject, end, end + Quaternion.Euler(0, 0, -arrowHeadAngle) * -dir * arrowHeadLength, color, thickness);
+
+        vectorObject.transform.localScale = Vector3.one; // Reset scale to 1 // To avoid unwanted scaling when window size cahnges
 
         return vectorObject;
     }
