@@ -35,6 +35,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
     public float correctAnswerDelay = 0.5f;
     public float wrongAnswerDelay = 1.5f;
     private string jsonFileName = "";
+    private string pathToSources = "";
     private List<PlatformerData.Step> steps = new();
     private int currentQuestionIndex = 0;
     private Vector3 initialWorldPosition;
@@ -90,6 +91,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
             string json = File.ReadAllText(path);
             PlatformerData jsonData = JsonConvert.DeserializeObject<PlatformerData>(json);
             steps = jsonData.steps;
+            pathToSources = jsonData.pathToSources;
             this.shuffleOnWrongAnswer = jsonData.shuffleOnWrongAnswer;
         }
         else
@@ -133,7 +135,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
             var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
             if (!string.IsNullOrEmpty(steps[currentQuestionIndex].imagePath))
             {
-                string imgPath = Path.Combine(Application.streamingAssetsPath, steps[currentQuestionIndex].imagePath);
+                string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources, steps[currentQuestionIndex].imagePath);
                 if (File.Exists(imgPath))
                 {
                     byte[] imgData = File.ReadAllBytes(imgPath);
@@ -141,9 +143,21 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
                     tex.LoadImage(imgData);
                     imageComponent.texture = tex;
                     imagePanel.SetActive(true);
+
+                    if (tex != null)
+                    {
+                        float aspect = (float)tex.width / tex.height;
+                        var rectTransform = imageComponent.GetComponent<RectTransform>();
+                        float height = rectTransform.rect.height;
+                        //rectTransform.sizeDelta = new Vector2(height * aspect, height);
+                        Debug.Log("Size: " + (height * aspect).ToString() + " " + height.ToString());
+                        rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, height * aspect);
+                        //rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+                    }
                 }
                 else
                 {
+                    Debug.LogWarning("Image doesn't exist: " + imgPath);
                     imagePanel.SetActive(false);
                 }
             }

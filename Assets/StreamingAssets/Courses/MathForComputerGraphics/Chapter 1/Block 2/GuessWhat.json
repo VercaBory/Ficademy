@@ -1,5 +1,5 @@
 {
-    "title": "Coordinate Systems - TODO TODO TODO FINISH THIS",
+    "title": "Coordinate Systems",
     "terms": [
         {
             "term": "Cartesian Coordinate System",
@@ -8,6 +8,11 @@
                     "questionText": "Is it a way to describe the position of a point?",
                     "correctAnswer": "Yes",
                     "correctiveFeedback": "Let's rethink this one. Cartesian coordinates do describe point positions."
+                },
+                {
+                    "questionText": "So, it is a coordinate system?",
+                    "correctAnswer": "Yes",
+                    "correctiveFeedback": "Think it through."
                 },
                 {
                     "questionText": "Does it use numbers as coordinates?",
@@ -32,7 +37,7 @@
                 {
                     "questionText": "Does it always require exactly two coordinates?",
                     "correctAnswer": "No",
-                    "correctiveFeedback": "Not quite! While 2D requires two, Cartesian coordinates can have also just 1 dimension or extend into 3D or higher dimensions."
+                    "correctiveFeedback": "Not quite! While 2D requires two, Cartesian coordinates can also have just 1 dimension or extend into 3D or higher dimensions."
                 },
                 {
                     "questionText": "Does a point always have a unique representation in this coordinate system?",
@@ -43,11 +48,6 @@
                     "questionText": "Are the axes mutually perpendicular?",
                     "correctAnswer": "Yes",
                     "correctiveFeedback": "Yes! By definition, Cartesian axes are perpendicular to one another."
-                },
-                {
-                    "questionText": "Is it called the Cartesian coordinate system?",
-                    "correctAnswer": "Yes",
-                    "correctiveFeedback": "That’s right! It’s named after René Descartes."
                 }
             ],
             "finalMessage": "Looks like I figured it out! It's the Cartesian coordinate system!"
@@ -59,6 +59,11 @@
                     "questionText": "Is it a way to describe the positions of points?",
                     "correctAnswer": "Yes",
                     "correctiveFeedback": "Incorrect! Polar coordinates describe points using radius and angle."
+                },
+                {
+                    "questionText": "So, it is a coordinate system?",
+                    "correctAnswer": "Yes",
+                    "correctiveFeedback": "Think it through."
                 },
                 {
                     "questionText": "Does it use only one coordinate for each point?",
@@ -78,7 +83,7 @@
                 {
                     "questionText": "Does every point have exactly one representation?",
                     "correctAnswer": "No",
-                    "correctiveFeedback": "Correct—points can have multiple representations, e.g., (2, 0°) and (2, 360°)."
+                    "correctiveFeedback": "If you think about it, (2, 0°) and (2, 360°) are two representations of the same point."
                 },
                 {
                     "questionText": "Does it use angles to describe a point?",
@@ -89,11 +94,6 @@
                     "questionText": "Can it describe a circle more simply than Cartesian coordinates?",
                     "correctAnswer": "Yes",
                     "correctiveFeedback": "Exactly! Circles are easier in polar form: r = constant."
-                },
-                {
-                    "questionText": "Is it called the polar coordinate system?",
-                    "correctAnswer": "Yes",
-                    "correctiveFeedback": "That’s correct—it’s called the polar coordinate system."
                 }
             ],
             "finalMessage": "Looks like I figured it out! It's the polar coordinate system!"
@@ -104,7 +104,12 @@
                 {
                     "questionText": "Is it a way to describe the positions of points?",
                     "correctAnswer": "Yes",
-                    "correctiveFeedback": "Correct! Barycentric coordinates describe points relative to reference vertices."
+                    "correctiveFeedback": "Incorrect! Barycentric coordinates describe points' positions."
+                },
+                {
+                    "questionText": "So, it is a coordinate system?",
+                    "correctAnswer": "Yes",
+                    "correctiveFeedback": "Incorrect! Barycentric coordinates are a coordinate system."
                 },
                 {
                     "questionText": "Does it measure distances from the x-axis and y-axis?",
@@ -114,7 +119,7 @@
                 {
                     "questionText": "Does it use perpendicular axes?",
                     "correctAnswer": "No",
-                    "correctiveFeedback": "Exactly—this system uses reference points like triangle vertices instead of axes."
+                    "correctiveFeedback": "This system uses reference points like triangle vertices instead of axes."
                 },
                 {
                     "questionText": "Does it use reference points?",
@@ -124,32 +129,27 @@
                 {
                     "questionText": "Is it always used with 3 reference points?",
                     "correctAnswer": "No",
-                    "correctiveFeedback": "Correct—it can use 2 points for a line, 3 for a plane, 4 for 3D space, etc."
+                    "correctiveFeedback": "Actually... we can use 2 points for a line, 3 for a plane, 4 for 3D space, etc."
                 },
                 {
-                    "questionText": "Can its coordinates be interpreted as weights of a triangle's vertices?",
+                    "questionText": "Can its coordinates in a plane be interpreted as weights of a triangle's vertices?",
                     "correctAnswer": "Yes",
-                    "correctiveFeedback": "Yes! Each coordinate represents how much weight is placed on each vertex."
+                    "correctiveFeedback": "Well, they can! Each coordinate represents how much weight is placed on each vertex."
                 },
                 {
                     "questionText": "Are the weights of triangle vertices always positive?",
                     "correctAnswer": "No",
-                    "correctiveFeedback": "Right—points outside the triangle can have negative barycentric coordinates."
+                    "correctiveFeedback": "Remember, points outside the triangle can have negative barycentric coordinates."
                 },
                 {
                     "questionText": "Can it be used to check if a point lies inside a triangle easily?",
                     "correctAnswer": "Yes",
-                    "correctiveFeedback": "Yes! If all barycentric coordinates are between 0 and 1, the point lies inside."
+                    "correctiveFeedback": "Simple rule: if all barycentric coordinates are between 0 and 1, the point lies inside."
                 },
                 {
-                    "questionText": "Is the barycenter of a triangle given by (½ , ½ , 0)?",
+                    "questionText": "In this coordinate system, is the centroid of a triangle given by (½, ½, 0)?",
                     "correctAnswer": "No",
-                    "correctiveFeedback": "Not quite! The barycenter is at (⅓, ⅓, ⅓)."
-                },
-                {
-                    "questionText": "Is it called the barycentric coordinate system?",
-                    "correctAnswer": "Yes",
-                    "correctiveFeedback": "Yes! It’s known as the barycentric coordinate system."
+                    "correctiveFeedback": "Not quite! The centroid is found by averaging the vertices, so its coordinates are (⅓, ⅓, ⅓)."
                 }
             ],
             "finalMessage": "Looks like I figured it out! It's the barycentric coordinate system!"
