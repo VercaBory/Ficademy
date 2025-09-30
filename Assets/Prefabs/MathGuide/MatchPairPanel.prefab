@@ -31,10 +31,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8534202638406427046}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 400, y: 0}
-  m_SizeDelta: {x: 400, y: 500}
+  m_SizeDelta: {x: 400, y: 0}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &6776781892036922475
 MonoBehaviour:
@@ -93,10 +93,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8534202638406427046}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: -400, y: 0}
-  m_SizeDelta: {x: 400, y: 500}
+  m_SizeDelta: {x: 400, y: 0}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &3184045096232166669
 MonoBehaviour:
@@ -210,7 +210,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b65a4beb4d505af41936706f7911060d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  leftColumn: {fileID: 4206474311273223470}
-  rightColumn: {fileID: 2939766762285492242}
+  panel: {fileID: 8534202638406427046}
   leftButtonPrefab: {fileID: 229657326930955785, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}
   rightButtonPrefab: {fileID: 229657326930955785, guid: 2c2ff137adcad774d862bc7852c0042d, type: 3}

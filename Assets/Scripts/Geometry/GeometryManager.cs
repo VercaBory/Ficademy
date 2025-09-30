@@ -45,13 +45,13 @@ public class GeometryManager : MonoBehaviour
     public void HandleGeometryScene(GeometrySceneData geometryData)
     {
         // Add Geometry Objects
-        if (geometryData.geometryObjects.ContainsKey(ObjectAction.Add))
+        if (geometryData.geometryObjects != null && geometryData.geometryObjects.ContainsKey(ObjectAction.Add))
         {
             PlotObjects(geometryData.geometryObjects[ObjectAction.Add]);
         }
 
         // Remove Geometry Objects
-        if (geometryData.geometryObjects.ContainsKey(ObjectAction.Remove))
+        if (geometryData.geometryObjects != null && geometryData.geometryObjects.ContainsKey(ObjectAction.Remove))
         {
             foreach (var obj in geometryData.geometryObjects[ObjectAction.Remove])
             {

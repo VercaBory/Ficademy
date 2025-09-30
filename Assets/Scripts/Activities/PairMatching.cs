@@ -7,8 +7,9 @@ using TMPro;
 
 public class PairMatching : MonoBehaviour
 {
-    [SerializeField] private Transform leftColumn;
-    [SerializeField] private Transform rightColumn;
+    [SerializeField] private Transform panel;
+    private Transform leftColumn;
+    private Transform rightColumn;
     [SerializeField] private GameObject leftButtonPrefab;
     [SerializeField] private GameObject rightButtonPrefab;
 
@@ -24,6 +25,16 @@ public class PairMatching : MonoBehaviour
     public void Setup(Step step, Action onComplete)
     {
         onCompleteCallback = onComplete;
+        leftColumn = panel.Find("LeftColumn");
+        rightColumn = panel.Find("RightColumn");
+
+        int answerCount = step.pairs.Length;
+        float baseHeight = 500f;
+        float height = answerCount >= 4 ? baseHeight : baseHeight * (answerCount / 4f);
+
+        var panelRect = panel.GetComponent<RectTransform>();
+        panelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+
         Populate(step.pairs);
     }
 
