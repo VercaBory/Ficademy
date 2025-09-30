@@ -9,8 +9,10 @@ public enum ContentType
     Transformation, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
     Table, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
     Image,
-    Latex
+    Latex,
     //Link
+
+    OnlyInteraction // Note: use only when dividing one step into two so that the interaction is shown under the content
 
     // NOTE: every content can also include a teacher message
 }

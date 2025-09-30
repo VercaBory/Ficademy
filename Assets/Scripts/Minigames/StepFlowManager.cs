@@ -104,6 +104,12 @@ public class StepFlowManager : MonoBehaviour
 
     public void HandleIncomingMessage(Step step)
     {
+        if (step.contentType == ContentType.OnlyInteraction)
+        {
+            // Not showing any message
+            return;
+        }
+
         if (step.contentType == ContentType.Transformation ||
            (step.contentType == ContentType.Geometry && step.geometry != null && !step.geometry.isNewScene))
         {
@@ -150,6 +156,9 @@ public class StepFlowManager : MonoBehaviour
 
         switch (step.contentType)
         {
+            case ContentType.OnlyInteraction:
+                currentActivityPanel = messageContainer; // Reset
+                break;
             case ContentType.OnlyText:
                 currentActivityPanel = messageContainer; // Reset
                 // Just a message, no interaction
@@ -460,7 +469,7 @@ public class StepFlowManager : MonoBehaviour
 
     GameObject InstantiateAnswerPanel(Step step)
     {
-        return step.contentType == ContentType.OnlyText
+        return step.contentType == ContentType.OnlyText || step.contentType == ContentType.OnlyInteraction
             ? Instantiate(horizontalAnswerPanelPrefab, currentActivityPanel)
             : Instantiate(verticalAnswerPanelPrefab, currentActivityPanel);
     }
