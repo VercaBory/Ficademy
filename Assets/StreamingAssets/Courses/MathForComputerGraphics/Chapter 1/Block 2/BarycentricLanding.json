@@ -84,7 +84,7 @@
                         "id": "optA",
                         "text": "(½ , ¼ , ¼)",
                         "isCorrect": false,
-                        "feedback": "This location is inside the triangle, we are looking for one outside."
+                        "feedback": "This location is inside the triangle; we are looking for one outside."
                     },
                     {
                         "id": "optB",
@@ -200,13 +200,13 @@
                         "id": "finalA",
                         "text": "(-½, -½, 2)",
                         "isCorrect": true,
-                        "feedback": "Correct! This corresponds to the actual runway position."
+                        "feedback": "Correct! We need negative α and negative β."
                     },
                     {
                         "id": "finalB",
                         "text": "(-⅓, ⅔, ⅔)",
                         "isCorrect": false,
-                        "feedback": "This does not match the shown runway."
+                        "feedback": "Negative α is correct, but we also need negative β."
                     }
                 ]
             }
@@ -295,32 +295,20 @@
         },
         {
             "speaker": "Teacher",
-            "message": "Success!",
-            "contentType": "Geometry",
+            "message": "Welcome home!",
+            "contentType": "Transformation",
             "interaction": "Continue",
-            "geometry": {
-                "isNewScene": false,
-                "geometryObjects": {
-                    "Remove": [
-                        {
-                            "id": "plane1"
-                        }
-                    ],
-                    "Add": [
-                        {
-                            "id": "plane2",
-                            "objectType": "Icon",
-                            "iconData": {
-                                "iconName": "airplane",
-                                "tag": "Airplane",
-                                "position": [
-                                    0.5,
-                                    10
-                                ]
-                            }
-                        }
-                    ]
-                }
+            "transformation": {
+                "id": "traj1",
+                "objectId": "plane1",
+                "type": "Trajectory",
+                "trajectoryData": {
+                    "expression": "-18x + 19",
+                    "usage": "UseAsTrajectory",
+                    "isLeftToRight": false,
+                    "domainStart": 0.5
+                },
+                "duration": 20
             }
         }
     ]

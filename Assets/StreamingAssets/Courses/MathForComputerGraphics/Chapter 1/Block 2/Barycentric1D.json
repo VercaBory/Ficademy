@@ -51,7 +51,7 @@
             "saveFact": true,
             "factData": {
                 "text1": "Barycentric coordinates in 1D",
-                "text2": "A point P on a line defined by points A and B can be expressed as P = αA + βB, where α + β = 1. The pair (α, β) are the barycentric coordinates of P with respect to A and B.",
+                "text2": "A point P on a line defined by points A and B can be expressed as P = αA + βB, where α + β = 1. The pair (α, β) is the barycentric coordinates of P with respect to A and B.",
                 "speaker": "Teacher"
             }
         },
@@ -127,13 +127,13 @@
         },
         {
             "speaker": "Assistant",
-            "message": "And do barycentric coordinates work for higher dimensions as well?.",
+            "message": "And do barycentric coordinates work for higher dimensions as well?",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
-            "message": "In any dimension, you express a point as a weighted sum of reference points, with weights summing to one: P = α1A1 + α2A2 + ... + αnAn, where Σαi = 1.",
+            "message": "In any dimension, you express a point as a weighted sum of reference points: P = α1A1 + α2A2 + ... + αnAn, where weights sum to 1.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
@@ -145,7 +145,7 @@
         },
         {
             "speaker": "Assistant",
-            "message": "Let’s recap with a quick flashcard!",
+            "message": "Let’s recap with quick flashcards!",
             "contentType": "OnlyText",
             "interaction": "Flashcards",
             "flashcards": [

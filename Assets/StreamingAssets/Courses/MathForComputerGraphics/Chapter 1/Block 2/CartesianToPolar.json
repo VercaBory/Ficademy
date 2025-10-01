@@ -122,7 +122,7 @@
                         "id": "ans1",
                         "text": "r = 2 , θ ≈ 330°",
                         "isCorrect": false,
-                        "feedback": "This is the wrong quadrant."
+                        "feedback": "The formula is: r = √(x² + y²), θ = arctan(y/x) "
                     },
                     {
                         "id": "ans2",
@@ -134,24 +134,24 @@
                         "id": "ans3",
                         "text": "r = 2, θ ≈ 150°",
                         "isCorrect": false,
-                        "feedback": "Check your distance — the radius is not 2."
+                        "feedback": "Check your distance: r = √(x² + y²) "
                     },
                     {
                         "id": "ans4",
                         "text": "r = 4 , θ ≈ 150°",
                         "isCorrect": true,
-                        "feedback": "Well done! We get the radius using the Pythagorean theorem, and the angle from the arctangent — just be careful about the quadrant."
+                        "feedback": "Pythagorean theorem and arctan rules! Just be careful about the quadrant."
                     }
                 ]
             }
         },
         {
             "speaker": "Teacher",
-            "message": "Well done! Here’s the triangle with formulas. TODO IMAGE",
+            "message": "Well done! We get the radius using the Pythagorean theorem, and the angle from the arctan.",
             "contentType": "Image",
             "interaction": "Continue",
             "imageData": {
-                "imageName": "polar_triangle.png",
+                "imageName": "cartesianToPolar.png",
                 "description": "Triangle showing conversion formulas from Cartesian to polar coordinates",
                 "height": 400
             },
@@ -305,9 +305,9 @@
                     "expression": "sqrt(16 - x^2)",
                     "usage": "UseAsTrajectory",
                     "domainStart": -4,
-                    "domainEnd": 3.8,
-                    "duration": 3
-                }
+                    "domainEnd": 4
+                },
+                "duration": 3
             }
         }
     ]

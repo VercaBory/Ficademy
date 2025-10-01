@@ -104,7 +104,7 @@
         },
         {
             "speaker": "Assistant",
-            "message": "Perfect! So we can write the same set in polar coords as: {(r,θ) ∣ r ≤ 1, θ ∈ [0,2π)}.",
+            "message": "Perfect! So we can write the same set in polar coords as:\n{(r,θ) ∣ r ≤ 1, θ ∈ [0,2π)}.",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
@@ -123,8 +123,7 @@
                 "answers": [
                     {
                         "text": "A circle with radius 2",
-                        "isCorrect": true,
-                        "feedback": "Correct! r=2 is the circle of radius 2."
+                        "isCorrect": true
                     },
                     {
                         "text": "A circle with radius 4",
@@ -153,7 +152,7 @@
                     {
                         "text": "x² + y² = 2",
                         "isCorrect": false,
-                        "feedback": "No, r=2 means radius²=4."
+                        "feedback": "No, r is 2, but we need radius²=4."
                     },
                     {
                         "text": "x² - y² = 2",
@@ -175,7 +174,7 @@
         },
         {
             "speaker": "Teacher",
-            "message": "Now the intersection can be written as: {(x,y) ∣ x²+y² ≤ 1} ∩ {(x,y) ∣ x²+y² = 4}.",
+            "message": "Now the union can be written as: {(x,y) ∣ x²+y² ≤ 1} ∪ {(x,y) ∣ x²+y² = 4}.",
             "contentType": "Image",
             "interaction": "Continue",
             "imageData": {

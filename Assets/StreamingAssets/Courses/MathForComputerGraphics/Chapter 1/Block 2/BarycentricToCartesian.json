@@ -43,7 +43,13 @@
         },
         {
             "speaker": "Assistant",
-            "message": "Yes captain, but we have only barycentric coordinates of four nearby airports: (0 , 0.2 , 0.8), (½ , ¼ , ¼), (2 , -½ , -½), (-⅓ , ⅔ , ⅔). ",
+            "message": "Yes, captain, we know Cartesian coordinates of three nearby radio towers:\nA[0,0], B[4,0], C[0,3].",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
+        },
+        {
+            "speaker": "Assistant",
+            "message": "And we see on the radar 4 airports with these barycentric coordinates (0 , 0.2 , 0.8), (½ , ¼ , ¼), (2 , -½ , -½), (-⅓ , ⅔ , ⅔) relative to the towers.",
             "contentType": "Geometry",
             "interaction": "Continue",
             "geometry": {
@@ -173,7 +179,7 @@
         },
         {
             "speaker": "Assistant",
-            "message": "Which coordinates could be of the airport we are looking for?",
+            "message": "But which one is our airport?!?",
             "contentType": "OnlyText",
             "interaction": "Continue"
         },
@@ -481,7 +487,7 @@
         },
         {
             "speaker": "Teacher",
-            "message": "We know the towers’ positions are: A(0,0), B(4,0), C(0,3) and weights α = ½ , β = ¼ , γ = ¼ .",
+            "message": "We know the towers’ positions are: A[0,0], B[4,0], C[0,3] and weights α = ½ , β = ¼ , γ = ¼ .",
             "contentType": "OnlyText",
             "interaction": "None"
         },
@@ -604,9 +610,9 @@
                 "trajectoryData": {
                     "expression": "x - 0.25",
                     "usage": "UseAsTrajectory",
-                    "domainEnd": 1,
-                    "duration": 3
-                }
+                    "domainEnd": 1
+                },
+                "duration": 3
             }
         }
     ]

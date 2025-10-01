@@ -20,7 +20,8 @@
       "contentType": "Image",
       "interaction": "Continue",
       "imageData": {
-        "imageName": "barycentric-intro.png"
+        "imageName": "barycentric-intro.png",
+        "height": 560
       }
     },
     {
@@ -59,7 +60,8 @@
       "contentType": "Image",
       "interaction": "Continue",
       "imageData": {
-        "imageName": "barycentric-inside.png"
+        "imageName": "barycentric-inside.png",
+        "height": 560
       },
       "saveFact": true,
       "factData": {
@@ -67,12 +69,6 @@
         "text2": "If all weights (α, β, γ) are between 0 and 1, then point P lies inside the triangle ABC.",
         "speaker": "Assistant"
       }
-    },
-    {
-      "speaker": "Assistant",
-      "message": "TODO FIX THIS: image use labda, but here I have α, β, γ",
-      "contentType": "OnlyText",
-      "interaction": "Continue"
     },
     {
       "speaker": "Teacher",
@@ -93,13 +89,14 @@
       }
     },
     {
-      "speaker": "Assistant",
+      "speaker": "Teacher",
       "message": "Exactly! If α is negative, then P is in the half-plane with boundary line BC, opposite A.",
       "contentType": "Image",
       "interaction": "Continue",
       "saveFact": true,
       "imageData": {
-        "imageName": "barycentric-lambda1(2).png"
+        "imageName": "barycentric-lambda1(2).png",
+        "height": 560
       },
       "factData": {
         "text1": "Barycentric coords with negative weights",
@@ -108,7 +105,7 @@
       }
     },
     {
-      "speaker": "Teacher",
+      "speaker": "Assistant",
       "message": "Depending on which weight is negative, P ends up outside across that vertex.",
       "contentType": "OnlyText",
       "interaction": "Continue"
@@ -119,7 +116,8 @@
       "contentType": "Image",
       "interaction": "Continue",
       "imageData": {
-        "imageName": "barycentric-segments(2).png"
+        "imageName": "barycentric-segments(2).png",
+        "height": 560
       }
     },
     {
@@ -160,7 +158,7 @@
       "multipleChoice": {
         "answers": [
           {
-            "text": "P is in the half-plane, with boundary line BC, opposite B.",
+            "text": "P is in the half-plane, with boundary line BC, opposite A.",
             "isCorrect": false
           },
           {
@@ -176,7 +174,8 @@
       "contentType": "Image",
       "interaction": "Continue",
       "imageData": {
-        "imageName": "barycentric-segments-C.png"
+        "imageName": "barycentric-segments-C.png",
+        "height": 560
       }
     },
     {
@@ -185,7 +184,8 @@
       "contentType": "Image",
       "interaction": "Continue",
       "imageData": {
-        "imageName": "barycentric-segments.png"
+        "imageName": "barycentric-segments.png",
+        "height": 560
       }
     },
     {

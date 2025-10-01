@@ -1,6 +1,6 @@
 {
     "title": "Introduction to Coordinate Systems",
-    "description": "Lesson about different coordinate systems including 1D, 2D, 3D Cartesian, polar, spherical, and barycentric coordinates.",
+    "description": "Lesson about different coordinate systems, including 1D, 2D, 3D Cartesian, polar, spherical, and barycentric coordinates.",
     "pathToSources": "Courses/MathForComputerGraphics/Chapter 1/Block 2/",
     "steps": [
         {
@@ -19,7 +19,7 @@
             "speaker": "Assistant",
             "message": "Let’s start with the simplest one: the number line.",
             "contentType": "OnlyText",
-            "interaction": "None"
+            "interaction": "Continue"
         },
         {
             "speaker": "Assistant",
@@ -44,9 +44,9 @@
         },
         {
             "speaker": "Assistant",
-            "message": "Now, if we step up into 2D:",
+            "message": "Now, let's step up into 2D...",
             "contentType": "OnlyText",
-            "interaction": "None"
+            "interaction": "Continue"
         },
         {
             "speaker": "Teacher",
@@ -68,7 +68,7 @@
             "saveFact": true,
             "imageData": {
                 "imageName": "cartesian(1).png",
-                "height": 400
+                "height": 500
             },
             "factData": {
                 "text1": "Point in 2D Cartesian coordinates",
@@ -107,7 +107,7 @@
             "interaction": "Continue",
             "imageData": {
                 "imageName": "polar.png",
-                "height": 400
+                "height": 500
             }
         },
         {
@@ -117,12 +117,12 @@
             "interaction": "Continue",
             "imageData": {
                 "imageName": "polar vs cartesian 1.png",
-                "height": 400
+                "height": 500
             }
         },
         {
             "speaker": "Assistant",
-            "message": "Very interesting! Now, what do we have to add to extend polar coordinates in 2D to spherical coordinates in 3D?",
+            "message": "Fascinating! Now, what do we have to add to extend polar coordinates in 2D to spherical coordinates in 3D?",
             "contentType": "OnlyText",
             "interaction": "MultipleChoice",
             "multipleChoice": {
@@ -162,12 +162,19 @@
         },
         {
             "speaker": "Assistant",
-            "message": "They use reference points and weights that sum up to 1 to describe a position. Super useful in computer graphics for things like interpolation and shading.",
+            "message": "Barycentric coordinates describe a point as a weighted combination of reference points.",
             "contentType": "Image",
             "interaction": "Continue",
             "imageData": {
-                "imageName": "barycentric-ilustration.png"
+                "imageName": "barycentric-ilustration.png",
+                "height": 400
             }
+        },
+        {
+            "speaker": "Assistant",
+            "message": "Super useful in computer graphics for things like interpolation and shading.",
+            "contentType": "OnlyText",
+            "interaction": "Continue"
         },
         {
             "speaker": "Assistant",
