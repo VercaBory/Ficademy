@@ -13,7 +13,7 @@ public class TransformationData
     public ReflectionData reflectionData; // Optional: for reflection transformations
     public FunctionData trajectoryData; // Optional: for trajectory-based transformations
     public MatrixData matrixData = new MatrixData(); // to be displayed in the UI
-    public float duration = 2f; // Duration of the transformation in seconds
+    public float duration = 2f; // Duration of the transformation (TODO currently is not seconds! need fixing)
 }
 
 

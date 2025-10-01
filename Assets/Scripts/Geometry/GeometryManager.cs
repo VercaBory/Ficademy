@@ -328,7 +328,12 @@ public class GeometryManager : MonoBehaviour
         // Keep track of previous position for rotation
         Vector3 previousPos = startPosition;
 
-        while (x <= trajectoryData.domainEnd)
+        if (!trajectoryData.isLeftToRight)
+        {
+            step *= -1;
+        }
+
+        while ((trajectoryData.isLeftToRight && x <= trajectoryData.domainEnd) || (!trajectoryData.isLeftToRight && x >= trajectoryData.domainStart))
         {
             float y = SimpleFunctionParser.Evaluate(trajectoryData.expression, x);
             Vector3 localPos = new Vector3(x, y, startPosition.z);

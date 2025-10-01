@@ -181,6 +181,7 @@ public class FunctionData
     public float domainEnd = 10f;
     public int steps = 50; // Number of segments to use when plotting the function
     public string label = "f(x)";
+    public bool isLeftToRight = true; // Use this for trajectories, if the plane/rocket is supposed to fly to the left
     public Color color = new Color32(0x21, 0x9E, 0xBC, 0xFF);
     public ErrorType playerErrorType = ErrorType.NoError; // How to visualize the error (distance from player to the curve), if any
     public ErrorType objectsErrorType = ErrorType.NoError; // How to visualize the error (distance from game objects to the curve), if any
