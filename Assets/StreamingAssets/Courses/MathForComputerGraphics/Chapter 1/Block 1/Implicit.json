@@ -139,7 +139,7 @@
         },
         {
             "speaker": "Assistant",
-            "message": "Now let’s take a look if we can find the right equation for this line:",
+            "message": "Now let’s take a look at what we can do with the equation for line x+2y-3=0.",
             "interaction": "Continue",
             "contentType": "Geometry",
             "geometry": {
@@ -162,7 +162,7 @@
                             "objectType": "Function",
                             "functionData": {
                                 "expression": "-0.5x + 1.5",
-                                "label": "x + 2y - 3 = 0"
+                                "label": ""
                             }
                         }
                     ]
@@ -304,7 +304,13 @@
                                     0
                                 ],
                                 "radius": 2,
-                                "filled": true
+                                "filled": true,
+                                "color": {
+                                    "r": 0.5412,
+                                    "g": 0.7882,
+                                    "b": 0.149,
+                                    "a": 0.5
+                                }
                             }
                         }
                     ]
@@ -337,7 +343,8 @@
             "contentType": "Image",
             "interaction": "MultipleChoice",
             "imageData": {
-                "imageName": "implicit-1.png"
+                "imageName": "implicit-1.png",
+                "height": 550
             },
             "multipleChoice": {
                 "answers": [
