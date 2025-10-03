@@ -10,14 +10,17 @@
         },
         {
             "speaker": "Teacher",
-            "message": "But we shouldn’t skip the formal definition. TODO TODO to image",
-            "contentType": "Latex",
+            "message": "But we shouldn’t skip the formal definition",
+            "contentType": "Image",
             "interaction": "Continue",
-            "latexDef": "\\alpha_1 v_1 + \\alpha_2 v_2 + \\cdots + \\alpha_k v_k \\,\\text{ where }\\, \\alpha_1, \\alpha_2, \\ldots, \\alpha_k \\text{ are scalars}",
             "saveFact": true,
             "factData": {
                 "title": "Definition of a Linear Combination",
                 "text": "A linear combination of vectors v₁, v₂, …, vₖ is any vector of the form α₁v₁ + α₂v₂ + … + αₖvₖ, where the α’s are real numbers."
+            },
+            "imageData": {
+                "imageName": "linearCombinationDef.png",
+                "height": 280
             }
         },
         {
