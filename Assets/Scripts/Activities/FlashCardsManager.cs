@@ -91,22 +91,22 @@ public class FlashCardsManager : MonoBehaviour
     //public void InitializeTopCard(int index)
     public void InitializeTopCard()
     {
+        Logger.LogFlashcardShown(currentDeck[0].frontText, currentDeck[0].backText);
         //if (index >= 0 && index < currentDeck.cards.Count)
         //{
         Debug.Log("Initializing top card with index: " + currentCardIndex + currentDeck[0].frontText);
         frontTextUI.text = currentDeck[0].frontText;
         backTextUI.text = currentDeck[0].backText;
-        Debug.Log("flashcard status: " + currentDeck[0].status);
         if (currentDeck.Count > 1)
         {
             nextCardFrontTextUI.text = currentDeck[1].frontText;
         }
 
-
         frontTextUI.gameObject.SetActive(true);
         backTextUI.gameObject.SetActive(false);
         isFront = true;
-        //}
+        flipButton.SetActive(true);
+        backButtonsGroup.SetActive(false);
     }
 
     public void FlipCard()
@@ -158,6 +158,7 @@ public class FlashCardsManager : MonoBehaviour
     // Call this function when the "known" button is pressed
     public void OnKnowThisCard()
     {
+        Logger.LogFlashcardResponse("Know");
         activeDeck.RemoveAt(currentCardIndex);
         if (activeDeck.Count >= 1)
         {
@@ -181,6 +182,8 @@ public class FlashCardsManager : MonoBehaviour
     // Call this function when the "unsure" button is pressed
     public void OnNotSureAboutCard()
     {
+        Logger.LogFlashcardResponse("NotSure");
+
         activeDeck.RemoveAt(currentCardIndex);
         if (activeDeck.Count >= 1)
         {
@@ -205,6 +208,8 @@ public class FlashCardsManager : MonoBehaviour
     // Call this function when the "don't know" button is pressed
     public void OnDontKnowThisCard()
     {
+        Logger.LogFlashcardResponse("DontKnow");
+
         if (activeDeck.Count >= 1)
         {
             currentCardIndex = (currentCardIndex + 1) % activeDeck.Count;
@@ -280,6 +285,8 @@ public class FlashCardsManager : MonoBehaviour
             frontTextUI.gameObject.SetActive(true);
             backTextUI.gameObject.SetActive(false);
             isFront = true;
+
+            Logger.LogFlashcardShown(nextCard.frontText, nextCard.backText);
         }
 
     }
@@ -329,7 +336,6 @@ public class FlashCardsManager : MonoBehaviour
             var nextCard = activeDeck[currentCardIndex];
             nextCardFrontTextUI.text = nextCard.frontText;
             nextCardFrontTextUI.gameObject.SetActive(true);
-            Debug.Log("flashcard " + currentCardIndex + " status: " + nextCard.status);
 
         }
         else

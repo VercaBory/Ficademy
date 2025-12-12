@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using TMPro;
 using System.IO;
 using Newtonsoft.Json;
+using System.Text.RegularExpressions;
 
 
 public class StepFlowManager : MonoBehaviour
@@ -12,7 +13,6 @@ public class StepFlowManager : MonoBehaviour
     [Header("Prefabs")]
     public GameObject teacherMessagePrefab;
     public GameObject asistentMessagePrefab;
-    public GameObject userMessagePrefab;
     public GameObject answerButtonPrefab;
     public GameObject yesNoButtonsPrefab; // TODO tohle dat eventuelne taky do QuestionManageru
     public GameObject horizontalAnswerPanelPrefab;
@@ -21,7 +21,8 @@ public class StepFlowManager : MonoBehaviour
     public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
     public GameObject functionGraphPrefab;
     public GameObject geometryPrefab; // has RectTransform
-
+    public GameObject imagePanelPrefab;
+    public GameObject composedActivityPanelPrefab; // stores the panel for content besides geometry (helps to instantiate multiple choice, yes/no, etc.)
     //public FlashCardsManager flashcardPrefab; // TODO tohle asi udelat jako object ve flashcardPrefab (identicky tomu jak je to u matchPairdPrefab)
 
 
@@ -41,11 +42,13 @@ public class StepFlowManager : MonoBehaviour
     public MultipleChoiceManager multipleChoiceManager;
     public YesNoQuestionManager yesNoQuestionManager;
     public GeometryManager geometryManager;
+    public ImageManager imageManager;
     public TableManager tableManager;
+    public FactSheetManager factSheetManager;
 
     [Header("Step Flow Settings")]
-    private string jsonFileName = "Courses/DummyCourse/Chapter 1/Block 1/MathGuide-level1.json";
     private List<Step> steps;
+    private string pathToSources;
     private int currentStep;
     private bool awaitingResponse;
     List<string> positiveEvaluations = new List<string> { "Great job!", "Well done!", "Correct!" };
@@ -63,6 +66,11 @@ public class StepFlowManager : MonoBehaviour
         navigationPanel.SetActive(false);
     }
 
+    public void SetPathToSources(string path)
+    {
+        pathToSources = path;
+    }
+
     public void StartStepFlow()
     {
         if (steps == null || steps.Count == 0)
@@ -73,28 +81,14 @@ public class StepFlowManager : MonoBehaviour
         StartCoroutine(PlaySteps());
     }
 
-    /*void LoadJson()
-    {
-        string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
-        if (File.Exists(path))
-        {
-            string json = File.ReadAllText(path);
-            steps = JsonConvert.DeserializeObject<List<Step>>(json);
-        }
-        else
-        {
-            Debug.LogError("JSON not found: " + path);
-        }
-    }*/
-
     IEnumerator PlaySteps()
     {
         while (currentStep < steps.Count)
         {
-            Debug.Log($"Playing step {currentStep + 1} of {steps.Count}");
             Step step = steps[currentStep];
 
             HandleIncomingMessage(step);
+            Logger.LogStepShown(step.message, step.contentType.ToString(), step.interaction.ToString());
             //yield return new WaitForSeconds(0.5f);
             InstantiateStep(step);
             ScrollToBottomSmooth();
@@ -103,10 +97,19 @@ public class StepFlowManager : MonoBehaviour
             yield return new WaitUntil(() => !awaitingResponse);
             currentStep++;
         }
+
+        Debug.Log("All steps done");
+        LectureSessionManager.OnLectureCompleted();
     }
 
     public void HandleIncomingMessage(Step step)
     {
+        if (step.contentType == ContentType.OnlyInteraction)
+        {
+            // Not showing any message
+            return;
+        }
+
         if (step.contentType == ContentType.Transformation ||
            (step.contentType == ContentType.Geometry && step.geometry != null && !step.geometry.isNewScene))
         {
@@ -116,23 +119,26 @@ public class StepFlowManager : MonoBehaviour
         {
             AddMessage(step.message, step.speaker);
         }
+
     }
 
-    public void AddMessage(string text, string speaker)
+    public void AddMessage(string text, Speaker speaker)
     {
-        if (speaker == "student")
-        {
-            currentTeacherMessage = Instantiate(userMessagePrefab, messageContainer);
-        }
-        else if (speaker == "assistant")
+
+        if (speaker == Speaker.Assistant)
         {
             currentTeacherMessage = Instantiate(asistentMessagePrefab, messageContainer);
-        }
+        } // Speaker.Teacher
         else
         {
             currentTeacherMessage = Instantiate(teacherMessagePrefab, messageContainer);
         }
 
+        // Maybe:
+        // if (speaker == Speaker.Student)
+        // {
+        //     currentTeacherMessage = Instantiate(userMessagePrefab, messageContainer); // TODO nesmazat tohle?
+        // }
         currentTeacherMessage.GetComponentInChildren<TextMeshProUGUI>().text = text;
     }
 
@@ -150,10 +156,16 @@ public class StepFlowManager : MonoBehaviour
 
         switch (step.contentType)
         {
+            case ContentType.OnlyInteraction:
+                currentActivityPanel = messageContainer; // Reset
+                break;
             case ContentType.OnlyText:
                 currentActivityPanel = messageContainer; // Reset
                 // Just a message, no interaction
                 //awaitingResponse = false;
+                break;
+            case ContentType.Latex:
+                InstantiateLatex(step);
                 break;
             case ContentType.Geometry:
                 HandleGeometry(step);
@@ -166,13 +178,12 @@ public class StepFlowManager : MonoBehaviour
                 InstantiateTable(step);
                 break;
             case ContentType.Image:
-                // TODO implement image
-                Debug.LogWarning("Image content type is not implemented yet.");
+                InstantiateImage(step);
                 break;
-            case ContentType.Link:
-                // TODO implement link
-                Debug.LogWarning("Link content type is not implemented yet.");
-                break;
+            // case ContentType.Link:
+            //     // TODO implement link
+            //     Debug.LogWarning("Link content type is not implemented yet.");
+            //     break;
             default:
                 Debug.LogWarning("Unknown type of content");
                 //awaitingResponse = false;
@@ -191,27 +202,18 @@ public class StepFlowManager : MonoBehaviour
                 break;
 
             case Interaction.Continue:
-                Debug.Log("Continue interaction");
-                NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
-                {
-                    awaitingResponse = false;
-                    ScrollToBottomSmooth();
-                });
-
+                HandleContinueInteraction(step);
                 break;
 
             case Interaction.MultipleChoice:
-                Debug.Log("MultipleChoice interaction");
                 InstantiateMultipleChoice(step);
                 break;
 
             case Interaction.Pairing:
-                Debug.Log("Pairing interaction");
                 InstantiateMatchPairs(step);
                 break;
 
             case Interaction.Flashcards:
-                Debug.Log("Flashcards interaction");
                 InstantiateFlashcard(step);
                 break;
 
@@ -221,20 +223,32 @@ public class StepFlowManager : MonoBehaviour
                 break;
 
         }
-        Debug.Log("Interaction spawned");
     }
 
     // INTERACTION METHODS
+
+    void HandleContinueInteraction(Step step)
+    {
+        NavigationPanelUtility.SetupPanel(navigationPanel, true, step.saveFact, () =>
+        {
+            awaitingResponse = false;
+            ScrollToBottomSmooth();
+        });
+    }
     void InstantiateMultipleChoice(Step step)
     {
-        ClearOldAnswerPanel();
+        if (step.contentType == ContentType.Geometry && step.geometry != null && !step.geometry.isNewScene)
+        {
+            ClearOldAnswerPanel();
+        }
 
         GameObject panel = InstantiateAnswerPanel(step);
 
         multipleChoiceManager.Setup(
             step.multipleChoice,
-            (isCorrect, feedbackText) => HandleAnswerFeedback(isCorrect, feedbackText),
+            (isCorrect, feedbackText) => HandleAnswerFeedback(isCorrect, feedbackText, step.saveFact),
             true, // invoke on any answer to show feedback
+            false, // terminate after any answer - false to allow continuing with multiple correct answers
             panel.transform
         );
 
@@ -252,8 +266,8 @@ public class StepFlowManager : MonoBehaviour
         var matchUI = panel.GetComponentInChildren<PairMatching>();
         matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
-            AddMessage("All pairs matched!", "assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
-            NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+            //AddMessage("All pairs matched!", "Assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
+            NavigationPanelUtility.SetupPanel(navigationPanel, true, false, () =>
             {
                 awaitingResponse = false;
                 ScrollToBottomSmooth();
@@ -273,7 +287,10 @@ public class StepFlowManager : MonoBehaviour
         {
             Debug.Log("Flashcard completed");
             //NextStep();
-            NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+            NavigationPanelUtility.SetupPanel(navigationPanel,
+            showFlowButton: true,
+            showFactButton: false,
+            () =>
             {
                 awaitingResponse = false;
                 ScrollToBottomSmooth();
@@ -305,9 +322,22 @@ public class StepFlowManager : MonoBehaviour
         if (step.geometry.isNewScene)
         {
             Debug.Log("Setting up new geometry scene");
-            GameObject activityPanel = Instantiate(geometryManager.geometryPrefab, messageContainer); // stores the geometry panel and the multiple choice panel
+            GameObject activityPanel = Instantiate(geometryManager.gridPrefab, messageContainer); // stores the geometry panel and the multiple choice panel
             currentActivityPanel = activityPanel.transform;
             var gridPanel = activityPanel.transform.Find("GridPanel");
+            var rectActivity = activityPanel.gameObject.GetComponent<RectTransform>();
+            var rectGrid = gridPanel.gameObject.GetComponent<RectTransform>();
+
+            rectActivity.sizeDelta = new Vector2(
+                rectActivity.rect.width,
+                step.geometry.properties.gridHeight
+            );
+
+            rectGrid.sizeDelta = new Vector2(
+                rectGrid.rect.width,
+                step.geometry.properties.gridHeight
+            );
+
             geometryManager.Setup(step.geometry, gridPanel.GetComponent<RectTransform>());
         }
 
@@ -334,8 +364,63 @@ public class StepFlowManager : MonoBehaviour
             return;
         }
 
-        tableManager.Setup(step.table, messageContainer);
+        GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
+        currentActivityPanel = activityPanel.transform;
+        tableManager.Setup(step.table, activityPanel.transform);
     }
+
+    void InstantiateImage(Step step)
+    {
+        if (step.imageData.imageName == null || step.imageData.imageName == "")
+        {
+            Debug.LogWarning("No image path provided.");
+            return;
+        }
+
+
+        GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
+        currentActivityPanel = activityPanel.transform;
+        GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
+        imageManager.SetupImagePanel(imagePanel, pathToSources);
+        imageManager.ShowImage(step.imageData);
+    }
+
+
+    void InstantiateLatex(Step step)
+    {
+        /*
+        // TODO try this out
+        if (string.IsNullOrEmpty(step.latexDef))
+        {
+            Debug.LogWarning("No LaTeX definition provided.");
+            return;
+        }
+
+        string imagePath = Path.Combine(Application.streamingAssetsPath, pathToSources, "latex_output.png");
+        LatexRenderer.RenderLatex(step.latexDef, imagePath); // Render image to StreamingAssets path
+
+        GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
+        currentActivityPanel = activityPanel.transform;
+        GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
+        var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
+        imageComponent.texture = LoadTexture(imagePath); // Load rendered PNG to Texture2D*/
+
+        // WOKRING VERSION
+        Debug.Log("Latex content type");
+        string imgName = "latex_output.png";
+        string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources, imgName);
+        LatexRenderer.RenderLatex(step.latexDef, imgPath);
+        Debug.Log("Latex rendered to image: " + imgPath);
+        GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
+        currentActivityPanel = activityPanel.transform;
+        GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
+        ImageData imageData = new ImageData();
+        imageData.imageName = imgName;
+        imageManager.SetupImagePanel(imagePanel, pathToSources);
+        imageManager.ShowImage(imageData);
+
+    }
+
     private IEnumerator Delay(float seconds = 5f)
     {
         yield return new WaitForSeconds(seconds);
@@ -384,12 +469,12 @@ public class StepFlowManager : MonoBehaviour
 
     GameObject InstantiateAnswerPanel(Step step)
     {
-        return step.contentType == ContentType.OnlyText
+        return step.contentType == ContentType.OnlyText || step.contentType == ContentType.OnlyInteraction
             ? Instantiate(horizontalAnswerPanelPrefab, currentActivityPanel)
             : Instantiate(verticalAnswerPanelPrefab, currentActivityPanel);
     }
 
-    void HandleAnswerFeedback(bool isCorrect, string feedbackText)
+    void HandleAnswerFeedback(bool isCorrect, string feedbackText, bool showFactButton = false)
     {
         string evaluationText = isCorrect
             ? GetRandomEvaluation(positiveEvaluations)
@@ -402,6 +487,7 @@ public class StepFlowManager : MonoBehaviour
             NavigationPanelUtility.SetupPanel(
                 navigationPanel,
                 showFlowButton,
+                false, // NOTE: not allow to save fact with more correct answers
                 () =>
                 {
                     if (multipleChoiceManager.AllCorrectAnswersSelected())
@@ -414,6 +500,7 @@ public class StepFlowManager : MonoBehaviour
                         multipleChoiceManager.ResetAnswers();
                         NavigationPanelUtility.SetupPanel(
                             navigationPanel,
+                            false,
                             false,
                             null,
                             "Ou no!",
@@ -431,7 +518,7 @@ public class StepFlowManager : MonoBehaviour
         {
             if (isCorrect)
             {
-                NavigationPanelUtility.SetupPanel(navigationPanel, true, () =>
+                NavigationPanelUtility.SetupPanel(navigationPanel, true, showFactButton, () =>
                 {
                     awaitingResponse = false;
                     ScrollToBottomSmooth();
@@ -441,7 +528,8 @@ public class StepFlowManager : MonoBehaviour
             }
             else
             {
-                NavigationPanelUtility.SetupPanel(navigationPanel, false, null, evaluationText, feedbackText, "Continue");
+                NavigationPanelUtility.SetupPanel(navigationPanel, false, false, null,
+                                 evaluationText, feedbackText, "Continue");
             }
         }
     }
@@ -449,6 +537,40 @@ public class StepFlowManager : MonoBehaviour
     string GetRandomEvaluation(List<string> evaluations)
     {
         return evaluations[Random.Range(0, evaluations.Count)];
+    }
+
+    public void SaveFact()
+    {
+        Debug.Log("Saving fact for step: " + currentStep);
+        var step = steps[currentStep];
+        if (!step.saveFact)
+        {
+            return; // No fact to save
+        }
+
+        if (step.factData != null && step.factData.text1 != "")
+        {
+            factSheetManager.SaveFact(step.factData.text1, step.factData.text2, step.factData.speaker);
+            return;
+        }
+
+
+        switch (step.interaction)
+        {
+            case Interaction.Continue:
+                factSheetManager.SaveFact(step.message, "", step.factData.speaker);
+                break;
+
+            case Interaction.MultipleChoice:
+                Debug.Log("Saving fact for multiple choice interaction");
+                string correctAnswer = multipleChoiceManager.GetCorrectAnswerText();
+                factSheetManager.SaveFact(step.message, correctAnswer, step.factData.speaker);
+                break;
+
+            default:
+                factSheetManager.SaveFact(step.message, "", step.factData.speaker);
+                break;
+        }
     }
 
 }

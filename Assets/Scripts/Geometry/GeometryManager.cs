@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using System.Collections;
+using TMPro;
 
 public class GeometryManager : MonoBehaviour
 {
@@ -9,12 +10,14 @@ public class GeometryManager : MonoBehaviour
     public GeometryObjectPlotter objectPlotter;
     public GameObjectPlacer objectPlacer;
     public FunctionPlotter functionPlotter;
-    private RectTransform geometryPanel;
+    private RectTransform gridPanel; // current grid parent
     public Dictionary<string, GameObject> currentGeometryObjects = new Dictionary<string, GameObject>();
-    public GameObject geometryPrefab; // has RectTransform
-    public RectTransform GetGeometryPanel()
+    public GameObject gridPrefab; // has RectTransform
+    public GameObject matrixPanelPrefab; // has the whole layout for matrix (for 2d and 3D)
+
+    public RectTransform GetGridPanel()
     {
-        return geometryPanel;
+        return gridPanel;
     }
     public void Setup(GeometrySceneData geometryData, RectTransform parent)
     {
@@ -24,60 +27,31 @@ public class GeometryManager : MonoBehaviour
             return;
         }
 
-        this.geometryPanel = parent;
+        this.gridPanel = parent;
         InitializeGrid(geometryData.properties);
     }
 
     // Call this to initialize the grid from the data model
     public void InitializeGrid(GridProperties properties)
     {
-        // Parse basis vectors if provided, else use default
-        Vector2? basisX = null;
-        Vector2? basisY = null;
-        if (properties.basisVectors != null && properties.basisVectors.Count >= 2)
+        float margin = 0.5f;
+        gridManager.InitializeGrid(this.gridPanel, properties, margin);
+        if (properties.showAxes || properties.showGridLines)
         {
-            var bx = properties.basisVectors[0];
-            var by = properties.basisVectors[1];
-            if (bx.Count >= 2 && by.Count >= 2)
-            {
-                basisX = new Vector2(bx[0], bx[1]);
-                basisY = new Vector2(by[0], by[1]);
-            }
-        }
-        /*float extent = properties.gridExtent > 0 ? properties.gridExtent : 10f;
-        float minX = -extent;
-        float maxX = extent;
-        float minY = -extent;
-        float maxY = extent;*/
-        float minX = properties.gridBounds.x;
-        float maxX = properties.gridBounds.y;
-        float minY = properties.gridBounds.z;
-        float maxY = properties.gridBounds.w;
-        // TODO udelat tam to doplneni aby grid byl vzdy az po okraj (resp. klidne muze pretekat)
-        float margin = 2f;
-        if (properties.origin != null && properties.origin.Count >= 2)
-        {
-            minX += properties.origin[0];
-            maxX += properties.origin[0];
-            minY += properties.origin[1];
-            maxY += properties.origin[1];
-        }
-        gridManager.InitializeGrid(this.geometryPanel, minX, maxX, minY, maxY, margin, basisX, basisY);
-        if (properties.showGridLines)
             gridManager.DrawGrid();
+        }
     }
-
 
     public void HandleGeometryScene(GeometrySceneData geometryData)
     {
         // Add Geometry Objects
-        if (geometryData.geometryObjects.ContainsKey(ObjectAction.Add))
+        if (geometryData.geometryObjects != null && geometryData.geometryObjects.ContainsKey(ObjectAction.Add))
         {
             PlotObjects(geometryData.geometryObjects[ObjectAction.Add]);
         }
 
         // Remove Geometry Objects
-        if (geometryData.geometryObjects.ContainsKey(ObjectAction.Remove))
+        if (geometryData.geometryObjects != null && geometryData.geometryObjects.ContainsKey(ObjectAction.Remove))
         {
             foreach (var obj in geometryData.geometryObjects[ObjectAction.Remove])
             {
@@ -90,6 +64,15 @@ public class GeometryManager : MonoBehaviour
                 {
                     Debug.Log($"Object with ID {obj.id} not found for removal.");
                 }
+            }
+        }
+
+        // If there is any MatrixPanel in the gridPanel.parent, remove it
+        foreach (Transform child in gridPanel.parent)
+        {
+            if (child.name.Contains("MatrixPanel"))
+            {
+                Destroy(child.gameObject);
             }
         }
     }
@@ -141,7 +124,7 @@ public class GeometryManager : MonoBehaviour
                 {
                     Vector3 translation = gridManager.VecToScreen(new Vector3(transformationData.parameters[0], transformationData.parameters[1], 0));
                     translation = inverse ? -translation : translation;
-                    targetObject.transform.position += translation;
+                    targetObject.GetComponent<RectTransform>().anchoredPosition += new Vector2(translation.x, translation.y);
                 }
                 break;
 
@@ -163,7 +146,7 @@ public class GeometryManager : MonoBehaviour
                 }
                 break;
 
-            case TransformationType.Shearing: // TODO
+            /*case TransformationType.Shearing: // TODO
                 if (transformationData.parameters.Count >= 2)
                 {
                     float shx = transformationData.parameters[0];
@@ -171,9 +154,9 @@ public class GeometryManager : MonoBehaviour
                     Vector2 shear = inverse ? new Vector2(-shx, -shy) : new Vector2(shx, shy);
                     // TODO Apply shearing logic here (Unity does not have built-in shear transform)
                 }
-                break;
+                break;*/
 
-            case TransformationType.Custom:
+            /*case TransformationType.Custom:
                 //TODO implement custom matrix transformations
                 if (transformationData.parameters.Count >= 4)
                 {
@@ -183,7 +166,7 @@ public class GeometryManager : MonoBehaviour
                     float d = transformationData.parameters[3];
                     // TODO Apply custom matrix transformation logic here
                 }
-                break;
+                break;*/
 
             case TransformationType.Trajectory:
                 if (transformationData.trajectoryData == null)
@@ -198,7 +181,8 @@ public class GeometryManager : MonoBehaviour
                     onComplete: () =>
                     {
                         Debug.Log("Trajectory animation completed.");
-                    }));
+                    },
+                    transformationData.duration));
                 break;
 
             // TODO Handle other transformation types?
@@ -220,41 +204,55 @@ public class GeometryManager : MonoBehaviour
             {
                 case GeometryObjectType.Point:
                     var position = new Vector2(obj.pointData.position[0], obj.pointData.position[1]);
-                    gameObject = objectPlotter.PlotPoint(this.geometryPanel.gameObject, position, obj.pointData.color);
+                    gameObject = objectPlotter.PlotPoint(this.gridPanel.gameObject, position, obj.pointData.color, obj.pointData.label);
                     break;
                 case GeometryObjectType.Line:
                     var pointA = new Vector2(obj.lineData.pointA[0], obj.lineData.pointA[1]);
                     var pointB = new Vector2(obj.lineData.pointB[0], obj.lineData.pointB[1]);
-                    gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, pointA, pointB, obj.lineData.color, obj.lineData.thickness);
+                    gameObject = objectPlotter.PlotLine(this.gridPanel.gameObject, pointA, pointB, obj.lineData.color, obj.lineData.thickness, obj.lineData.label);
                     break;
 
                 case GeometryObjectType.Icon:
-                    gameObject = objectPlacer.PlaceIcon(this.geometryPanel.gameObject, obj.iconData);
+                    gameObject = objectPlacer.PlaceIcon(this.gridPanel.gameObject, obj.iconData);
                     break;
 
-                case GeometryObjectType.Image:
-                    //TODO gameObject = objectPlacer.PlaceImage(this.geometryPanel.gameObject, obj.imageData);
-                    break;
+                /*case GeometryObjectType.Image:
+                    Debug.LogWarning("Image plotting is not implemented yet.");
+                    //TODO gameObject = objectPlacer.PlaceImage(this.gridPanel.gameObject, obj.imageData);
+                    break;*/
 
                 case GeometryObjectType.Vector:
-                    var start = new Vector2(obj.vectorData.pointA[0], obj.vectorData.pointA[1]);
-                    var end = new Vector2(obj.vectorData.pointB[0], obj.vectorData.pointB[1]);
-                    gameObject = objectPlotter.PlotLine(this.geometryPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness);
-                    // TODO plot vector arrowhead
+                    var start = new Vector2(obj.vectorData.start[0], obj.vectorData.start[1]);
+                    var end = new Vector2(obj.vectorData.end[0], obj.vectorData.end[1]);
+                    if (obj.vectorData.normalize)
+                    {
+                        Vector2 direction = (end - start).normalized;
+                        end = start + direction;
+                    }
+
+                    if (obj.vectorData.showArrowhead)
+                    {
+                        gameObject = objectPlotter.PlotVector(this.gridPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness, obj.vectorData.label);
+                    }
+                    else
+                    {
+                        gameObject = objectPlotter.PlotLine(this.gridPanel.gameObject, start, end, obj.vectorData.color, obj.vectorData.thickness, obj.vectorData.label);
+                    }
                     break;
 
                 case GeometryObjectType.Circle:
-                    // TODO gameObject = objectPlacer.PlaceCircle(this.geometryPanel.gameObject, obj.circleData);
+                    gameObject = objectPlotter.PlotCircle(this.gridPanel.gameObject, obj.circleData);
                     break;
 
-                case GeometryObjectType.Polygon:
-                    //TODO gameObject = objectPlacer.PlacePolygon(this.geometryPanel.gameObject, obj.polygonData);
-                    break;
+                /*case GeometryObjectType.Polygon:
+                    Debug.LogWarning("Polygon plotting is not implemented yet.");
+                    //TODO gameObject = objectPlacer.PlacePolygon(this.gridPanel.gameObject, obj.polygonData);
+                    break;*/
 
                 case GeometryObjectType.Function:
                     if (obj.functionData != null && obj.functionData.usage == FunctionUsage.Plot2D)
                     {
-                        gameObject = PlotFunction(obj.functionData, this.geometryPanel.gameObject, obj.functionData.color);
+                        gameObject = PlotFunction(obj.functionData, this.gridPanel.gameObject, obj.functionData.color);
                     }
                     else
                     {
@@ -287,7 +285,7 @@ public class GeometryManager : MonoBehaviour
         // TODO tady by mozna melo byt jen to zavolani, pripadne validity check a vsechno vybalovani properties by melo byt primo ve tridach
         if (functionData != null && functionData.usage == FunctionUsage.Plot2D)
         {
-            return functionPlotter.PlotFunction(parent, functionData.expression, color);
+            return functionPlotter.PlotFunction(parent, functionData, color);
             // TODO pass additional parameters like step size, range, etc.   
         }
         // TODO handle other usage types
@@ -299,21 +297,47 @@ public class GeometryManager : MonoBehaviour
     // TODO: Add methods to clear the grid, add geometry objects, plot functions, etc.
 
     private IEnumerator AnimateObjectAlongTrajectory(GameObject obj, FunctionData trajectoryData,
-    Action onComplete = null)
+    Action onComplete = null, float duration = 2f)
     {
         Debug.Log($"Animating object {obj.name} along trajectory: {trajectoryData.expression}");
-        float step = 0.1f;
-        float delay = 0.05f;
 
-        Vector3 startPosition = gridManager.ScreenToPos(obj.transform.position);
+        Vector3 startPosition = gridManager.ScreenToPos(obj.GetComponent<RectTransform>().anchoredPosition);
         float x = startPosition.x;
+        float delay = 0.005f;
+        float targetEnd = trajectoryData.domainEnd;
+
+        // TODO na kruhu je hodne videt jak se meni rychlost raketky, protoze pro stejny krok na x, muzou byt body velmi rezdilne vzdalene
+
+        if (duration < 0f)
+        {
+            duration = 2f;
+        }
+
+        Debug.Log("Duraion: " + duration);
+
+        int iterations = Mathf.Max(1, Mathf.RoundToInt(duration / delay));
+        float step = (targetEnd - x) / iterations;
+
+        // Avoid infinite loop on zero step
+        if (Mathf.Approximately(step, 0f))
+        {
+            Debug.LogWarning("Computed step is zero; aborting trajectory animation.");
+            yield break;
+        }
+
+        // Keep track of previous position for rotation
         Vector3 previousPos = startPosition;
 
-        while (x <= trajectoryData.domainEnd)
+        if (!trajectoryData.isLeftToRight)
+        {
+            step *= -1;
+        }
+
+        while ((trajectoryData.isLeftToRight && x <= trajectoryData.domainEnd) || (!trajectoryData.isLeftToRight && x >= trajectoryData.domainStart))
         {
             float y = SimpleFunctionParser.Evaluate(trajectoryData.expression, x);
             Vector3 localPos = new Vector3(x, y, startPosition.z);
-            obj.transform.position = gridManager.PosToScreen(localPos);
+            obj.GetComponent<RectTransform>().anchoredPosition = gridManager.PosToScreen(localPos);
 
             Vector3 direction = localPos - previousPos;
             if (direction.magnitude > 0.001f)
@@ -322,11 +346,60 @@ public class GeometryManager : MonoBehaviour
             }
 
             previousPos = localPos;
+            Debug.Log($"Object {obj.name} moved to position: {localPos}");
             x += step;
             yield return new WaitForSeconds(delay);
         }
 
         onComplete?.Invoke();
+    }
+
+    public void DisplayTransformationMatrix(MatrixData matrixData)
+    {
+        if (matrixData == null || matrixData.matrix.Count == 0)
+        {
+            Debug.Log("No matrix data available to display.");
+            return;
+        }
+
+        int size = matrixData.matrix.Count;
+        if (size != 2 && size != 3)
+        {
+            Debug.LogWarning("Matrix only support sizes 2x2 or 3x3.");
+
+            return;
+        }
+
+        GameObject matrixPanel = Instantiate(matrixPanelPrefab, gridPanel.parent);
+        matrixPanel.transform.Find("MatrixName").GetComponentInChildren<TextMeshProUGUI>().text = matrixData.name;
+        // TODO check matrixData.name != ""
+
+        // Validate all rows have enough elements
+        for (int i = 0; i < size; i++)
+        {
+            if (matrixData.matrix[i].Count < size)
+            {
+                Debug.LogWarning($"Matrix row {i} does not have enough elements.");
+                return;
+            }
+        }
+
+        string matrixContainerName = size == 2 ? "Matrix2x2" : "Matrix3x3";
+        Transform matrixContainer = matrixPanel.transform.Find(matrixContainerName);
+        matrixContainer.gameObject.SetActive(true);
+
+        for (int i = 0; i < size; i++)
+        {
+            var row = matrixData.matrix[i];
+            for (int j = 0; j < size; j++)
+            {
+                // Children are ordered row-major: a11, a12, ..., a21, a22, ...
+                int childIndex = i * size + j;
+                matrixContainer.GetChild(childIndex).GetComponentInChildren<TextMeshProUGUI>().text = row[j];
+            }
+        }
+
+        return;
     }
 
 }

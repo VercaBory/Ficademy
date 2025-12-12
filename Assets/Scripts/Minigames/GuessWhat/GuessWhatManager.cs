@@ -33,7 +33,6 @@ public class GuessWhatManager : MonoBehaviour
 
     [Header("Term Selector")]
     public TermSelector termSelector;
-    private bool isRetrying = false;
 
     public void OnChangeAnswerClicked() => OnChangeMyAnswer(); // Asign to the button in the changeAnswerPanel
 
@@ -48,17 +47,18 @@ public class GuessWhatManager : MonoBehaviour
         //yesNoPanel.SetActive(false);
         changeAnswerPanel.SetActive(false);
         finishPanel.SetActive(false);
-        LoadQuestions();
+        LoadJson();
         termSelector.ShowTerms(terms);
     }
 
-    void LoadQuestions()
+    void LoadJson()
     {
         string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            terms = JsonConvert.DeserializeObject<List<GuessWhatData.TermData>>(json);
+            GuessWhatData jsonData = JsonConvert.DeserializeObject<GuessWhatData>(json);
+            terms = jsonData.terms;
         }
         else
         {
@@ -82,8 +82,11 @@ public class GuessWhatManager : MonoBehaviour
         if (currentQuestionIndex >= currentTerm.questions.Count)
         {
             ShowFinalMessage();
+            Debug.Log("All steps done");
             yield break;
         }
+
+        Logger.LogStepShown(currentTerm.questions[currentQuestionIndex].questionText);
 
         yesNoQuestionManager.Setup(
             currentTerm.questions[currentQuestionIndex],
@@ -126,10 +129,14 @@ public class GuessWhatManager : MonoBehaviour
         var messageGO = Instantiate(finalMessagePrefab, messageContainer);
         messageGO.GetComponentInChildren<TMP_Text>().text = currentTerm.finalMessage;
 
-        // TODO: Show finish panel
-        // finishPanel.SetActive(true);
+        finishPanel.SetActive(true);
 
         ScrollToBottomSmooth();
+    }
+
+    public void EndLecture()
+    {
+        LectureSessionManager.OnLectureCompleted();
     }
     public void ScrollToBottomSmooth()
     {

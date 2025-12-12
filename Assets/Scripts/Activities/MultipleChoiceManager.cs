@@ -6,7 +6,6 @@ using TMPro;
 public class MultipleChoiceManager : MonoBehaviour
 {
     [Header("Prefabs")]
-    public GameObject teacherMessagePrefab; // Optional: use for scroll views where messages are instantiated
     public GameObject answerButtonPrefab;
 
     [Header("Default UI References")]
@@ -15,11 +14,14 @@ public class MultipleChoiceManager : MonoBehaviour
 
     [Header("Activities Managers")]
     public GeometryManager geometryManager;
+    public ImageManager imageManager;
 
     private Action<bool, string> onAnsweredCallback;
     private bool invokeOnAnyAnswer = false;
+    private bool terminateAfterAnyAnswer = false; // If true, disable all buttons after any answer (for platformer)
     private int totalCorrectAnswers = 0;
     private int correctAnswersSelected = 0;
+    private string correctAnswerText = "";
 
     // Setup the manager for a MultipleChoice
     public void Setup(
@@ -27,11 +29,13 @@ public class MultipleChoiceManager : MonoBehaviour
         MultipleChoice multipleChoice,
         Action<bool, string> onAnswered,
         bool invokeOnAnyAnswer = false,
-        //Transform questionParentOverride = null,
+        bool terminateAfterAnyAnswer = false, // For platformer true, becuase any answer ends the question
+                                              //Transform questionParentOverride = null,
         Transform answersParentOverride = null)
     {
         onAnsweredCallback = onAnswered;
         this.invokeOnAnyAnswer = invokeOnAnyAnswer;
+        this.terminateAfterAnyAnswer = terminateAfterAnyAnswer;
 
         // Handle question text ---> TODO asi smazat, kdyz uz jsme vytahli otazku mimo tento manager
         /*TextMeshProUGUI qText = questionParent; // note: could be null
@@ -58,6 +62,43 @@ public class MultipleChoiceManager : MonoBehaviour
         totalCorrectAnswers = 0;
         correctAnswersSelected = 0;
 
+        // Check if any answer text is longer than 30 characters
+        int maxLength = 0;
+        foreach (var answer in multipleChoice.answers)
+        {
+            if (answer.text.Length > maxLength)
+            {
+                maxLength = answer.text.Length;
+            }
+        }
+
+        // Compute new button size if needed
+        int newHeight = 69; // Default height
+        int newWidth = 300; // Default width
+        bool needsResize = maxLength > 30 && answersParent.GetComponent<HorizontalLayoutGroup>() != null;
+        if (needsResize)
+        {
+            int answerCount = multipleChoice.answers.Count;
+            float maxTotalWidth = 1450f;
+            float minButtonWidth = 300f;
+            float maxButtonWidth = maxTotalWidth / answerCount;
+            newWidth = Mathf.Clamp(Mathf.RoundToInt(maxButtonWidth), Mathf.RoundToInt(minButtonWidth), Mathf.RoundToInt(maxTotalWidth));
+
+            // Estimate characters per line based on button width and font size
+            int charsPerLine = Mathf.FloorToInt((newWidth / 300f) * 15f);
+            int lines = Mathf.CeilToInt((float)maxLength / charsPerLine);
+            newHeight = Mathf.Max(100, lines * 50); // Minimum height 100
+
+            // Set parent width if needed
+            var parentRect = answersParent.GetComponent<RectTransform>();
+            if (parentRect != null)
+            {
+                //parentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(maxTotalWidth, newWidth * answerCount));
+                parentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, newHeight + 10);
+            }
+        }
+
+
 
         // Instantiate answer buttons
         for (int i = 0; i < multipleChoice.answers.Count; i++)
@@ -66,8 +107,16 @@ public class MultipleChoiceManager : MonoBehaviour
             if (answer.isCorrect)
             {
                 totalCorrectAnswers++;
+                correctAnswerText = answer.text; // Store the correct answer text
             }
-            var buttonObj = Instantiate(answerButtonPrefab, answersParent);
+            GameObject buttonObj = Instantiate(answerButtonPrefab, answersParent);
+
+            if (needsResize)
+            {
+                buttonObj.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, newWidth);
+                buttonObj.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, newHeight);
+            }
+
             var btn = buttonObj.GetComponent<Button>();
             var txt = buttonObj.GetComponentInChildren<TextMeshProUGUI>();
             if (txt != null) txt.text = answer.text;
@@ -79,6 +128,8 @@ public class MultipleChoiceManager : MonoBehaviour
     private void OnAnswerSelected(Answer answer, Button clickedButton)
     {
 
+        Logger.LogAnswerClicked(answer.text, answer.isCorrect);
+
         // Geometric action
         if (answer.action.actionType == ActionType.Geometric)
         {
@@ -89,7 +140,7 @@ public class MultipleChoiceManager : MonoBehaviour
                 if (geomData.isNewScene)
                 {
                     Debug.Log("Setting up new geometry scene");
-                    var panel = Instantiate(geometryManager.geometryPrefab, answersParent.parent);
+                    var panel = Instantiate(geometryManager.gridPrefab, answersParent.parent);
                     geometryManager.Setup(geomData, panel.GetComponent<RectTransform>());
                 }
 
@@ -105,27 +156,44 @@ public class MultipleChoiceManager : MonoBehaviour
             // TODO validity check?
 
             geometryManager.HandleTransformation(transformationData, revertAfter: !answer.isCorrect);
+            geometryManager.DisplayTransformationMatrix(transformationData.matrixData);
+        }
+
+        // Replace image action
+        if (answer.action.actionType == ActionType.Image)
+        {
+            var imageData = answer.action.imageData;
+            if (imageData != null)
+            {
+                imageManager.ShowImage(imageData);
+            }
         }
 
         // Handle the answer
         if (answer.isCorrect)
         {
             correctAnswersSelected++;
-            if (clickedButton != null)
-            {
-                clickedButton.GetComponent<Image>().color = Color.green;
-                clickedButton.interactable = false;
-            }
 
-
-            Debug.Log("Correct answers selected: " + correctAnswersSelected + " out of " + totalCorrectAnswers);
             if (totalCorrectAnswers == 1)
             {
                 foreach (Transform child in answersParent)
                 {
                     var btn = child.GetComponent<Button>();
-                    if (btn != null) btn.interactable = false;
+                    if (btn != null)
+                    {
+                        btn.interactable = false;
+                        if (btn.GetComponent<Image>().color == Color.white)
+                        {
+                            btn.GetComponent<Image>().color = AppColors.Gray;
+                        }
+                    }
                 }
+            }
+
+            if (clickedButton != null) // NOTE: this has to be set last
+            {
+                clickedButton.GetComponent<Image>().color = AppColors.Green;
+                clickedButton.interactable = false;
             }
 
             onAnsweredCallback?.Invoke(true, answer.feedback);
@@ -135,13 +203,30 @@ public class MultipleChoiceManager : MonoBehaviour
             if (clickedButton != null)
             {
                 clickedButton.interactable = false;
-                clickedButton.GetComponent<Image>().color = Color.red;
+                clickedButton.GetComponent<Image>().color = AppColors.Red;
             }
+
             if (invokeOnAnyAnswer)
             {
                 onAnsweredCallback?.Invoke(false, answer.feedback);
+            } // If not, do NOT call the callback, allow more attempts
+
+            if (terminateAfterAnyAnswer)
+            {
+                // Disable all buttons
+                foreach (Transform child in answersParent)
+                {
+                    var btn = child.GetComponent<Button>();
+                    if (btn != null)
+                    {
+                        btn.interactable = false;
+                        if (btn.GetComponent<Image>().color == Color.white)
+                        {
+                            btn.GetComponent<Image>().color = AppColors.Gray;
+                        }
+                    }
+                }
             }
-            // If not, do NOT call the callback, allow more attempts
         }
     }
 
@@ -177,6 +262,19 @@ public class MultipleChoiceManager : MonoBehaviour
             correctAnswersSelected = 0;
         }
 
+    }
+
+    public string GetCorrectAnswerText()
+    {
+        if (totalCorrectAnswers == 1)
+        {
+            return correctAnswerText;
+        }
+        else
+        {
+            return "There were multiple correct answers :(";
+            // TODO maybe concatenate all correct answers?
+        }
     }
 
 }

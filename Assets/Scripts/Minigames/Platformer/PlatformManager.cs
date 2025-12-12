@@ -30,11 +30,15 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
 
     public MultipleChoiceManager multipleChoiceManager;
 
+    public bool shuffleOnWrongAnswer = true; // Controls whether shuffling is enabled
+
     public float correctAnswerDelay = 0.5f;
     public float wrongAnswerDelay = 1.5f;
     private string jsonFileName = "";
+    private string pathToSources = "";
     private List<PlatformerData.Step> steps = new();
     private int currentQuestionIndex = 0;
+    private Vector3 initialWorldPosition;
 
     // TODO this part I have to reimplement later when I decide how to handle the end of the games
     public GameObject finishScreen;
@@ -51,6 +55,8 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         GeneratePlatforms(steps.Count);
         DisplayCurrentQuestion();
         finishScreen.SetActive(false);
+
+        initialWorldPosition = world.localPosition;
     }
 
     public void GeneratePlatforms(int count)
@@ -83,7 +89,10 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
-            steps = JsonConvert.DeserializeObject<List<PlatformerData.Step>>(json);
+            PlatformerData jsonData = JsonConvert.DeserializeObject<PlatformerData>(json);
+            steps = jsonData.steps;
+            pathToSources = jsonData.pathToSources;
+            this.shuffleOnWrongAnswer = jsonData.shuffleOnWrongAnswer;
         }
         else
         {
@@ -98,6 +107,8 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
             // Set question text
             TMP_Text questionText = questionPanel.GetComponentInChildren<TMP_Text>();
             questionText.text = steps[currentQuestionIndex].question;
+
+            Logger.LogStepShown(steps[currentQuestionIndex].question);
 
             // Set up multiple choice answers
             multipleChoiceManager.Setup(
@@ -116,6 +127,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
                     // TODO show feedback? or maybe set it somewhere where the students can click to see it, like "Explain my mistake button"
                 },
                 true, // invoke on any answer
+                true, // terminate after any answer - true because any answer ends the question (either jumps up or falls down)
                 answersGridPanel.transform
             );
 
@@ -123,7 +135,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
             var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
             if (!string.IsNullOrEmpty(steps[currentQuestionIndex].imagePath))
             {
-                string imgPath = Path.Combine(Application.streamingAssetsPath, steps[currentQuestionIndex].imagePath);
+                string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources, steps[currentQuestionIndex].imagePath);
                 if (File.Exists(imgPath))
                 {
                     byte[] imgData = File.ReadAllBytes(imgPath);
@@ -131,9 +143,21 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
                     tex.LoadImage(imgData);
                     imageComponent.texture = tex;
                     imagePanel.SetActive(true);
+
+                    if (tex != null)
+                    {
+                        float aspect = (float)tex.width / tex.height;
+                        var rectTransform = imageComponent.GetComponent<RectTransform>();
+                        float height = rectTransform.rect.height;
+                        //rectTransform.sizeDelta = new Vector2(height * aspect, height);
+                        Debug.Log("Size: " + (height * aspect).ToString() + " " + height.ToString());
+                        rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, height * aspect);
+                        //rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+                    }
                 }
                 else
                 {
+                    Debug.LogWarning("Image doesn't exist: " + imgPath);
                     imagePanel.SetActive(false);
                 }
             }
@@ -188,6 +212,31 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         character.FallDown();
         StartCoroutine(RestartWorld());
 
+        // Shuffle already answered questions if enabled
+        if (shuffleOnWrongAnswer && currentQuestionIndex > 0)
+        {
+            // Shuffle steps[0..currentQuestionIndex-1]
+            var rng = new System.Random();
+            var answered = steps.GetRange(0, currentQuestionIndex);
+            int n = answered.Count;
+            for (int i = n - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                var temp = answered[i];
+                answered[i] = answered[j];
+                answered[j] = temp;
+            }
+            // Place the last wrong-answered question as the first
+            var lastWrong = steps[currentQuestionIndex];
+            answered.Remove(lastWrong);
+            answered.Insert(0, lastWrong);
+            // Update steps
+            for (int i = 0; i < answered.Count; i++)
+            {
+                steps[i] = answered[i];
+            }
+        }
+
         // Go to the first question
         currentQuestionIndex = 0;
 
@@ -222,7 +271,7 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         {
             movedPlatformsCount = currentQuestionIndex - maxVisiblePlatforms + 1;
         }
-        Vector3 end = start + Vector3.up * verticalSpacing * movedPlatformsCount;
+        Vector3 end = initialWorldPosition;
 
         float duration = 0.6f;
         // TODO maybe: float duration = wrongAnswerDelay;
@@ -248,7 +297,10 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         yield return new WaitForSeconds(2f);
 
         // Finish screen
-        finishScreen.SetActive(true);
+        // finishScreen.SetActive(true);
         // TODO later maybe loading screen or something
+
+        Debug.Log("All steps done");
+        LectureSessionManager.OnLectureCompleted();
     }
 }

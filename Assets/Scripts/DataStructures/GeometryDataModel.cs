@@ -17,25 +17,39 @@ public class GeometrySceneData
 
 
 [System.Serializable]
-public class GridProperties // TODO implement all this
+public class GridProperties
 {
-    public List<float> origin = new List<float>() { 0f, 0f };
     public bool showGridLines = true;
     public bool showAxes = true;
     public bool showNumbers = true;
+    public bool showZeroLabel = false;
     public List<List<float>> basisVectors = new List<List<float>>()
     {
         new List<float>() { 1f, 0f }, // Default basis vector X (1, 0)
         new List<float>() { 0f, 1f }  // Default basis vector Y (0, 1)
-    };
-    /*public float cellSize = 1.0f;
-    public int gridExtent = 10;*/
-    public Vector4 gridBounds = new Vector4(-5.0f, 5.0f, -5.0f, 5.0f); // (minX, maxX, minY, maxY)
-
-    // TODO rangeX, rangeY
+    }; // TODO implement this
+    public int gridHeight = 550;
+    public GridBounds gridBounds = new GridBounds(-10.0f, 10.0f, -5.0f, 5.0f); // (minX, maxX, minY, maxY)
 
     // TODO 3D version ?
     // public int dimensions = 2; // 2D or 3D 
+}
+
+[System.Serializable]
+public struct GridBounds
+{
+    public float minX;
+    public float maxX;
+    public float minY;
+    public float maxY;
+
+    public GridBounds(float minX, float maxX, float minY, float maxY)
+    {
+        this.minX = minX;
+        this.maxX = maxX;
+        this.minY = minY;
+        this.maxY = maxY;
+    }
 }
 
 public enum ObjectAction
@@ -64,7 +78,7 @@ public class GeometryObject
     public ImageData imageData;
 
 
-    // Optional behavior flags
+    // Optional behavior flags // TODO implement these
     public bool isPlayer = false;
     public bool isCollectible = false;
     public bool isObstacle = false;
@@ -76,9 +90,9 @@ public enum GeometryObjectType
     Point, // Use with PointData
     Line,   // Use with LineData
     Circle, // Use with CircleData
-    Triangle, // Use with PolygonData (3 vertices)
-    Square, // Use with PolygonData (4 vertices)
-    Polygon, // Use with PolygonData (n vertices)
+    Triangle, // Use with PolygonData (3 vertices) // TODO implement this
+    Square, // Use with PolygonData (4 vertices) // TODO implement this
+    Polygon, // Use with PolygonData (n vertices) // TODO implement this
     Vector, // Use with VectorData
     Function, // Use with FunctionData
     Icon, // Use with IconData
@@ -90,10 +104,9 @@ public class PointData
 {
     public List<float> position; // TODO extendable to 3D, but not implemented yet // TODO change to Vector2
     public string label = "";             // Optional label, like "A", "P", etc.
-    public bool draggable = false;        // Can the user move this point?
-    public bool highlight = false;        // Visually emphasize the point
-    public List<float> coordinates;       // (x, y) or (x, y, z)
-    public Color color = Color.blue;
+    //public bool draggable = false;        // Can the user move this point?
+    //public bool highlight = false;        // Visually emphasize the point 
+    public Color color = AppColors.Blue;
 }
 
 
@@ -103,8 +116,9 @@ public class LineData
     public List<float> pointA;
     public List<float> pointB;
     public bool dashed = false;
-    public Color color = Color.blue;
+    public Color color = AppColors.Blue;
     public int thickness = 4;
+    public string label = ""; // Optional label, like "l", etc.
 }
 
 [System.Serializable]
@@ -112,7 +126,9 @@ public class CircleData
 {
     public List<float> center;
     public float radius = 1f;
-    public bool filled = true;
+    public bool filled = false;
+    public Color color = AppColors.Green;
+    public string label = ""; // Optional label, like "c", etc.
 }
 
 [System.Serializable]
@@ -126,13 +142,12 @@ public class PolygonData
 public class VectorData
 {
     //public List<float> direction; // e.g., (1, -2) // this might be impractical representation
-    public List<float> pointA;
-    public List<float> pointB;
-    public bool showComponents = true;
+    public List<float> start;
+    public List<float> end;
     public bool normalize = false; // show only direction, ignore magnitude
-    public string label = "";
+    public string label = ""; // TODO implement this
     public bool showArrowhead = true;
-    public Color color = Color.blue;
+    public Color color = AppColors.Blue;
     public int thickness = 4;
 }
 
@@ -141,10 +156,10 @@ public class IconData
 {
     public string iconName; // e.g. "rocket", "star", "meteor"
     public Tag tag;
-    public string color = "white"; // Color of the icon, e.g. "red", "blue"
+    //public string color = "white"; // Color of the icon, e.g. "red", "blue"
     public List<float> position; // Position in the grid
     public float rotation = 0f; // Rotation angle in degrees
-    public List<float> scale;
+    public Vector3 scale = new Vector3(0.5f, 0.5f, 1);
 }
 
 [System.Serializable]
@@ -164,9 +179,10 @@ public class FunctionData
     public FunctionUsage usage = FunctionUsage.Plot2D;
     public float domainStart = -10f;
     public float domainEnd = 10f;
-    public float step = 0.1f;
-    public string label = "f(x)";
-    public Color color = Color.blue;
+    public int steps = 50; // Number of segments to use when plotting the function
+    public string label = "";
+    public bool isLeftToRight = true; // Use this for trajectories, if the plane/rocket is supposed to fly to the left
+    public Color color = new Color32(0x21, 0x9E, 0xBC, 0xFF);
     public ErrorType playerErrorType = ErrorType.NoError; // How to visualize the error (distance from player to the curve), if any
     public ErrorType objectsErrorType = ErrorType.NoError; // How to visualize the error (distance from game objects to the curve), if any
 }
@@ -175,7 +191,7 @@ public class FunctionData
 public enum FunctionUsage
 {
     Plot2D,           // Render as curve on 2D graph
-    ShowExpression,   // Just display the symbolic form
+    //ShowExpression,   // Just display the symbolic form // asi smazat, nakonec je tam typ Latex
     UseAsTrajectory,  // Treat as path for object movement
 
     // future extensions:

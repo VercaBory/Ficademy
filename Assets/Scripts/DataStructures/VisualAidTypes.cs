@@ -22,11 +22,9 @@ public enum TableType
 [System.Serializable]
 public class ImageData
 {
-    public string imagePath; // path to the image file
+    public string imageName; // i.e. image.png (NOTE: path is relative to the pathToSources in the course data)
     public string description; // optional notes
-
-
-    // TODO eventually add more properties, like size, position, etc.
+    public int height = -1; // optional, in pixels, -1 means size of the original image
 }
 
 [System.Serializable]
@@ -35,3 +33,4 @@ public class ExternalLink
     public string url;
     public string label; // display name
 }
+

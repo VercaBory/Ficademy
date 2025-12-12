@@ -7,8 +7,9 @@ using TMPro;
 
 public class PairMatching : MonoBehaviour
 {
-    [SerializeField] private Transform leftColumn;
-    [SerializeField] private Transform rightColumn;
+    [SerializeField] private Transform panel;
+    private Transform leftColumn;
+    private Transform rightColumn;
     [SerializeField] private GameObject leftButtonPrefab;
     [SerializeField] private GameObject rightButtonPrefab;
 
@@ -24,6 +25,16 @@ public class PairMatching : MonoBehaviour
     public void Setup(Step step, Action onComplete)
     {
         onCompleteCallback = onComplete;
+        leftColumn = panel.Find("LeftColumn");
+        rightColumn = panel.Find("RightColumn");
+
+        int answerCount = step.pairs.Length;
+        float baseHeight = 500f;
+        float height = answerCount >= 4 ? baseHeight : baseHeight * (answerCount / 4f);
+
+        var panelRect = panel.GetComponent<RectTransform>();
+        panelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+
         Populate(step.pairs);
     }
 
@@ -60,14 +71,13 @@ public class PairMatching : MonoBehaviour
 
     private void OnButtonClick(MatchItem clicked)
     {
-        if (clicked.isMatched) return;
 
         bool isLeft = leftButtons.Contains(clicked);
 
         // First selection — accept anything
         if (selected == null)
         {
-            Highlight(clicked, Color.yellow);
+            Highlight(clicked, AppColors.Yellow);
             selected = clicked;
             selectingLeft = !isLeft; // flip to opposite side
             return;
@@ -78,7 +88,7 @@ public class PairMatching : MonoBehaviour
         {
             Debug.Log("Must select from opposite column!");
             Highlight(selected, Color.white);
-            Highlight(clicked, Color.yellow);
+            Highlight(clicked, AppColors.Yellow);
             selected = clicked;
             selectingLeft = !isLeft;
             return;
@@ -87,12 +97,10 @@ public class PairMatching : MonoBehaviour
         // Check for match
         if (clicked.id == selected.id)
         {
-            clicked.isMatched = true;
-            selected.isMatched = true;
-
-            // Mark as matched (disable buttons & gray them out)
-            SetMatched(clicked);
-            SetMatched(selected);
+            Logger.LogPairMatched(selected.button.GetComponentInChildren<TextMeshProUGUI>().text,
+                                  clicked.button.GetComponentInChildren<TextMeshProUGUI>().text,
+                                  true);
+            StartCoroutine(ShowMatchFeedback(clicked, selected));
 
             matches++;
             if (matches == leftButtons.Count)
@@ -103,6 +111,9 @@ public class PairMatching : MonoBehaviour
         }
         else
         {
+            Logger.LogPairMatched(selected.button.GetComponentInChildren<TextMeshProUGUI>().text,
+                                  clicked.button.GetComponentInChildren<TextMeshProUGUI>().text,
+                                  false);
             StartCoroutine(ShowMismatchFeedback(clicked, selected));
         }
 
@@ -117,19 +128,29 @@ public class PairMatching : MonoBehaviour
             image.color = color;
     }
 
-    private void SetMatched(MatchItem item)
+
+    private IEnumerator ShowMatchFeedback(MatchItem clicked, MatchItem selected)
     {
-        item.button.interactable = false;
-        Highlight(item, Color.white);
-        item.isMatched = true;
+        Highlight(clicked, AppColors.Green);
+        Highlight(selected, AppColors.Green);
+
+        yield return new WaitForSeconds(0.5f);
+
+        clicked.button.interactable = false;
+        selected.button.interactable = false;
+
+        yield return new WaitForSeconds(0.1f);
+
+        Highlight(clicked, AppColors.Gray);
+        Highlight(selected, AppColors.Gray);
     }
 
     private IEnumerator ShowMismatchFeedback(MatchItem a, MatchItem b)
     {
-        Highlight(a, Color.red);
-        Highlight(b, Color.red);
+        Highlight(a, AppColors.Red);
+        Highlight(b, AppColors.Red);
 
-        yield return new WaitForSeconds(0.3f);
+        yield return new WaitForSeconds(0.5f);
 
         Highlight(a, Color.white);
         Highlight(b, Color.white);
@@ -148,7 +169,6 @@ public class PairMatching : MonoBehaviour
     {
         public Button button;
         public string id;
-        public bool isMatched = false;
         public bool isLeft;
     }
 }

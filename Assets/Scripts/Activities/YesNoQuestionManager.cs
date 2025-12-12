@@ -64,15 +64,26 @@ public class YesNoQuestionManager : MonoBehaviour
         foreach (Transform child in answersContainer)
         {
             var btn = child.GetComponent<Button>();
-            if (btn != null) btn.interactable = false;
+            if (btn != null)
+            {
+                btn.interactable = false;
+                if (btn.GetComponent<Image>().color == Color.white)
+                {
+                    btn.GetComponent<Image>().color = AppColors.Gray;
+                }
+            }
         }
 
         // Evaluate the answer
         bool isCorrect = (pickedYes && question.correctAnswer == YesNoAnswer.Yes) ||
                          (!pickedYes && question.correctAnswer == YesNoAnswer.No);
 
+        Logger.LogAnswerClicked(pickedYes ? "Yes" : "No", isCorrect);
+
         if (clickedButton != null)
-            clickedButton.GetComponent<Image>().color = isCorrect ? Color.green : Color.red;
+        {
+            clickedButton.GetComponent<Image>().color = isCorrect ? AppColors.Green : AppColors.Red;
+        }
 
         if (isCorrect)
         {
@@ -87,6 +98,7 @@ public class YesNoQuestionManager : MonoBehaviour
             onAnswered?.Invoke(false);
         }
     }
+
     public void SetButtonsInteractable(bool interactable)
     {
         // Find all buttons in the answer panel and set their interactable state
@@ -96,6 +108,10 @@ public class YesNoQuestionManager : MonoBehaviour
             if (button != null)
             {
                 button.interactable = interactable;
+                if (button.GetComponent<Image>().color == AppColors.Gray)
+                {
+                    button.GetComponent<Image>().color = Color.white;
+                }
             }
         }
     }

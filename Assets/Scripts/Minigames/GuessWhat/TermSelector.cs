@@ -43,6 +43,7 @@ public class TermSelector : MonoBehaviour
 
     private void SelectTerm(int selectedIndex)
     {
+        Logger.LogGuessWhatTermChosen(terms[selectedIndex].term);
         termSelectionPanel.SetActive(false);
         guessWhatManager.StartGameWithTerm(selectedIndex);
     }

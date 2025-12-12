@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public static class NavigationPanelUtility
 {
-    public static void SetupPanel(GameObject panel, bool showFlowButton, Action onButton = null, string evaluationText = "", string feedbackText = "", string buttonText = "Continue")
+    public static void SetupPanel(GameObject panel, bool showFlowButton, bool showFactButton = false, Action onButton = null, string evaluationText = "", string feedbackText = "", string buttonText = "Continue")
     {
         panel.SetActive(true);
 
@@ -30,6 +30,11 @@ public static class NavigationPanelUtility
                     {
                         panel.SetActive(false);
                         onButton?.Invoke();
+
+                        if (buttonText == "Confirm")
+                        {
+                            Logger.LogConfirmedButtonClicked();
+                        }
                     });
                 }
             }
@@ -49,6 +54,32 @@ public static class NavigationPanelUtility
         {
             var feedback = panel.transform.Find("Feedback/FeedbackText");
             feedback.GetComponent<TextMeshProUGUI>().text = feedbackText;
+        }
+
+        if (showFactButton)
+        {
+            var saveFactButton = panel.transform.Find("SaveFactButton");
+            if (saveFactButton != null)
+            {
+                saveFactButton.gameObject.SetActive(false);
+                saveFactButton.gameObject.SetActive(true);
+                var button = saveFactButton.GetComponent<Button>();
+                button.interactable = true;
+                button.onClick.RemoveAllListeners();
+                button.onClick.AddListener(() =>
+                {
+                    button.interactable = false; // Disable the button to prevent multiple clicks
+                    //onButton?.Invoke(); 
+                });
+            }
+        }
+        else
+        {
+            var saveFactButton = panel.transform.Find("SaveFactButton");
+            if (saveFactButton != null)
+            {
+                saveFactButton.gameObject.SetActive(false);
+            }
         }
     }
 }

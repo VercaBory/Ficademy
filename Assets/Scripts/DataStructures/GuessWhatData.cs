@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 
+[System.Serializable]
 public class GuessWhatData
 {
-    // JSON classes
-    /*[System.Serializable]
-    public class GuessTermDataList { public List<TermData> terms; }*/
+
+    public string title;
+    public string description;
+    public string pathToSources; // Folder where images, videos etc. are stored // TODO implement this
+    public List<TermData> terms;
 
     [System.Serializable]
     public class TermData

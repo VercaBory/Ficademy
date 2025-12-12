@@ -18,23 +18,29 @@ public class CatchThemAllManager : MonoBehaviour
         {
             jsonFileName = LectureSessionManager.jsonToLoad;
         }
-        List<Step> steps = LoadJson();
-        Debug.Log("Loaded steps: " + steps.Count);
+        CatchThemAllData jsonData = LoadJson();
+        if (jsonData == null || jsonData.steps == null)
+        {
+            Debug.LogError("Failed to load CatchThemAll data or steps are null.");
+            return;
+        }
+        List<Step> steps = jsonData.steps;
         stepFlowManager.Initialize(steps);
+        stepFlowManager.SetPathToSources(jsonData.pathToSources);
         stepFlowManager.StartStepFlow();
     }
 
-    List<Step> LoadJson()
+    CatchThemAllData LoadJson()
     {
         string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
         if (!File.Exists(path))
         {
             Debug.LogError("JSON not found: " + path);
-            return new List<Step>();
+            return new CatchThemAllData();
         }
 
         string json = File.ReadAllText(path);
-        return JsonConvert.DeserializeObject<List<Step>>(json);
+        return JsonConvert.DeserializeObject<CatchThemAllData>(json);
     }
 
 

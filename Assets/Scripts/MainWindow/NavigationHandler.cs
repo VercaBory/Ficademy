@@ -7,10 +7,10 @@ public class NavigationHandler : MonoBehaviour // TODO rename this class
 {
     public void NavigateTo(NavigationTab tabName)
     {
-        if (SceneManager.GetActiveScene().name != "CourseScene")
+        if (SceneManager.GetActiveScene().name != "MainWindow")
         {
             MainWindowLaunchContext.targetTab = tabName;
-            SceneManager.LoadScene("CourseScene");
+            SceneManager.LoadScene("MainWindow");
         }
         else
         {
@@ -23,14 +23,16 @@ public class NavigationHandler : MonoBehaviour // TODO rename this class
         }
     }
 
-    public void GoToCourses()
+    public void GoToLectures()
     {
-        MainWindowLaunchContext.targetTab = NavigationTab.Courses;
-        NavigateTo(NavigationTab.Courses);
+        Logger.LogLectureTabClicked();
+        MainWindowLaunchContext.targetTab = NavigationTab.Lectures;
+        NavigateTo(NavigationTab.Lectures);
     }
 
     public void GoToHome()
     {
+        Logger.LogHomeTabClicked();
         MainWindowLaunchContext.targetTab = NavigationTab.Home;
         NavigateTo(NavigationTab.Home);
 
@@ -38,12 +40,14 @@ public class NavigationHandler : MonoBehaviour // TODO rename this class
 
     public void GoToPractice()
     {
+        Logger.LogPracticeTabClicked();
         MainWindowLaunchContext.targetTab = NavigationTab.Practice;
         NavigateTo(NavigationTab.Practice);
     }
 
     public void GoToFactSheets()
     {
+        Logger.LogFactSheetTabClicked();
         MainWindowLaunchContext.targetTab = NavigationTab.FactSheets;
         NavigateTo(NavigationTab.FactSheets);
     }
