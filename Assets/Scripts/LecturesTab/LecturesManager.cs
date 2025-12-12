@@ -149,6 +149,9 @@ public class LecturesManager : MonoBehaviour
     }
 
     // TODO clean this function, it is too long
+    // TODO this shouldn't happen anyway, but if the teacher adds only practice for some lecture (like I did with linear Maps)
+    // in the current implementation the Lecture title is going to show in the Lecture tab, but there
+    // won't be any lecture card for it...
     void ShowLectures(ChapterIndex chapter)
     {
         currentCourse = CourseManager.Instance.GetActiveCourse();
@@ -232,7 +235,7 @@ public class LecturesManager : MonoBehaviour
             // Serialize back
             string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented);
             File.WriteAllText(blockIndexPath, updatedJson);
-            
+
         }
 
         // Ensure course progress exists
