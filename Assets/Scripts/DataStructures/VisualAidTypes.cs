@@ -28,7 +28,7 @@ public class ImageData
 }
 
 [System.Serializable]
-public class ExternalLink
+public class ExternalLink // TODO couldn't be nice
 {
     public string url;
     public string label; // display name

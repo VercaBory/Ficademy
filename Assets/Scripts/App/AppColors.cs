@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public static class AppColors {
+public static class AppColors
+{
     public static readonly Color Red = Hex("#FF595D");
     public static readonly Color Green = Hex("#8BC926");
     public static readonly Color Yellow = Hex("#FECA39");
@@ -12,10 +13,13 @@ public static class AppColors {
 
     private static Color Hex(string hex)
     {
-        if(ColorUtility.TryParseHtmlString(hex, out var color)){
+        if (ColorUtility.TryParseHtmlString(hex, out var color))
+        {
             return color;
         }
         Debug.LogWarning("Invalid color");
         return Color.magenta;
     }
 }
+
+// TODO: check that the color for pair matching uses this color scheme

@@ -7,6 +7,13 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using Unity.VisualScripting;
 
+// This class manages the current lecture session state
+
+
+// TODO: refactor this, it's not up to date anymore and it's too messy 
+// Overall thought for future refactor: the course and lecture managment should be simpler for the content creators
+// and more robust. Would be great to at least allow them to create courses and load the lectures/practices within the app.
+
 public static class LectureSessionManager
 {
     public static string jsonToLoad;

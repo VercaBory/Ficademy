@@ -4,6 +4,8 @@ using System;
 using System.Collections;
 using TMPro;
 
+// Future work: extend this class to support more geometry operations
+
 public class GeometryManager : MonoBehaviour
 {
     public GridManager gridManager;
@@ -136,7 +138,7 @@ public class GeometryManager : MonoBehaviour
                 }
                 break;
 
-            case TransformationType.Scaling: // TODO test this
+            case TransformationType.Scaling:
                 if (transformationData.parameters.Count >= 2)
                 {
                     float x = transformationData.parameters[0];
@@ -306,7 +308,7 @@ public class GeometryManager : MonoBehaviour
         float delay = 0.005f;
         float targetEnd = trajectoryData.domainEnd;
 
-        // TODO na kruhu je hodne videt jak se meni rychlost raketky, protoze pro stejny krok na x, muzou byt body velmi rezdilne vzdalene
+        // TODO: na kruhu je hodne videt jak se meni rychlost raketky, protoze pro stejny krok na x, muzou byt body velmi rozdilne vzdalene
 
         if (duration < 0f)
         {
@@ -314,6 +316,7 @@ public class GeometryManager : MonoBehaviour
         }
 
         Debug.Log("Duraion: " + duration);
+        // TODO studenti reportovali pomalou animaci, mrknout do poznamek z GameDevu, jestli to implementuju spravne (a zkontrolovat json)
 
         int iterations = Mathf.Max(1, Mathf.RoundToInt(duration / delay));
         float step = (targetEnd - x) / iterations;
