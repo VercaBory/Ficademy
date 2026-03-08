@@ -6,8 +6,6 @@ using TMPro;
 using System.IO;
 using Newtonsoft.Json;
 
-// TODO maybe I want to create PlaneLandingData with some metadata about the guide
-
 public class PlaneLandingManager : MonoBehaviour
 {
     public StepFlowManager stepFlowManager;

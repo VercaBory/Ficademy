@@ -6,8 +6,6 @@ using TMPro;
 using System.IO;
 using Newtonsoft.Json;
 
-// TODO maybe I want to create MathGuideData with some metadata about the guide
-
 public class MathGuideManager : MonoBehaviour
 {
     public StepFlowManager stepFlowManager;

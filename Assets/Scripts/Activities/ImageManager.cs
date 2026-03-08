@@ -67,16 +67,6 @@ public class ImageManager : MonoBehaviour
             displayWidth = newHeight * aspect;
         }
 
-        // // Only shrink if image is larger than the display area
-        // if (displayWidth > maxWidth || displayHeight > maxHeight)
-        // {
-        //     float widthRatio = maxWidth / displayWidth;
-        //     float heightRatio = maxHeight / displayHeight;
-        //     float scale = Mathf.Min(widthRatio, heightRatio);
-        //     displayWidth = displayWidth * scale;
-        //     displayHeight = displayHeight * scale;
-        // }
-
         Debug.Log($"Setting image size: {displayWidth}x{displayHeight}");
 
         rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, displayWidth);

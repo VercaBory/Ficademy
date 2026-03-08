@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class NavigationHandler : MonoBehaviour // TODO rename this class 
+public class NavigationHandler : MonoBehaviour
 {
     public void NavigateTo(NavigationTab tabName)
     {

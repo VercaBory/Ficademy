@@ -11,11 +11,11 @@ public class FlashCardsManager : MonoBehaviour
     public GameObject flipButton;
     public GameObject backButtonsGroup;
 
-    public GameObject cardUI; // The card GameObject TODO udelat to, abych tam natahla tu kartu a ne text z karty
-    public GameObject currentCard;  // TODO tohle je to same co o radek nad --> spojit
+    public GameObject cardUI;
+    public GameObject currentCard;
     public GameObject nextCard;
 
-    public TextMeshProUGUI frontTextUI; // The text component that displays the front of the card
+    public TextMeshProUGUI frontTextUI;
     public TextMeshProUGUI backTextUI;
     public TextMeshProUGUI nextCardFrontTextUI;
     private bool isFront = true;
@@ -25,15 +25,13 @@ public class FlashCardsManager : MonoBehaviour
     private int currentCardIndex = 0;
 
     private List<Flashcard> activeDeck = new List<Flashcard>();
-    //public CardAnimator cardAnimator;
-    public float slideDuration = 0.5f;  // Duration of the card slide animation
+    public float slideDuration = 0.5f;
 
-    public Vector3 slideOutPositionLeft = new Vector3(-1000, 0, 0);  // Position to slide left (off-screen)
-    public Vector3 slideOutPositionRight = new Vector3(1000, 0, 0);  // Position to slide right (off-screen)
+    public Vector3 slideOutPositionLeft = new Vector3(-1000, 0, 0);
+    public Vector3 slideOutPositionRight = new Vector3(1000, 0, 0);
 
-    //private Vector3 initialPosition;
-
-    public void Setup(Step step, Action onComplete) // TODO send just step.flashcards, not the whole step!
+    // Setup flashcard deck from Step data
+    public void Setup(Step step, Action onComplete)
     {
         onCompleteCallback = onComplete;
         Populate(step.flashcards);
@@ -46,54 +44,14 @@ public class FlashCardsManager : MonoBehaviour
         currentCardIndex = 0;
         Debug.Log("deck size: " + currentDeck.Count);
         InitializeTopCard();
-
-        /*if (currentCard != null)
-        {
-            initialPosition = currentCard.transform.position;
-        }*/
     }
 
-    /*void Start()
-    {
+    // TODO: implement progress saving
 
-        activeDeck = new List<FlashcardData>(currentDeck.cards);
-        currentCardIndex = 0;
-        InitializeTopCard();
-
-        if (currentCard != null)
-        {
-            initialPosition = currentCard.transform.position;
-        }
-    }
-
-    void Awake()
-    {
-        filePath = Path.Combine(Application.streamingAssetsPath, fileName);
-
-        if (File.Exists(filePath))
-        {
-            LoadDeck();
-        }
-        else
-        {
-            Debug.LogError("JSON file not found at: " + filePath);
-        }
-    }*/
-
-
-
-    /*public void SaveProgress() // TODO implement this and use
-    {
-        string updatedJson = JsonConvert.SerializeObject(currentDeck, true);
-        File.WriteAllText(Application.persistentDataPath + "/flashcards_progress.json", updatedJson);
-    }*/
-
-    //public void InitializeTopCard(int index)
+    // Initialize the first card in the deck
     public void InitializeTopCard()
     {
         Logger.LogFlashcardShown(currentDeck[0].frontText, currentDeck[0].backText);
-        //if (index >= 0 && index < currentDeck.cards.Count)
-        //{
         Debug.Log("Initializing top card with index: " + currentCardIndex + currentDeck[0].frontText);
         frontTextUI.text = currentDeck[0].frontText;
         backTextUI.text = currentDeck[0].backText;
@@ -155,31 +113,25 @@ public class FlashCardsManager : MonoBehaviour
     }
 
 
-    // Call this function when the "known" button is pressed
     public void OnKnowThisCard()
     {
+        // Move card to "known" pile and animate out
         Logger.LogFlashcardResponse("Know");
         activeDeck.RemoveAt(currentCardIndex);
         if (activeDeck.Count >= 1)
         {
             currentCardIndex = currentCardIndex % activeDeck.Count;
-            ChangeNextCardText(); // TODO
+            ChangeNextCardText();
         }
         else
         {
             nextCardFrontTextUI.text = "Well Done!";
         }
 
-
-        // Animate the card sliding out to the left (or right)
-        StartCoroutine(AnimateCardSlide(true));  // False means sliding left (known)
-
-
-        // After the card slides out, move to next
-        // ShowNextCardOrFinish(); // moved to OnCardSlideComplete()
+        StartCoroutine(AnimateCardSlide(true));
     }
 
-    // Call this function when the "unsure" button is pressed
+    // Move card to uncertain pile and animate out
     public void OnNotSureAboutCard()
     {
         Logger.LogFlashcardResponse("NotSure");
@@ -188,24 +140,17 @@ public class FlashCardsManager : MonoBehaviour
         if (activeDeck.Count >= 1)
         {
             currentCardIndex = currentCardIndex % activeDeck.Count;
-            ChangeNextCardText(); // TODO
+            ChangeNextCardText();
         }
         else
         {
             nextCardFrontTextUI.text = "Well Done!";
         }
 
-
-        // Animate the card sliding out to the left (or right)
-        StartCoroutine(AnimateCardSlide(true));  // False means sliding left (unsure)
-
-
-
-        // After the card slides out, move to next
-        // ShowNextCardOrFinish(); // moved to OnCardSlideComplete()
+        StartCoroutine(AnimateCardSlide(true));
     }
 
-    // Call this function when the "don't know" button is pressed
+    // Move card to bottom of deck and animate out
     public void OnDontKnowThisCard()
     {
         Logger.LogFlashcardResponse("DontKnow");
@@ -213,38 +158,26 @@ public class FlashCardsManager : MonoBehaviour
         if (activeDeck.Count >= 1)
         {
             currentCardIndex = (currentCardIndex + 1) % activeDeck.Count;
-            ChangeNextCardText(); // TODO
+            ChangeNextCardText();
         }
         else
         {
             nextCardFrontTextUI.text = "This has to be the current question";
         }
 
-
-
-        // Animate the card sliding out to the right (or left)
-        StartCoroutine(AnimateCardSlide(false));  // True means sliding right (don't know)
-
-
-        // NOTE: Here we do not remove the card from active deck
-
-        // After the card slides out, move to next
-        // ShowNextCardOrFinish(); // moved to OnCardSlideComplete()
+        StartCoroutine(AnimateCardSlide(false));
     }
 
-    // Coroutine to handle the card sliding animation
+    // Animate card sliding out and sliding new card in
     private IEnumerator AnimateCardSlide(bool isRightSwipe)
     {
         ResetButtons();
 
-        Vector3 startPosition = nextCard.transform.position; // necessary when using scroll view
-
-        // Choose the correct direction for the slide
+        Vector3 startPosition = nextCard.transform.position;
         Vector3 targetPosition = startPosition + (isRightSwipe ? slideOutPositionRight : slideOutPositionLeft);
 
         float timeElapsed = 0;
 
-        // Slide the card to the target position over time
         while (timeElapsed < slideDuration)
         {
             currentCard.transform.position = Vector3.Lerp(startPosition, targetPosition, timeElapsed / slideDuration);
@@ -252,17 +185,11 @@ public class FlashCardsManager : MonoBehaviour
             yield return null;
         }
 
-        // Ensure the card ends up at the target position
-        //currentCard.transform.position = targetPosition;
-
-        // Return the card to the start position 
         currentCard.transform.position = startPosition;
-
-        // Card has finished sliding, handle the next steps
         OnCardSlideComplete();
     }
 
-    // Callback after the card has finished sliding
+    // Callback after card animation completes
     private void OnCardSlideComplete()
     {
         Debug.Log("Card has been moved out of view.");
@@ -271,11 +198,11 @@ public class FlashCardsManager : MonoBehaviour
         button.interactable = true;
     }
 
+    // Update current card UI to show next card from deck
     private void SetTopCard()
     {
-        //currentCard.transform.position = initialPosition; // this won't work within scroll view
         currentCard.transform.position = nextCard.transform.position;
-        currentCard.transform.rotation = Quaternion.identity;  // Reset rotation to 0
+        currentCard.transform.rotation = Quaternion.identity;
 
         if (activeDeck.Count > 0)
         {
@@ -288,7 +215,6 @@ public class FlashCardsManager : MonoBehaviour
 
             Logger.LogFlashcardShown(nextCard.frontText, nextCard.backText);
         }
-
     }
 
     private void ResetButtons()
@@ -298,17 +224,6 @@ public class FlashCardsManager : MonoBehaviour
         button.interactable = false; // changed to true in OnCardSlideComplete() 
         backButtonsGroup.SetActive(false);
     }
-
-    /*private void UpdateCardTexts()
-    {
-        // Get the current card in the deck
-        if (activeDeck.Count > 0)
-        {
-            FlashcardData currentCard = activeDeck[currentCardIndex];
-            frontTextUI.text = currentCard.frontText;
-            backTextUI.text = currentCard.backText;
-        }
-    }*/
 
     private void ShowNextCardOrFinish()
     {

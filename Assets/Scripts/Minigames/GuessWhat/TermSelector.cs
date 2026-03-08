@@ -14,7 +14,6 @@ public class TermSelector : MonoBehaviour
     public GuessWhatManager guessWhatManager;
 
     private List<GuessWhatData.TermData> terms;
-    // TODO tohle by slo predelat na pouziti MultipleChoice, ale je to zbytecne ted delat
 
     public void ShowTerms(List<GuessWhatData.TermData> termList)
     {

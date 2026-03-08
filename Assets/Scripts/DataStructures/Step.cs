@@ -2,7 +2,6 @@
 [System.Serializable]
 public class Step
 {
-    //public string type; // NOT USED
     public Speaker speaker = Speaker.Teacher; // Speaker of the message, used for UI icons
     public string message;
     public ContentType contentType = ContentType.OnlyText; // NOTE: not every content is allowed here

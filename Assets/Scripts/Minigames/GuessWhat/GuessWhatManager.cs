@@ -19,7 +19,6 @@ public class GuessWhatManager : MonoBehaviour
     private Coroutine scrollCoroutine;
 
     [Header("Buttons")]
-    //public GameObject yesNoPanel;
     public GameObject changeAnswerPanel;
     public GameObject finishPanel;
 
@@ -44,7 +43,6 @@ public class GuessWhatManager : MonoBehaviour
         }
         Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
 
-        //yesNoPanel.SetActive(false);
         changeAnswerPanel.SetActive(false);
         finishPanel.SetActive(false);
         LoadJson();

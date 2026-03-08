@@ -13,8 +13,6 @@ public class UIManager : MonoBehaviour
 
     public void ShowCongratulationsScreen()
     {
-        //lessonFinishedPanel.SetActive(true);
-
         Canvas canvas = FindObjectOfType<Canvas>();
         if (canvas != null)
         {
