@@ -14,23 +14,22 @@ public class StepFlowManager : MonoBehaviour
     public GameObject teacherMessagePrefab;
     public GameObject asistentMessagePrefab;
     public GameObject answerButtonPrefab;
-    public GameObject yesNoButtonsPrefab; // TODO tohle dat eventuelne taky do QuestionManageru
+    public GameObject yesNoButtonsPrefab; // TODO: move to QuestionManager
     public GameObject horizontalAnswerPanelPrefab;
     public GameObject verticalAnswerPanelPrefab;
     public GameObject matchPairsPrefab;
-    public GameObject flashcardPrefab; /// rename to flashcardPanelPrefab
+    public GameObject flashcardPrefab;
     public GameObject functionGraphPrefab;
-    public GameObject geometryPrefab; // has RectTransform
+    public GameObject geometryPrefab;
     public GameObject imagePanelPrefab;
-    public GameObject composedActivityPanelPrefab; // stores the panel for content besides geometry (helps to instantiate multiple choice, yes/no, etc.)
-    //public FlashCardsManager flashcardPrefab; // TODO tohle asi udelat jako object ve flashcardPrefab (identicky tomu jak je to u matchPairdPrefab)
+    public GameObject composedActivityPanelPrefab;
 
 
     [Header("Layout")]
     public Transform messageContainer;
     public GameObject navigationPanel;
-    private Transform currentActivityPanel; // stores the current parent for spawning interactions (e.g. multiple choice, yes/no)
-    private GameObject currentTeacherMessage; // stores the last teacher message
+    private Transform currentActivityPanel;
+    private GameObject currentTeacherMessage;
 
     [Header("Scrolling")]
     public ScrollRect scrollRect;
@@ -89,10 +88,8 @@ public class StepFlowManager : MonoBehaviour
 
             HandleIncomingMessage(step);
             Logger.LogStepShown(step.message, step.contentType.ToString(), step.interaction.ToString());
-            //yield return new WaitForSeconds(0.5f);
             InstantiateStep(step);
             ScrollToBottomSmooth();
-            //yield return new WaitForSeconds(0.5f);
 
             yield return new WaitUntil(() => !awaitingResponse);
             currentStep++;
@@ -124,21 +121,14 @@ public class StepFlowManager : MonoBehaviour
 
     public void AddMessage(string text, Speaker speaker)
     {
-
         if (speaker == Speaker.Assistant)
         {
             currentTeacherMessage = Instantiate(asistentMessagePrefab, messageContainer);
-        } // Speaker.Teacher
+        }
         else
         {
             currentTeacherMessage = Instantiate(teacherMessagePrefab, messageContainer);
         }
-
-        // Maybe:
-        // if (speaker == Speaker.Student)
-        // {
-        //     currentTeacherMessage = Instantiate(userMessagePrefab, messageContainer); // TODO nesmazat tohle?
-        // }
         currentTeacherMessage.GetComponentInChildren<TextMeshProUGUI>().text = text;
     }
 
@@ -157,19 +147,16 @@ public class StepFlowManager : MonoBehaviour
         switch (step.contentType)
         {
             case ContentType.OnlyInteraction:
-                currentActivityPanel = messageContainer; // Reset
+                currentActivityPanel = messageContainer;
                 break;
             case ContentType.OnlyText:
-                currentActivityPanel = messageContainer; // Reset
-                // Just a message, no interaction
-                //awaitingResponse = false;
+                currentActivityPanel = messageContainer;
                 break;
             case ContentType.Latex:
                 InstantiateLatex(step);
                 break;
             case ContentType.Geometry:
                 HandleGeometry(step);
-                //awaitingResponse = false;
                 break;
             case ContentType.Transformation:
                 HandleTransformation(step);
@@ -180,24 +167,15 @@ public class StepFlowManager : MonoBehaviour
             case ContentType.Image:
                 InstantiateImage(step);
                 break;
-            // case ContentType.Link:
-            //     // TODO implement link
-            //     Debug.LogWarning("Link content type is not implemented yet.");
-            //     break;
             default:
                 Debug.LogWarning("Unknown type of content");
-                //awaitingResponse = false;
                 break;
         }
 
 
         switch (step.interaction)
         {
-            //case Interaction.YesNo:
-            //    InstantiateYesNo(step);
-            //    break; // NOTE: this is not necessary inside math guide, better to just use multiple choice with two options
             case Interaction.None:
-                // No interaction, just showing a message and continuing to the next step
                 awaitingResponse = false;
                 break;
 
@@ -266,13 +244,11 @@ public class StepFlowManager : MonoBehaviour
         var matchUI = panel.GetComponentInChildren<PairMatching>();
         matchUI.Setup(step, () => // TODO tady mi to pada s null reference...
         {
-            //AddMessage("All pairs matched!", "Assistant"); // TODO melo by to tam byt automaticky nebo to musi pridat ucitel?
             NavigationPanelUtility.SetupPanel(navigationPanel, true, false, () =>
             {
                 awaitingResponse = false;
                 ScrollToBottomSmooth();
             });
-            //awaitingResponse = false;
 
         });
 
@@ -282,11 +258,10 @@ public class StepFlowManager : MonoBehaviour
     void InstantiateFlashcard(Step step)
     {
         var panel = Instantiate(flashcardPrefab, messageContainer);
-        var flashcardUI = panel.GetComponentInChildren<FlashCardsManager>(); // TODO maybe FlashCardsManager should be part of the scene and it should istantiate the panel
+        var flashcardUI = panel.GetComponentInChildren<FlashCardsManager>();
         flashcardUI.Setup(step, () =>
         {
             Debug.Log("Flashcard completed");
-            //NextStep();
             NavigationPanelUtility.SetupPanel(navigationPanel,
             showFlowButton: true,
             showFactButton: false,
@@ -295,7 +270,6 @@ public class StepFlowManager : MonoBehaviour
                 awaitingResponse = false;
                 ScrollToBottomSmooth();
             });
-            //awaitingResponse = false;
 
         });
 
@@ -388,24 +362,6 @@ public class StepFlowManager : MonoBehaviour
 
     void InstantiateLatex(Step step)
     {
-        /*
-        // TODO try this out
-        if (string.IsNullOrEmpty(step.latexDef))
-        {
-            Debug.LogWarning("No LaTeX definition provided.");
-            return;
-        }
-
-        string imagePath = Path.Combine(Application.streamingAssetsPath, pathToSources, "latex_output.png");
-        LatexRenderer.RenderLatex(step.latexDef, imagePath); // Render image to StreamingAssets path
-
-        GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
-        currentActivityPanel = activityPanel.transform;
-        GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
-        var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
-        imageComponent.texture = LoadTexture(imagePath); // Load rendered PNG to Texture2D*/
-
-        // WOKRING VERSION
         Debug.Log("Latex content type");
         string imgName = "latex_output.png";
         string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources, imgName);

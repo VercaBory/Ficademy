@@ -8,12 +8,13 @@ using Newtonsoft.Json;
 
 public class PracticeManager : MonoBehaviour
 {
-    public string coursesRootPath = "Courses"; // folder under StreamingAssets
+    public string coursesRootPath = "Courses";
 
-    public GameObject lessonCardPrefab; // TODO use lessonCardPrefab just like in LecturesManager
+    public GameObject lessonCardPrefab;
     public GameObject practiceListParent;
-    public GameObject practiceTabMessage; // message to show when practice tab is empty
+    public GameObject practiceTabMessage;
 
+    // Initialize practice tab and load current course
     void Start()
     {
         string coursesPath = Path.Combine(Application.streamingAssetsPath, coursesRootPath);
@@ -23,7 +24,6 @@ public class PracticeManager : MonoBehaviour
             return;
         }
 
-        // Clear lecture list
         foreach (Transform child in practiceListParent.transform)
         {
             Destroy(child.gameObject);
@@ -33,34 +33,11 @@ public class PracticeManager : MonoBehaviour
         LoadCourse(CourseManager.Instance.GetActiveCourse());
         practiceTabMessage.SetActive(practiceListParent.transform.childCount == 0);
 
-        // TODO maybe eventually loading only selected course from the settings
+        // TODO: eventually load only selected course from settings
         CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
-
     }
 
-    /*void LoadAllCourses(string coursesPath)
-    {
-        foreach (var coursePath in Directory.GetDirectories(coursesPath))
-        {
-            string indexPath = Path.Combine(coursePath, "index.json");
-            if (!File.Exists(indexPath)) continue;
-
-            CourseIndex course = JsonConvert.DeserializeObject<CourseIndex>(File.ReadAllText(indexPath));
-
-            // If a new ID was generated, persist it, otherwise generate a new id
-            string oldId = course.id;
-            course.EnsureId();
-            if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(course.id))
-            {
-                string updatedJson = JsonConvert.SerializeObject(course, Formatting.Indented);
-                File.WriteAllText(indexPath, updatedJson);
-            }
-
-
-            LoadChapters(coursePath, course);
-        }
-    }*/
-
+    // Load all practice exercises for a course
     void LoadCourse(CourseIndex course)
     {
         foreach (Transform child in practiceListParent.transform)
@@ -76,20 +53,18 @@ public class PracticeManager : MonoBehaviour
 
             ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(File.ReadAllText(chapterIndexPath));
 
-            // Set private fields
             chapter.EnsureId();
             chapter.CourseID = course.id;
             chapter.Path = chapterPath;
 
-            // Serialize back
             string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
             File.WriteAllText(chapterIndexPath, updatedJson);
 
-            // Load Blocks
             LoadBlocks(chapter);
         }
     }
 
+    // Load blocks and their practice exercises
     void LoadBlocks(ChapterIndex chapter)
     {
         for (int i = 0; i < chapter.blocks.Count; i++)
@@ -103,7 +78,6 @@ public class PracticeManager : MonoBehaviour
             string json = File.ReadAllText(blockIndexPath);
             BlockIndex block = JsonConvert.DeserializeObject<BlockIndex>(json);
 
-            // Set private fields
             block.CourseID = chapter.CourseID;
             block.ChapterID = chapter.id;
             block.Path = blockPath;
@@ -112,11 +86,11 @@ public class PracticeManager : MonoBehaviour
         }
     }
 
+    // Create UI cards for each practice exercise
     void AddExerciseButtons(BlockIndex block)
     {
         foreach (var exercise in block.practice)
         {
-            // Set private fields
             exercise.EnsureId();
             exercise.CourseID = block.CourseID;
             exercise.ChapterID = block.ChapterID;
@@ -192,17 +166,13 @@ public class PracticeManager : MonoBehaviour
             btn.GetComponent<Button>().onClick.AddListener(() =>
             {
                 LectureSessionManager.StartExercise(exercise, lectureJsonFullPath, isLecture: false, "", block.name);
-                // Mark as completed after lecture (could be called from LectureSessionManager)
-                // lessonProgress.completed = true;
-                // lessonProgress.lastVisited = System.DateTime.UtcNow.ToString("o");
-                // ProgressTracking.SaveProgress(progress);
             });
         }
     }
 
+    // Handle course change and reload practice list
     void OnActiveCourseChanged(string courseId)
     {
-        // Reload practice for the new course
         LoadCourse(CourseManager.Instance.GetActiveCourse());
     }
 

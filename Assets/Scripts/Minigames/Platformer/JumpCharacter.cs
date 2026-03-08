@@ -22,7 +22,8 @@ public class JumpCharacter : MonoBehaviour
         initial.transform.position = transform.position; // Use the current position as the initial target
     }
 
-    public float getJumpDuration(){
+    public float getJumpDuration()
+    {
         return jumpDuration;
     }
 
@@ -46,7 +47,7 @@ public class JumpCharacter : MonoBehaviour
     public void FallDown()
     {
         if (isJumping || jumpTargets == null || currentTargetIndex == 0) return;
-    
+
         Vector3 offset = new Vector3(0, yOffset, 0);
         currentTargetIndex = 0;
         StartCoroutine(JumpTo(initial.transform.localPosition - offset, fall: true));
@@ -54,7 +55,6 @@ public class JumpCharacter : MonoBehaviour
 
     private IEnumerator JumpTo(Vector3 targetPos, bool fall = false)
     {
-        // TODO na co je fall variable?
         isJumping = true;
 
         Vector3 startPos = transform.position;

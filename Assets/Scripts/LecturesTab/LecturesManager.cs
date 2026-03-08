@@ -32,68 +32,6 @@ public class LecturesManager : MonoBehaviour
         CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
     }
 
-    /*void LoadCourses()
-    {
-        backButton.SetActive(false);
-
-        // Clear UI
-        foreach (Transform child in courseParent)
-        {
-            Destroy(child.gameObject);
-        }
-
-        loadedCourses.Clear();
-
-        string coursesPath = Path.Combine(Application.streamingAssetsPath, coursesRootPath);
-        if (!Directory.Exists(coursesPath))
-        {
-            Debug.LogError("Courses folder not found: " + coursesPath);
-            return;
-        }
-
-        GameObject courseList = Instantiate(courseGridPrefab, courseParent);
-
-        foreach (var courseDir in Directory.GetDirectories(coursesPath)) // TODO remove when implemented courses switching through dropdown
-        {
-            string indexPath = Path.Combine(courseDir, "index.json");
-            if (!File.Exists(indexPath)) continue;
-
-            // Load course index
-            string json = File.ReadAllText(indexPath);
-            CourseIndex course = JsonConvert.DeserializeObject<CourseIndex>(json);
-
-            // If a new ID was generated, persist it, otherwise generate a new id
-            string oldId = course.id;
-            course.EnsureId();
-            if (string.IsNullOrEmpty(oldId) && !string.IsNullOrEmpty(course.id))
-            {
-                string updatedJson = JsonConvert.SerializeObject(course, Formatting.Indented);
-                File.WriteAllText(indexPath, updatedJson);
-            }
-
-            // Set course path
-            course.Path = courseDir;
-
-            // Add course 
-            loadedCourses.Add((courseDir, course));
-
-            // Load course progress
-            CourseProgress progress = ProgressTracking.LoadProgress(course.id);
-            courseProgress[course.id] = progress;
-
-            // Create button
-            GameObject courseCard = Instantiate(lessonCardPrefab, courseList.transform);
-            courseCard.transform.Find("LessonName").GetComponent<TMP_Text>().text = course.name;
-            courseCard.transform.Find("Description").GetComponent<TMP_Text>().text = course.description;
-            courseCard.GetComponent<Button>().onClick.AddListener(() =>
-            {
-                currentCourse = course;
-                LoadCourse(course);
-            });
-            ProgressTracking.HideProgressBar(courseCard);
-        }
-    }*/
-
     void LoadCourse(CourseIndex course)
     {
         // Load progress from disk for the current course
@@ -149,9 +87,6 @@ public class LecturesManager : MonoBehaviour
     }
 
     // TODO clean this function, it is too long
-    // TODO this shouldn't happen anyway, but if the teacher adds only practice for some lecture (like I did with linear Maps)
-    // in the current implementation the Lecture title is going to show in the Lecture tab, but there
-    // won't be any lecture card for it...
     void ShowLectures(ChapterIndex chapter)
     {
         currentCourse = CourseManager.Instance.GetActiveCourse();
@@ -201,7 +136,6 @@ public class LecturesManager : MonoBehaviour
                 lecture.CourseID = block.CourseID;
                 lecture.ChapterID = block.ChapterID;
                 lecture.BlockID = block.id;
-                // TODO? lecture.Path = 
 
                 // Load json
                 GameObject lessonCard = Instantiate(lessonCardPrefab, courseList.transform);

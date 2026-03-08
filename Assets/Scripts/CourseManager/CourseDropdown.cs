@@ -9,23 +9,16 @@ public class CourseDropdown : MonoBehaviour
     public TMP_Dropdown dropdown;
     private List<string> courseIds = new List<string>();
 
+    // Populate dropdown with available courses on startup
     void Start()
     {
-        // Example: Load courses from somewhere // TODO loadovat z index.json
-        // List<(string id, string name)> courses = new List<(string, string)>
-        // {
-        //     ("math101", "Mathematics 101"),
-        //     ("phys202", "Physics 202"),
-        //     ("cs303", "Computer Science 303")
-        // };
-
         var courses = CourseManager.Instance.AllCourses();
         PopulateDropdown(courses);
-        // maybe add this? CourseManager.Instance.OnCoursesLoaded += PopulateDropdown;
         dropdown.onValueChanged.AddListener(OnCourseSelected);
     }
 
 
+    // Fill dropdown options from loaded courses
     private void PopulateDropdown(Dictionary<string, CourseIndex> courses)
     {
         dropdown.ClearOptions();
@@ -36,7 +29,6 @@ public class CourseDropdown : MonoBehaviour
         {
             names.Add(course.Value.name);
             courseIds.Add(course.Value.id);
-            //Debug.Log("Populating with course: " + course.Value.id + " " + course.Key);
         }
 
         dropdown.AddOptions(names);
@@ -61,6 +53,7 @@ public class CourseDropdown : MonoBehaviour
         }
     }
 
+    // Handle course selection from dropdown
     void OnCourseSelected(int index)
     {
         string selectedId = courseIds[index];

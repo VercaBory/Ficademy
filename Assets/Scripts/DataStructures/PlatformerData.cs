@@ -3,21 +3,17 @@ using System.Collections.Generic;
 [System.Serializable]
 public class PlatformerData
 {
-
     public string title;
     public string description;
-    public string pathToSources; // Folder where images, videos etc. are stored // TODO implement this
-    public bool shuffleOnWrongAnswer = true; // Controls whether shuffling is enabled
-    public List<PlatformerData.Step> steps; // NOTE: this is a simplified version of the Step class used in other minigames
+    public string pathToSources;
+    public bool shuffleOnWrongAnswer = true;
+    public List<PlatformerData.Step> steps;
 
     [System.Serializable]
     public class Step
     {
         public string question;
-        public string imagePath = ""; // Optional: path to the image (part of the question)
+        public string imagePath = "";
         public MultipleChoice multipleChoice;
     }
-
 }
-
-

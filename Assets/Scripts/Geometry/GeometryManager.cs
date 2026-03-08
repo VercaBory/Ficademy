@@ -4,23 +4,24 @@ using System;
 using System.Collections;
 using TMPro;
 
-// Future work: extend this class to support more geometry operations
-
+// Manages geometry scenes and applies transformations to objects
 public class GeometryManager : MonoBehaviour
 {
     public GridManager gridManager;
     public GeometryObjectPlotter objectPlotter;
     public GameObjectPlacer objectPlacer;
     public FunctionPlotter functionPlotter;
-    private RectTransform gridPanel; // current grid parent
+    private RectTransform gridPanel;
     public Dictionary<string, GameObject> currentGeometryObjects = new Dictionary<string, GameObject>();
-    public GameObject gridPrefab; // has RectTransform
-    public GameObject matrixPanelPrefab; // has the whole layout for matrix (for 2d and 3D)
+    public GameObject gridPrefab;
+    public GameObject matrixPanelPrefab;
 
     public RectTransform GetGridPanel()
     {
         return gridPanel;
     }
+
+    // Setup the geometry manager with initial scene data and parent transform
     public void Setup(GeometrySceneData geometryData, RectTransform parent)
     {
         if (geometryData == null)

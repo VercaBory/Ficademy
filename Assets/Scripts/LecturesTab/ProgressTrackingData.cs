@@ -6,8 +6,7 @@ public class CourseProgress
 {
     public string courseId;
     public Dictionary<string, ChapterProgress> chaptersProgress = new Dictionary<string, ChapterProgress>();
-    //nice to have: public string lastActive;
-    //nice to have: public int completedChapters = 0;
+    // TODO: add lastActive and completedChapters tracking
 }
 
 [Serializable]

@@ -9,9 +9,6 @@ public static class NavigationPanelUtility
     {
         panel.SetActive(true);
 
-        // TODO implement the button for adding to fact sheet
-        //var factSheetButton = panel.transform.Find("AddToFactSheetButton");
-
         Transform flowButton = panel.transform.Find("FlowButton");
         if (flowButton != null)
         {
@@ -69,7 +66,6 @@ public static class NavigationPanelUtility
                 button.onClick.AddListener(() =>
                 {
                     button.interactable = false; // Disable the button to prevent multiple clicks
-                    //onButton?.Invoke(); 
                 });
             }
         }

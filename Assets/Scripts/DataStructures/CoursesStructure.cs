@@ -12,7 +12,7 @@ public class CourseIndex
 {
     public string id; // NOTE: do not let the teacher to fill this, it is generated automatically
     public string name;
-    public string description = ""; // TODO should be shown somewhere?
+    public string description = "";
     public List<string> chapters;
 
     // Private fields

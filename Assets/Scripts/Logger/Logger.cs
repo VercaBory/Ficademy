@@ -56,7 +56,6 @@ public static class Logger
 
         logs.Add(entry);
         SaveLogs();
-        //Debug.Log($"[LOG] {eventType}: {details}");
     }
 
     // === Public log methods ===

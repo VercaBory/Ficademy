@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// Manages grid display with axes, gridlines, and coordinate transformations
 public class GridManager : MonoBehaviour
 {
     public RectTransform gridRect;
@@ -38,9 +39,7 @@ public class GridManager : MonoBehaviour
         this.showNumbers = properties.showNumbers;
         this.showZeroLabel = properties.showZeroLabel;
 
-        // TODO implement custom basis vectors
-        // this.basisVectorX = customBasisX.Value;
-        // this.basisVectorY = customBasisY.Value;
+        // TODO: implement custom basis vectors
     }
 
     public void SetupGridSize(GridBounds bounds, float margin)
@@ -78,23 +77,15 @@ public class GridManager : MonoBehaviour
         cellSize = Mathf.Min(cellSizeX, cellSizeY);
     }
 
-    /*
-    // NICE TO HAVE implement this:
-    public void SetupBasisVectors(Vector2 basisX, Vector2 basisY)
-    {
-        this.basisVectorX = basisX;
-        this.basisVectorY = basisY; // NOTE: no normalizing here, right?
-
-    }*/
-
     public float GetCellSize()
     {
         return cellSize;
     }
 
+    // Convert grid coordinates to screen space
     public Vector3 PosToScreen(Vector3 gridCoords)
     {
-        // TODO implement this Vector2 newPos = gridCoords.x * basisVectorX + gridCoords.y * basisVectorY;
+        // TODO: implement custom basis vectors for coordinate transformation
         return new Vector3(gridCoords.x, gridCoords.y, 0) * cellSize + gridShiftedOrigin;
     }
 
@@ -165,14 +156,9 @@ public class GridManager : MonoBehaviour
         int startX = Mathf.CeilToInt(gridBounds.minX / step) * step;
         int startY = Mathf.CeilToInt(gridBounds.minY / step) * step;
 
-        /*int skipStepX = Mathf.Max(1, Mathf.CeilToInt((gridBounds.maxX - gridBounds.minX) / maxLines));
-            int skipStepY = Mathf.Max(1, Mathf.CeilToInt((gridBounds.maxY - gridBounds.minY) / maxLines));*/
-
         // Draw lines parallel to basisVectorY (varying x)
         for (float x = startX; x <= gridBounds.maxX; x += step)
         {
-            //if (x != 0 && ((int)x % skipStepX != 0)) continue;
-
             Vector3 startWorld = PosToScreen(new Vector2(x, gridBounds.minY));
             Vector3 endWorld = PosToScreen(new Vector2(x, gridBounds.maxY));
 
@@ -185,9 +171,6 @@ public class GridManager : MonoBehaviour
         // Draw lines parallel to basisVectorX (varying y)
         for (float y = startY; y <= gridBounds.maxY; y += step)
         {
-            //if (y != 0 && ((int)y % skipStepY != 0)) continue;
-            //if (y != 0 && ((int)y % skipStep != 0)) continue;
-
             Vector3 startWorld = PosToScreen(new Vector2(gridBounds.minX, y));
             Vector3 endWorld = PosToScreen(new Vector2(gridBounds.maxX, y));
 

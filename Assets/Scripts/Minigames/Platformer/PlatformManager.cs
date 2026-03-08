@@ -7,7 +7,7 @@ using TMPro;
 using Newtonsoft.Json;
 
 
-public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerManager nebo PlatformerGameManager
+public class PlatformManager : MonoBehaviour
 {
 
     public GameObject platformPrefab;
@@ -24,7 +24,6 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
     public int maxVisiblePlatforms = 5;
 
     private List<Transform> platformPositions = new();
-    //private int currentTopVisible = 0;
 
     [Header("Other")]
 
@@ -40,7 +39,6 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
     private int currentQuestionIndex = 0;
     private Vector3 initialWorldPosition;
 
-    // TODO this part I have to reimplement later when I decide how to handle the end of the games
     public GameObject finishScreen;
     public CelebrationEffect celebrationEffect;
 
@@ -124,7 +122,6 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
                         HandleWrongAnswer();
                     }
 
-                    // TODO show feedback? or maybe set it somewhere where the students can click to see it, like "Explain my mistake button"
                 },
                 true, // invoke on any answer
                 true, // terminate after any answer - true because any answer ends the question (either jumps up or falls down)
@@ -189,7 +186,6 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         {
             // Shift world down if we pass the visible threshold
             character.JumpUp(-verticalSpacing);
-            //currentTopVisible++;
             StartCoroutine(ScrollWorld(verticalSpacing));
         }
         else
@@ -199,8 +195,6 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
 
         // Move to the next question
         currentQuestionIndex++;
-        //StartCoroutine(DelayBeforeNextQuestion()); // TODO nejak upravit, aby se nestalo, ze muzu kliknout na tlacitko dalsi odpovedi nez dobehne animace
-        //DisplayCurrentQuestion();
     }
 
     void HandleWrongAnswer()
@@ -239,10 +233,6 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
 
         // Go to the first question
         currentQuestionIndex = 0;
-
-        // TODO mix order of the questions
-
-        //DisplayCurrentQuestion();
     }
 
     private IEnumerator ScrollWorld(float amount)
@@ -274,7 +264,6 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
         Vector3 end = initialWorldPosition;
 
         float duration = 0.6f;
-        // TODO maybe: float duration = wrongAnswerDelay;
 
         float t = 0;
 
@@ -291,14 +280,9 @@ public class PlatformManager : MonoBehaviour // TODO prejmenovat na PlatformerMa
 
     private IEnumerator OnExerciseFinished()
     {
-        // TODO redo the celebration animation
         yield return new WaitForSeconds(character.getJumpDuration());
         StartCoroutine(celebrationEffect.CelebrationAnimation());
         yield return new WaitForSeconds(2f);
-
-        // Finish screen
-        // finishScreen.SetActive(true);
-        // TODO later maybe loading screen or something
 
         Debug.Log("All steps done");
         LectureSessionManager.OnLectureCompleted();
