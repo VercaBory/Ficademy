@@ -10,11 +10,11 @@ public class CourseManager : MonoBehaviour
 
     private Dictionary<string, CourseIndex> courses = new Dictionary<string, CourseIndex>();
     private string coursesRootPath = "Courses"; // folder under StreamingAssets
-    private string activeCourseId; // TODO chceme toto, nebo jen na zacatku ulozit do palyer prefs a pak uz jen cist z prefs?
+    private string activeCourseId; // TODO: decide if store in field vs always use PlayerPrefs
 
-    // maybe? public event System.Action<Dictionary<string, CourseIndex>> OnCoursesLoaded;
     public event System.Action<string> OnActiveCourseChanged;
 
+    // Initialize course manager as singleton and load active course
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -45,11 +45,10 @@ public class CourseManager : MonoBehaviour
         // Always call SetActiveCourse to trigger event and update UI
         SetActiveCourse(activeCourseId);
 
-        // maybe OnCoursesLoaded?.Invoke(courses);
-
         DontDestroyOnLoad(gameObject);
     }
 
+    // Load all course index files from StreamingAssets/Courses directory
     public void LoadAllCoursesIndex()
     {
         string coursesPath = Path.Combine(Application.streamingAssetsPath, coursesRootPath);
@@ -59,7 +58,7 @@ public class CourseManager : MonoBehaviour
             return;
         }
 
-        foreach (var courseDir in Directory.GetDirectories(coursesPath)) // TODO remove when implemented courses switching through dropdown
+        foreach (var courseDir in Directory.GetDirectories(coursesPath)) // TODO: remove when dropdown course switching implemented
         {
             string indexPath = Path.Combine(courseDir, "index.json");
             if (!File.Exists(indexPath)) continue;
@@ -68,8 +67,7 @@ public class CourseManager : MonoBehaviour
             string json = File.ReadAllText(indexPath);
             CourseIndex course = JsonConvert.DeserializeObject<CourseIndex>(json);
 
-            // Set ID and path and serialize back
-            // TODO optionally add here if statement to not serialize back if everything is already set
+            // TODO: skip serialization if ID and path already set
             string oldId = course.id;
             course.EnsureId();
             course.Path = courseDir;
@@ -81,6 +79,7 @@ public class CourseManager : MonoBehaviour
         }
     }
 
+    // Set and persist the active course
     public void SetActiveCourse(string courseId)
     {
         activeCourseId = courseId;
@@ -89,20 +88,16 @@ public class CourseManager : MonoBehaviour
         OnActiveCourseChanged?.Invoke(courseId);
     }
 
-    /*public void LoadActiveCourse()
-    {
-        ActiveCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
-        ActiveCourseName = PlayerPrefs.GetString("ActiveCourseName", null);
-    }*/
-
+    // Get all loaded courses
     public Dictionary<string, CourseIndex> AllCourses()
     {
         return courses;
     }
 
+    // Get the ID of the currently active course
     public string GetActiveCourseId()
     {
-        // TODO ma to vracet to co je v PlayerPrefs nebo rovnou activeCourseId?
+        // TODO: decide if should return PlayerPrefs value or field value
         activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
         if (activeCourseId == null)
         {
@@ -113,10 +108,11 @@ public class CourseManager : MonoBehaviour
         return activeCourseId;
     }
 
+    // Get the currently active course object
     public CourseIndex GetActiveCourse()
     {
-        activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null); // TODO ma tady byt toto?
+        // TODO: consider if PlayerPrefs read is necessary here
+        activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
         return courses[activeCourseId];
-
     }
 }

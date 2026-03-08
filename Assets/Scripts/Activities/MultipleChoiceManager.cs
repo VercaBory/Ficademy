@@ -9,7 +9,6 @@ public class MultipleChoiceManager : MonoBehaviour
     public GameObject answerButtonPrefab;
 
     [Header("Default UI References")]
-    //public TextMeshProUGUI questionParent; // Optional: for Platformer, where question is part of the scene
     public Transform answersParent;      // Optional: for Platformer, where question is part of the scene
 
     [Header("Activities Managers")]
@@ -30,23 +29,12 @@ public class MultipleChoiceManager : MonoBehaviour
         Action<bool, string> onAnswered,
         bool invokeOnAnyAnswer = false,
         bool terminateAfterAnyAnswer = false, // For platformer true, becuase any answer ends the question
-                                              //Transform questionParentOverride = null,
         Transform answersParentOverride = null)
     {
         onAnsweredCallback = onAnswered;
         this.invokeOnAnyAnswer = invokeOnAnyAnswer;
         this.terminateAfterAnyAnswer = terminateAfterAnyAnswer;
 
-        // Handle question text ---> TODO asi smazat, kdyz uz jsme vytahli otazku mimo tento manager
-        /*TextMeshProUGUI qText = questionParent; // note: could be null
-        if (questionParentOverride != null && teacherMessagePrefab != null)
-        {
-            var msgObj = Instantiate(teacherMessagePrefab, questionParentOverride);
-            qText = msgObj.GetComponentInChildren<TextMeshProUGUI>();
-        }
-        if (qText != null)
-            qText.text = question;
-        */
         // Handle answers parent
         if (answersParentOverride)
         {

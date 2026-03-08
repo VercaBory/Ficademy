@@ -6,13 +6,11 @@ using UnityEngine;
 [System.Serializable]
 public class GeometrySceneData
 {
-    public bool isNewScene = true; // If false, it means we are using the previous scene and just adding new objects to it / removing some objects
-                                   // If true, it means we are creating a new scene from scratch according to the properties and actions below
-                                   // TODO potential proble: if this is part of multiple choice and some options are supposed to create a new scene and some not
-                                   // it is gonna place the new scene on top of the previous one, which is not what we want
-    public GridProperties properties = new GridProperties(); // only for new scenes
+    // If false: add new objects to previous scene; if true: create new scene from scratch
+    // TODO: potential issue with multiple choice options creating mixed results
+    public bool isNewScene = true;
+    public GridProperties properties = new GridProperties();
     public Dictionary<ObjectAction, List<GeometryObject>> geometryObjects;
-
 }
 
 
@@ -25,14 +23,11 @@ public class GridProperties
     public bool showZeroLabel = false;
     public List<List<float>> basisVectors = new List<List<float>>()
     {
-        new List<float>() { 1f, 0f }, // Default basis vector X (1, 0)
-        new List<float>() { 0f, 1f }  // Default basis vector Y (0, 1)
-    }; // TODO implement this
+        new List<float>() { 1f, 0f }, // Default basis vector X
+        new List<float>() { 0f, 1f }  // Default basis vector Y
+    }; // TODO: implement custom basis vectors
     public int gridHeight = 550;
-    public GridBounds gridBounds = new GridBounds(-10.0f, 10.0f, -5.0f, 5.0f); // (minX, maxX, minY, maxY)
-
-    // TODO 3D version ?
-    // public int dimensions = 2; // 2D or 3D 
+    public GridBounds gridBounds = new GridBounds(-10.0f, 10.0f, -5.0f, 5.0f);
 }
 
 [System.Serializable]
@@ -56,7 +51,7 @@ public enum ObjectAction
 {
     Add,
     Remove
-    // TODO Show and Hide
+    // TODO: implement Show and Hide actions
 }
 
 [System.Serializable]
@@ -65,20 +60,17 @@ public class GeometryObject
     public string id;
     public GeometryObjectType objectType;
 
-    // TODO public string color = "white";
-
-    // Shape-specific data (nullable / optional)
+    // Shape-specific data
     public PointData pointData;
     public VectorData vectorData;
     public CircleData circleData;
     public PolygonData polygonData;
     public FunctionData functionData;
     public LineData lineData;
-    public IconData iconData; // Use for icons like "rocket", "star", etc.
+    public IconData iconData;
     public ImageData imageData;
 
-
-    // Optional behavior flags // TODO implement these
+    // TODO: implement behavior flags (isPlayer, isCollectible, isObstacle, isMovable)
     public bool isPlayer = false;
     public bool isCollectible = false;
     public bool isObstacle = false;
@@ -87,25 +79,23 @@ public class GeometryObject
 
 public enum GeometryObjectType
 {
-    Point, // Use with PointData
-    Line,   // Use with LineData
-    Circle, // Use with CircleData
-    Triangle, // Use with PolygonData (3 vertices) // TODO implement this
-    Square, // Use with PolygonData (4 vertices) // TODO implement this
-    Polygon, // Use with PolygonData (n vertices) // TODO implement this
-    Vector, // Use with VectorData
-    Function, // Use with FunctionData
-    Icon, // Use with IconData
-    Image // Use with ImageData
+    Point,
+    Line,
+    Circle,
+    Triangle, // TODO: implement triangle rendering
+    Square, // TODO: implement square rendering
+    Polygon, // TODO: implement polygon rendering
+    Vector,
+    Function,
+    Icon,
+    Image
 }
 
 [System.Serializable]
 public class PointData
 {
-    public List<float> position; // TODO extendable to 3D, but not implemented yet // TODO change to Vector2
-    public string label = "";             // Optional label, like "A", "P", etc.
-    //public bool draggable = false;        // Can the user move this point?
-    //public bool highlight = false;        // Visually emphasize the point 
+    public List<float> position;
+    public string label = "";
     public Color color = AppColors.Blue;
 }
 
@@ -141,11 +131,10 @@ public class PolygonData
 [System.Serializable]
 public class VectorData
 {
-    //public List<float> direction; // e.g., (1, -2) // this might be impractical representation
     public List<float> start;
     public List<float> end;
-    public bool normalize = false; // show only direction, ignore magnitude
-    public string label = ""; // TODO implement this
+    public bool normalize = false;
+    public string label = ""; // TODO: implement vector label rendering
     public bool showArrowhead = true;
     public Color color = AppColors.Blue;
     public int thickness = 4;
@@ -156,9 +145,8 @@ public class IconData
 {
     public string iconName; // e.g. "rocket", "star", "meteor"
     public Tag tag;
-    //public string color = "white"; // Color of the icon, e.g. "red", "blue"
-    public List<float> position; // Position in the grid
-    public float rotation = 0f; // Rotation angle in degrees
+    public List<float> position;
+    public float rotation = 0f;
     public Vector3 scale = new Vector3(0.5f, 0.5f, 1);
 }
 
@@ -179,24 +167,19 @@ public class FunctionData
     public FunctionUsage usage = FunctionUsage.Plot2D;
     public float domainStart = -10f;
     public float domainEnd = 10f;
-    public int steps = 50; // Number of segments to use when plotting the function
+    public int steps = 50;
     public string label = "";
-    public bool isLeftToRight = true; // Use this for trajectories, if the plane/rocket is supposed to fly to the left
+    public bool isLeftToRight = true;
     public Color color = new Color32(0x21, 0x9E, 0xBC, 0xFF);
-    public ErrorType playerErrorType = ErrorType.NoError; // How to visualize the error (distance from player to the curve), if any
-    public ErrorType objectsErrorType = ErrorType.NoError; // How to visualize the error (distance from game objects to the curve), if any
+    public ErrorType playerErrorType = ErrorType.NoError;
+    public ErrorType objectsErrorType = ErrorType.NoError;
 }
 
 [System.Serializable]
 public enum FunctionUsage
 {
-    Plot2D,           // Render as curve on 2D graph
-    //ShowExpression,   // Just display the symbolic form // asi smazat, nakonec je tam typ Latex
-    UseAsTrajectory,  // Treat as path for object movement
-
-    // future extensions:
-    // AnimateGraph,     // Animate something like growth, area under curve
-    // InteractiveInput  // User has to input or manipulate the function
+    Plot2D,
+    UseAsTrajectory
 }
 
 

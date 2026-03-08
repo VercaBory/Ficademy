@@ -7,13 +7,15 @@ using TMPro;
 
 public static class ProgressTracking
 {
-    private static string progressRootPath = "Progress"; // folder under StreamingAssets
+    private static string progressRootPath = "Progress";
+
+    // Get path to progress file for a course
     private static string GetFilePath(string courseId)
     {
         return Path.Combine(Application.streamingAssetsPath, progressRootPath, $"{courseId}_progress.json");
-        //return Path.Combine(Application.persistentDataPath, $"{courseId}_progress.json");
     }
 
+    // Load course progress from file or create new if not found
     public static CourseProgress LoadProgress(string courseId)
     {
         string path = GetFilePath(courseId);
@@ -23,7 +25,6 @@ public static class ProgressTracking
             return new CourseProgress
             {
                 courseId = courseId,
-                //lastActive = DateTime.UtcNow.ToString("o")
             };
         }
 
@@ -31,6 +32,7 @@ public static class ProgressTracking
         return JsonConvert.DeserializeObject<CourseProgress>(json) ?? new CourseProgress { courseId = courseId };
     }
 
+    // Save course progress to file
     public static void SaveProgress(CourseProgress data)
     {
         string path = GetFilePath(data.courseId);
@@ -39,7 +41,7 @@ public static class ProgressTracking
         Debug.Log($"Saved progress for course '{data.courseId}' to {path}");
     }
 
-
+    // Update chapter card UI with progress information
     public static void UpdateCard(ChapterProgress progress, GameObject chapterCard)
     {
         if (chapterCard == null)
@@ -79,7 +81,8 @@ public static class ProgressTracking
 
     public static void UpdateCard(ExerciseProgress progress, GameObject lessonCard)
     {
-        if (lessonCard == null) {
+        if (lessonCard == null)
+        {
             Debug.LogWarning("Lesson Card is null!");
             return;
         }

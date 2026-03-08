@@ -14,9 +14,9 @@ public class TableManager : MonoBehaviour
     [Header("Settings")]
     private Color highlightColor = AppColors.Yellow;
 
-    // Private variables
     private GameObject tablePanel;
 
+    // Setup table UI from TableData
     public void Setup(TableData table, Transform parent)
     {
         if (table == null)
@@ -67,8 +67,6 @@ public class TableManager : MonoBehaviour
                 Debug.Log("highlightedCells: " + (table.highlightedCells != null ? string.Join(", ", table.highlightedCells) : "null"));
 
                 // Highlight
-                /*if (table.highlightedCells != null && table.highlightedCells.Count == 2 &&
-                    table.highlightedCells[0] == i && table.highlightedCells[1] == j)*/
                 if (table.highlightedCells != null && table.highlightedCells.Count > 0 &&
                     table.highlightedCells.Contains(i * row.Count + j))
                 {
@@ -76,7 +74,7 @@ public class TableManager : MonoBehaviour
                     if (figma != null)
                     {
                         figma.FillColor = highlightColor;
-                        // TODO maybe make sure the highlight does not hide the text
+                        // TODO: ensure highlight doesn't hide text
                     }
                 }
 

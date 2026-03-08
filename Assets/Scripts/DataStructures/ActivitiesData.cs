@@ -4,17 +4,13 @@ using System.Collections.Generic;
 [System.Serializable]
 public enum ContentType
 {
-    OnlyText, // Only showing a message, pairs with interaction Continue
-    Geometry, // Pairs with interaction MultipleChoice, Continue, YesNo, ?Pairing? TODO
-    Transformation, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
-    Table, // Pairs with interaction Continue, YesNo, ?Pairing? TODO
+    OnlyText,
+    Geometry,
+    Transformation,
+    Table,
     Image,
     Latex,
-    //Link
-
-    OnlyInteraction // Note: use only when dividing one step into two so that the interaction is shown under the content
-
-    // NOTE: every content can also include a teacher message
+    OnlyInteraction
 }
 
 // Represents different types of interactions that the student can do
@@ -72,20 +68,17 @@ public enum YesNoAnswer
 public class MultipleChoice
 {
     public List<Answer> answers;
-    //public string layout;
-    //public int gridRows;
-    //public int gridColumns;
-    public bool randomizeAnswers = false; // TODO implement this feature
+    public bool randomizeAnswers = false; // TODO: not implemented yet
 }
 [System.Serializable]
 public class Answer
 {
-    public string id = ""; // TODO maybe change everywhere to int
+    public string id = "";
     public string text;
-    public string imagePath = ""; //TODO implement this // Optional: path to the image (part of the answer)
+    public string imagePath = ""; // TODO: implement image display in answers
     public bool isCorrect;
     public string feedback = "";
-    public ActionData action = new ActionData(); // action to perform when this answer is selected, e.g. transform grid, add new object...
+    public ActionData action = new ActionData();
 }
 
 [System.Serializable]
@@ -101,18 +94,9 @@ public class ActionData
 public enum ActionType
 {
     None,
-    Geometric, // Add or remove geometric object (e.g., point, vector, function) in the current GeometryScene.
-    Transformation, // Applying transformation (e.g., translation, rotation) to an existing geometric object
-    Image, // Change the image to a new one (note: only for ContentType.Image)
-
-    // NOTE: Geometric and Transformation types can be only used if the interaction is happening in the GeometryScene. 
-    // Otherwise add step before the question that will load the GeometryScene.
-
-
-    // TODO:
-    // Animation,        // Fade, slide, winning confetti, etc.
-    // Reset,            // Reset to previous state
-    // TODO image
+    Geometric, // Add or remove geometric object in current GeometryScene
+    Transformation, // Apply transformation to existing geometric object
+    Image, // Change image in ContentType.Image
 }
 
 public enum Speaker

@@ -3,10 +3,9 @@ using System.Collections.Generic;
 [System.Serializable]
 public class GuessWhatData
 {
-
     public string title;
     public string description;
-    public string pathToSources; // Folder where images, videos etc. are stored // TODO implement this
+    public string pathToSources; // TODO: implement image/video source loading
     public List<TermData> terms;
 
     [System.Serializable]
@@ -14,6 +13,7 @@ public class GuessWhatData
     {
         public string term;
         public List<YesNoQuestion> questions;
-        public string finalMessage; // Message shown after the last question
+        public string finalMessage;
+
     }
 }

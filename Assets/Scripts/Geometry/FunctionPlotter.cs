@@ -22,19 +22,18 @@ public class FunctionPlotter : MonoBehaviour
             float x = minX + i * step;
             float y = SimpleFunctionParser.Evaluate(functionData.expression, x);
             Vector3 currentPoint = new Vector3(x, y, 1);
-            // TODO bug: only works for continuous functions!!!
-            // hot fix: skip if the points are too far apart
+            // TODO: discontinuous functions support (now only continuous curves)
+            // Skip if points are too far apart
             if (lastPoint.HasValue && Vector3.Distance(currentPoint, lastPoint.Value) < 20f)
             {
                 float appWindowWidth = Screen.width;
                 float thickness = 4f * Mathf.Max(1f, appWindowWidth / 1000f);
-                // TODO load thickness from somewhere
                 Vector3 vec = currentPoint - lastPoint.Value;
-                vec *= 0.2f; // make sure the line appears continuous
+                vec *= 0.2f;
 
                 if (i >= functionData.steps)
                 {
-                    vec = new Vector3(0, 0, 0); // no extension
+                    vec = new Vector3(0, 0, 0);
                 }
 
                 string label = "";
@@ -49,5 +48,5 @@ public class FunctionPlotter : MonoBehaviour
         return curve;
     }
 
-    // TODO: Add error plotting and more advanced function plotting
+    // TODO: implement error plotting and more advanced function visualization
 }

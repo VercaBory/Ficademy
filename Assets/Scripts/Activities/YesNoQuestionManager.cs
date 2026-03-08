@@ -10,21 +10,18 @@ public class YesNoQuestionManager : MonoBehaviour
     public GameObject answerButtonPrefab;
     public GameObject answerPanelPrefab;
     public GameObject feedbackMessagePrefab;
-    private bool invokeOnAnyAnswer = true; // Means that it will finish the activity after any answer is selected
-                                           // TODO implement logic for invokeOnAnyAnswer == false
+    private bool invokeOnAnyAnswer = true; // TODO: implement logic for invokeOnAnyAnswer == false
                                            // it won't disable the other button for example (useful for math guide)
 
-    private Transform lastAnswersParent; // Store the last answers parent for changing answer functionality
+    private Transform lastAnswersParent;
 
-    // Setup the manager for a YesNoQuestion
+    // Setup Yes/No question interaction
     public void Setup(
         YesNoQuestion question,
         Action<bool> onAnswered,
         Transform messageContainer,
         bool invokeOnAnyAnswer = true)
-    //Transform answersParent)
     {
-        // Set the allowChangeAnswer flag
         this.invokeOnAnyAnswer = invokeOnAnyAnswer;
 
         // Instantiate question text
@@ -34,7 +31,7 @@ public class YesNoQuestionManager : MonoBehaviour
 
         // Instantiate answer panel
         var answersParent = Instantiate(answerPanelPrefab, messageContainer);
-        lastAnswersParent = answersParent.transform; // Store this
+        lastAnswersParent = answersParent.transform;
 
         // Instantiate Yes button
         var yesBtnObj = Instantiate(answerButtonPrefab, answersParent.transform);

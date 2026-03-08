@@ -9,7 +9,6 @@ public class MainMenuController : MonoBehaviour
     void Start()
     {
         ShowTab(MainWindowLaunchContext.targetTab);
-        //ShowTab(NavigationTab.Home);
     }
 
     public void ShowTab(NavigationTab tab)

@@ -6,8 +6,6 @@ using TMPro;
 using System.IO;
 using Newtonsoft.Json;
 
-// TODO maybe I want to create CatchThemAllData with some metadata about the guide
-
 public class CatchThemAllManager : MonoBehaviour
 {
     public StepFlowManager stepFlowManager;
