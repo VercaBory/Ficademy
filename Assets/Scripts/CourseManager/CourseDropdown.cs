@@ -19,7 +19,7 @@ public class CourseDropdown : MonoBehaviour
 
 
     // Fill dropdown options from loaded courses
-    private void PopulateDropdown(Dictionary<string, CourseIndex> courses)
+    private void PopulateDropdown(Dictionary<string, CourseMetaData> courses)
     {
         dropdown.ClearOptions();
         List<string> names = new List<string>();

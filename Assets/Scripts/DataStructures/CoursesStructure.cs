@@ -8,7 +8,7 @@ using Newtonsoft.Json;
 
 
 [System.Serializable]
-public class CourseIndex
+public class CourseMetaData // NOTE: this is the data structure that is stored in the course folder and holds the chapter names.
 {
     public string id; // NOTE: do not let the teacher to fill this, it is generated automatically
     public string name;
@@ -33,7 +33,7 @@ public class CourseIndex
 }
 
 [System.Serializable]
-public class ChapterIndex
+public class ChapterMetaData
 {
     public string id; // NOTE: do not let the teacher to fill this, it is generated automatically
     public string name;
@@ -62,7 +62,7 @@ public class ChapterIndex
 }
 
 [System.Serializable]
-public class BlockIndex
+public class BlockMetaData
 {
     public string id; // NOTE: do not let the teacher to fill this, it is generated automatically
     public string name;

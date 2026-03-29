@@ -8,7 +8,7 @@ public class CourseManager : MonoBehaviour
 {
     public static CourseManager Instance { get; private set; }
 
-    private Dictionary<string, CourseIndex> courses = new Dictionary<string, CourseIndex>();
+    private Dictionary<string, CourseMetaData> courses = new Dictionary<string, CourseMetaData>();
     private string coursesRootPath = "Courses"; // folder under StreamingAssets
     private string activeCourseId; // TODO: decide if store in field vs always use PlayerPrefs
 
@@ -65,7 +65,7 @@ public class CourseManager : MonoBehaviour
 
             // Load course index
             string json = File.ReadAllText(indexPath);
-            CourseIndex course = JsonConvert.DeserializeObject<CourseIndex>(json);
+            CourseMetaData course = JsonConvert.DeserializeObject<CourseMetaData>(json);
 
             // TODO: skip serialization if ID and path already set
             string oldId = course.id;
@@ -89,7 +89,7 @@ public class CourseManager : MonoBehaviour
     }
 
     // Get all loaded courses
-    public Dictionary<string, CourseIndex> AllCourses()
+    public Dictionary<string, CourseMetaData> AllCourses()
     {
         return courses;
     }
@@ -109,7 +109,7 @@ public class CourseManager : MonoBehaviour
     }
 
     // Get the currently active course object
-    public CourseIndex GetActiveCourse()
+    public CourseMetaData GetActiveCourse()
     {
         // TODO: consider if PlayerPrefs read is necessary here
         activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null);

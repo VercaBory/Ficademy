@@ -18,7 +18,7 @@ public class LecturesManager : MonoBehaviour
     public GameObject blockNamePrefab;
     public GameObject backButton;
 
-    private CourseIndex currentCourse;
+    private CourseMetaData currentCourse;
     private CourseProgress courseProgress;
 
     // TODO zkontrolovat, ze se vsude updatuje currentCourse
@@ -32,7 +32,7 @@ public class LecturesManager : MonoBehaviour
         CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
     }
 
-    void LoadCourse(CourseIndex course)
+    void LoadCourse(CourseMetaData course)
     {
         // Load progress from disk for the current course
         courseProgress = ProgressTracking.LoadProgress(course.id);
@@ -51,10 +51,10 @@ public class LecturesManager : MonoBehaviour
         {
             // Load json
             string chapterPath = Path.Combine(course.Path, chapterFolder);
-            string chapterIndexPath = Path.Combine(chapterPath, "index.json");
-            if (!File.Exists(chapterIndexPath)) continue;
-            string json = File.ReadAllText(chapterIndexPath);
-            ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(json);
+            string chapterMetaDataPath = Path.Combine(chapterPath, "index.json");
+            if (!File.Exists(chapterMetaDataPath)) continue;
+            string json = File.ReadAllText(chapterMetaDataPath);
+            ChapterMetaData chapter = JsonConvert.DeserializeObject<ChapterMetaData>(json);
 
             // Set private fields and serialize back
             // TODO optionally add here if statement to not serialize back if everything is already set
@@ -62,7 +62,7 @@ public class LecturesManager : MonoBehaviour
             chapter.CourseID = course.id;
             chapter.Path = chapterPath;
             string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
-            File.WriteAllText(chapterIndexPath, updatedJson);
+            File.WriteAllText(chapterMetaDataPath, updatedJson);
 
             // Create Chapter Card
             GameObject chapterCard = Instantiate(lessonCardPrefab, courseList.transform);
@@ -87,7 +87,7 @@ public class LecturesManager : MonoBehaviour
     }
 
     // TODO clean this function, it is too long
-    void ShowLectures(ChapterIndex chapter)
+    void ShowLectures(ChapterMetaData chapter)
     {
         currentCourse = CourseManager.Instance.GetActiveCourse();
         // Load progress from disk for the current course
@@ -111,10 +111,10 @@ public class LecturesManager : MonoBehaviour
             // Load json
             string blockFolder = chapter.blocks[i];
             string blockPath = Path.Combine(chapter.Path, blockFolder);
-            string blockIndexPath = Path.Combine(blockPath, "index.json");
-            if (!File.Exists(blockIndexPath)) continue;
-            string json = File.ReadAllText(blockIndexPath);
-            BlockIndex block = JsonConvert.DeserializeObject<BlockIndex>(json);
+            string blockMetaDataPath = Path.Combine(blockPath, "index.json");
+            if (!File.Exists(blockMetaDataPath)) continue;
+            string json = File.ReadAllText(blockMetaDataPath);
+            BlockMetaData block = JsonConvert.DeserializeObject<BlockMetaData>(json);
 
             // Set private fields
             block.EnsureId();
@@ -168,7 +168,7 @@ public class LecturesManager : MonoBehaviour
 
             // Serialize back
             string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented);
-            File.WriteAllText(blockIndexPath, updatedJson);
+            File.WriteAllText(blockMetaDataPath, updatedJson);
 
         }
 

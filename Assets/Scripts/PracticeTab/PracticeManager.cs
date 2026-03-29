@@ -38,7 +38,7 @@ public class PracticeManager : MonoBehaviour
     }
 
     // Load all practice exercises for a course
-    void LoadCourse(CourseIndex course)
+    void LoadCourse(CourseMetaData course)
     {
         foreach (Transform child in practiceListParent.transform)
         {
@@ -48,35 +48,35 @@ public class PracticeManager : MonoBehaviour
         foreach (var chapterFolder in course.chapters)
         {
             string chapterPath = Path.Combine(course.Path, chapterFolder);
-            string chapterIndexPath = Path.Combine(chapterPath, "index.json");
-            if (!File.Exists(chapterIndexPath)) continue;
+            string chapterMetaDataPath = Path.Combine(chapterPath, "index.json");
+            if (!File.Exists(chapterMetaDataPath)) continue;
 
-            ChapterIndex chapter = JsonConvert.DeserializeObject<ChapterIndex>(File.ReadAllText(chapterIndexPath));
+            ChapterMetaData chapter = JsonConvert.DeserializeObject<ChapterMetaData>(File.ReadAllText(chapterMetaDataPath));
 
             chapter.EnsureId();
             chapter.CourseID = course.id;
             chapter.Path = chapterPath;
 
             string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
-            File.WriteAllText(chapterIndexPath, updatedJson);
+            File.WriteAllText(chapterMetaDataPath, updatedJson);
 
             LoadBlocks(chapter);
         }
     }
 
     // Load blocks and their practice exercises
-    void LoadBlocks(ChapterIndex chapter)
+    void LoadBlocks(ChapterMetaData chapter)
     {
         for (int i = 0; i < chapter.blocks.Count; i++)
         {
             string blockFolder = chapter.blocks[i];
             string blockPath = Path.Combine(chapter.Path, blockFolder);
-            string blockIndexPath = Path.Combine(blockPath, "index.json");
+            string blockMetaDataPath = Path.Combine(blockPath, "index.json");
 
-            if (!File.Exists(blockIndexPath)) continue;
+            if (!File.Exists(blockMetaDataPath)) continue;
 
-            string json = File.ReadAllText(blockIndexPath);
-            BlockIndex block = JsonConvert.DeserializeObject<BlockIndex>(json);
+            string json = File.ReadAllText(blockMetaDataPath);
+            BlockMetaData block = JsonConvert.DeserializeObject<BlockMetaData>(json);
 
             block.CourseID = chapter.CourseID;
             block.ChapterID = chapter.id;
@@ -87,7 +87,7 @@ public class PracticeManager : MonoBehaviour
     }
 
     // Create UI cards for each practice exercise
-    void AddExerciseButtons(BlockIndex block)
+    void AddExerciseButtons(BlockMetaData block)
     {
         foreach (var exercise in block.practice)
         {
