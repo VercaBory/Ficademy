@@ -1,66 +1,86 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 using System.Collections.Generic;
 using System.Collections;
-using System.IO;
-using TMPro;
 using Newtonsoft.Json;
-
 
 public class PlatformManager : MonoBehaviour
 {
+    // Config / JSON
+    public string jsonFileName = "platformer.json";
+    private string pathToSources;
+    private bool shuffleOnWrongAnswer = false;
 
-    public GameObject platformPrefab;
-    public Transform platformsParent;
-    public Transform world;
-    public JumpCharacter character;
-    public GameObject questionPanel;
-    public GameObject answersGridPanel;
-    public GameObject imagePanel;
-
-    [Header("Platform Settings")]
-    public float verticalSpacing = 25f;
-    public float horizontalOffset = 50f;
-    public int maxVisiblePlatforms = 5;
-
-    private List<Transform> platformPositions = new();
-
-    [Header("Other")]
-
-    public MultipleChoiceManager multipleChoiceManager;
-
-    public bool shuffleOnWrongAnswer = true; // Controls whether shuffling is enabled
-
-    public float correctAnswerDelay = 0.5f;
-    public float wrongAnswerDelay = 1.5f;
-    private string jsonFileName = "";
-    private string pathToSources = "";
-    private List<PlatformerData.Step> steps = new();
+    // Steps and state
+    private List<PlatformerData.Step> steps = new List<PlatformerData.Step>();
     private int currentQuestionIndex = 0;
     private Vector3 initialWorldPosition;
 
+    // Scene references
     public GameObject finishScreen;
     public CelebrationEffect celebrationEffect;
 
-    void Start()
+    public GameObject platformPrefab;
+    public Transform platformsParent;
+    private List<Transform> platformPositions = new List<Transform>();
+    public float horizontalOffset = 2f;
+    public float verticalSpacing = 2f;
+    public JumpCharacter character;
+    public int maxVisiblePlatforms = 5;
+    public Transform world;
+
+    // UI
+    public GameObject questionPanel;
+    public MultipleChoiceManager multipleChoiceManager;
+    public GameObject answersGridPanel;
+    public GameObject imagePanel;
+    public float correctAnswerDelay = 0.5f;
+    public float wrongAnswerDelay = 0.5f;
+
+    IEnumerator Start()
     {
         if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
         {
             jsonFileName = LectureSessionManager.jsonToLoad;
         }
-        Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
-        LoadJson();
+        Debug.Log("Loading Platformer game data from: " + jsonFileName);
+
+        PlatformerData jsonData = new PlatformerData();
+        bool finished = false;
+
+        yield return ContentLoader.FetchJson(jsonFileName, (json) =>
+        {
+            try
+            {
+                jsonData = JsonConvert.DeserializeObject<PlatformerData>(json);
+                Debug.Log("Platformer JSON loaded: " + jsonFileName);
+                steps = jsonData.steps ?? new List<PlatformerData.Step>();
+                pathToSources = jsonData.pathToSources;
+                this.shuffleOnWrongAnswer = jsonData.shuffleOnWrongAnswer;
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError("Failed to parse Platformer JSON: " + ex.Message);
+            }
+            finished = true;
+        }, (err) => { Debug.LogError("Failed to load Platformer JSON: " + err); finished = true; });
+
+        while (!finished) yield return null;
+
         GeneratePlatforms(steps.Count);
         DisplayCurrentQuestion();
-        finishScreen.SetActive(false);
+        if (finishScreen != null) finishScreen.SetActive(false);
 
-        initialWorldPosition = world.localPosition;
+        if (world != null) initialWorldPosition = world.localPosition;
     }
 
     public void GeneratePlatforms(int count)
     {
         float y = 0f;
         float xOffset = horizontalOffset;
+
+        platformPositions.Clear();
 
         for (int i = 0; i < count; i++)
         {
@@ -77,25 +97,8 @@ public class PlatformManager : MonoBehaviour
             xOffset *= -1; // Flip the xOffset for the next platform
         }
 
-        character.SetJumpTargets(platformPositions.ToArray());
-    }
-
-    void LoadJson()
-    {
-        string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
-
-        if (File.Exists(path))
-        {
-            string json = File.ReadAllText(path);
-            PlatformerData jsonData = JsonConvert.DeserializeObject<PlatformerData>(json);
-            steps = jsonData.steps;
-            pathToSources = jsonData.pathToSources;
-            this.shuffleOnWrongAnswer = jsonData.shuffleOnWrongAnswer;
-        }
-        else
-        {
-            Debug.LogError("JSON file not found at: " + path);
-        }
+        if (character != null)
+            character.SetJumpTargets(platformPositions.ToArray());
     }
 
     void DisplayCurrentQuestion()
@@ -103,8 +106,8 @@ public class PlatformManager : MonoBehaviour
         if (currentQuestionIndex >= 0 && currentQuestionIndex < steps.Count)
         {
             // Set question text
-            TMP_Text questionText = questionPanel.GetComponentInChildren<TMP_Text>();
-            questionText.text = steps[currentQuestionIndex].question;
+            TMP_Text questionText = questionPanel != null ? questionPanel.GetComponentInChildren<TMP_Text>() : null;
+            if (questionText != null) questionText.text = steps[currentQuestionIndex].question;
 
             Logger.LogStepShown(steps[currentQuestionIndex].question);
 
@@ -121,44 +124,20 @@ public class PlatformManager : MonoBehaviour
                     {
                         HandleWrongAnswer();
                     }
-
                 },
                 true, // invoke on any answer
-                true, // terminate after any answer - true because any answer ends the question (either jumps up or falls down)
-                answersGridPanel.transform
+                true, // terminate after any answer
+                answersGridPanel != null ? answersGridPanel.transform : null
             );
 
             // Handle image display
-            var imageComponent = imagePanel.GetComponentInChildren<UnityEngine.UI.RawImage>();
-            if (!string.IsNullOrEmpty(steps[currentQuestionIndex].imagePath))
+            var imageComponent = imagePanel != null ? imagePanel.GetComponentInChildren<RawImage>() : null;
+            if (!string.IsNullOrEmpty(steps[currentQuestionIndex].imagePath) && imageComponent != null)
             {
-                string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources, steps[currentQuestionIndex].imagePath);
-                if (File.Exists(imgPath))
-                {
-                    byte[] imgData = File.ReadAllBytes(imgPath);
-                    Texture2D tex = new Texture2D(2, 2);
-                    tex.LoadImage(imgData);
-                    imageComponent.texture = tex;
-                    imagePanel.SetActive(true);
-
-                    if (tex != null)
-                    {
-                        float aspect = (float)tex.width / tex.height;
-                        var rectTransform = imageComponent.GetComponent<RectTransform>();
-                        float height = rectTransform.rect.height;
-                        //rectTransform.sizeDelta = new Vector2(height * aspect, height);
-                        Debug.Log("Size: " + (height * aspect).ToString() + " " + height.ToString());
-                        rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, height * aspect);
-                        //rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
-                    }
-                }
-                else
-                {
-                    Debug.LogWarning("Image doesn't exist: " + imgPath);
-                    imagePanel.SetActive(false);
-                }
+                string relative = (pathToSources ?? "").Replace("\\", "/").TrimEnd('/') + "/" + steps[currentQuestionIndex].imagePath;
+                StartCoroutine(LoadAndSetImage(relative, imageComponent, imagePanel));
             }
-            else
+            else if (imagePanel != null)
             {
                 imagePanel.SetActive(false);
             }
@@ -168,6 +147,31 @@ public class PlatformManager : MonoBehaviour
             // All questions done: show finish/celebration
             StartCoroutine(OnExerciseFinished());
         }
+    }
+
+    private IEnumerator LoadAndSetImage(string relativePath, RawImage imageComponent, GameObject imagePanel)
+    {
+        bool finished = false;
+        Texture2D tex = null;
+
+        yield return ContentLoader.FetchTexture(relativePath, (t) => { tex = t; finished = true; }, (err) => { Debug.LogError(err); finished = true; });
+
+        while (!finished) yield return null;
+
+        if (tex == null)
+        {
+            Debug.LogWarning("Image doesn't exist or failed to load: " + relativePath);
+            if (imagePanel != null) imagePanel.SetActive(false);
+            yield break;
+        }
+
+        if (imageComponent != null) imageComponent.texture = tex;
+        if (imagePanel != null) imagePanel.SetActive(true);
+
+        float aspect = (float)tex.width / tex.height;
+        var rectTransform = imageComponent.GetComponent<RectTransform>();
+        float height = rectTransform.rect.height;
+        rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, height * aspect);
     }
 
     private IEnumerator DelayBeforeNextQuestion(float delay = 0.5f)
@@ -182,15 +186,18 @@ public class PlatformManager : MonoBehaviour
         StartCoroutine(DelayBeforeNextQuestion(correctAnswerDelay));
 
         // Jump up animation
-        if (character.CurrentLevel > maxVisiblePlatforms - 2) // NOTE currentQuestionIndex should equal character.CurrentLevel
+        if (character != null)
         {
-            // Shift world down if we pass the visible threshold
-            character.JumpUp(-verticalSpacing);
-            StartCoroutine(ScrollWorld(verticalSpacing));
-        }
-        else
-        {
-            character.JumpUp();
+            if (character.CurrentLevel > maxVisiblePlatforms - 2)
+            {
+                // Shift world down if we pass the visible threshold
+                character.JumpUp(-verticalSpacing);
+                StartCoroutine(ScrollWorld(verticalSpacing));
+            }
+            else
+            {
+                character.JumpUp();
+            }
         }
 
         // Move to the next question
@@ -203,8 +210,11 @@ public class PlatformManager : MonoBehaviour
         StartCoroutine(DelayBeforeNextQuestion(wrongAnswerDelay));
 
         // Fall down animation
-        character.FallDown();
-        StartCoroutine(RestartWorld());
+        if (character != null)
+        {
+            character.FallDown();
+            StartCoroutine(RestartWorld());
+        }
 
         // Shuffle already answered questions if enabled
         if (shuffleOnWrongAnswer && currentQuestionIndex > 0)
@@ -280,8 +290,10 @@ public class PlatformManager : MonoBehaviour
 
     private IEnumerator OnExerciseFinished()
     {
-        yield return new WaitForSeconds(character.getJumpDuration());
-        StartCoroutine(celebrationEffect.CelebrationAnimation());
+        if (character != null)
+            yield return new WaitForSeconds(character.getJumpDuration());
+        if (celebrationEffect != null)
+            StartCoroutine(celebrationEffect.CelebrationAnimation());
         yield return new WaitForSeconds(2f);
 
         Debug.Log("All steps done");

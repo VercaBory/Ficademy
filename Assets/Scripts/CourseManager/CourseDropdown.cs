@@ -12,9 +12,31 @@ public class CourseDropdown : MonoBehaviour
     // Populate dropdown with available courses on startup
     void Start()
     {
+        if (CourseManager.Instance == null)
+        {
+            Debug.LogError("CourseManager instance not found for CourseDropdown.");
+            return;
+        }
+
+        var courses = CourseManager.Instance.AllCourses();
+        if (courses == null || courses.Count == 0)
+        {
+            // Courses not yet loaded; subscribe to event
+            CourseManager.Instance.OnCoursesLoaded += OnCoursesLoadedHandler;
+        }
+        else
+        {
+            PopulateDropdown(courses);
+        }
+
+        dropdown.onValueChanged.AddListener(OnCourseSelected);
+    }
+
+    private void OnCoursesLoadedHandler()
+    {
+        CourseManager.Instance.OnCoursesLoaded -= OnCoursesLoadedHandler;
         var courses = CourseManager.Instance.AllCourses();
         PopulateDropdown(courses);
-        dropdown.onValueChanged.AddListener(OnCourseSelected);
     }
 
 

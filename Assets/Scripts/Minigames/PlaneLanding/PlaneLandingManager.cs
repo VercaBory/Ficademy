@@ -10,31 +10,37 @@ public class PlaneLandingManager : MonoBehaviour
 {
     public StepFlowManager stepFlowManager;
     private string jsonFileName = "";
-    void Start()
+    IEnumerator Start()
     {
         if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
         {
             jsonFileName = LectureSessionManager.jsonToLoad;
         }
 
-        PlaneLandingData jsonData = LoadJson();
-        List<Step> steps = jsonData.steps;
+        PlaneLandingData jsonData = new PlaneLandingData();
+
+        bool finished = false;
+        yield return ContentLoader.FetchJson(jsonFileName, (json) =>
+        {
+            try
+            {
+                jsonData = JsonConvert.DeserializeObject<PlaneLandingData>(json);
+                Debug.Log("PlaneLanding JSON loaded: " + jsonFileName);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError("Failed to parse PlaneLanding JSON: " + ex.Message);
+            }
+            finished = true;
+        }, (err) => { Debug.LogError("Failed to load PlaneLanding JSON: " + err); finished = true; });
+
+        // Wait until fetch finished
+        while (!finished) yield return null;
+
+        List<Step> steps = jsonData.steps ?? new List<Step>();
         stepFlowManager.Initialize(steps);
         stepFlowManager.SetPathToSources(jsonData.pathToSources);
         stepFlowManager.StartStepFlow();
-    }
-
-    PlaneLandingData LoadJson()
-    {
-        string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
-        if (!File.Exists(path))
-        {
-            Debug.LogError("JSON not found: " + path);
-            return new PlaneLandingData();
-        }
-
-        string json = File.ReadAllText(path);
-        return JsonConvert.DeserializeObject<PlaneLandingData>(json);
     }
 
 

@@ -10,35 +10,41 @@ public class CatchThemAllManager : MonoBehaviour
 {
     public StepFlowManager stepFlowManager;
     private string jsonFileName = "";
-    void Start()
+    IEnumerator Start()
     {
         if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
         {
             jsonFileName = LectureSessionManager.jsonToLoad;
         }
-        CatchThemAllData jsonData = LoadJson();
+
+        CatchThemAllData jsonData = new CatchThemAllData();
+        bool finished = false;
+
+        yield return ContentLoader.FetchJson(jsonFileName, (json) =>
+        {
+            try
+            {
+                jsonData = JsonConvert.DeserializeObject<CatchThemAllData>(json);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError("Failed to parse CatchThemAll JSON: " + ex.Message);
+            }
+            finished = true;
+        }, (err) => { Debug.LogError("Failed to load CatchThemAll JSON: " + err); finished = true; });
+
+        while (!finished) yield return null;
+
         if (jsonData == null || jsonData.steps == null)
         {
             Debug.LogError("Failed to load CatchThemAll data or steps are null.");
-            return;
+            yield break;
         }
+
         List<Step> steps = jsonData.steps;
         stepFlowManager.Initialize(steps);
         stepFlowManager.SetPathToSources(jsonData.pathToSources);
         stepFlowManager.StartStepFlow();
-    }
-
-    CatchThemAllData LoadJson()
-    {
-        string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
-        if (!File.Exists(path))
-        {
-            Debug.LogError("JSON not found: " + path);
-            return new CatchThemAllData();
-        }
-
-        string json = File.ReadAllText(path);
-        return JsonConvert.DeserializeObject<CatchThemAllData>(json);
     }
 
 

@@ -17,13 +17,17 @@ public class PracticeManager : MonoBehaviour
     // Initialize practice tab and load current course
     void Start()
     {
-        string coursesPath = Path.Combine(Application.streamingAssetsPath, coursesRootPath);
-        if (!Directory.Exists(coursesPath))
+        // Rely on remote course loading via CourseManager; do not require local StreamingAssets folder
+        if (CourseManager.Instance == null || CourseManager.Instance.GetActiveCourse() == null)
         {
-            Debug.LogError("Courses folder not found: " + coursesPath);
+            Debug.LogWarning("CourseManager not ready or no active course set yet.");
+            // Subscribe to active course changed to initialize later
+            if (CourseManager.Instance != null)
+            {
+                CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
+            }
             return;
         }
-
         foreach (Transform child in practiceListParent.transform)
         {
             Destroy(child.gameObject);
@@ -58,7 +62,7 @@ public class PracticeManager : MonoBehaviour
             chapter.Path = chapterPath;
 
             string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
-            File.WriteAllText(chapterMetaDataPath, updatedJson);
+            // File.WriteAllText(chapterMetaDataPath, updatedJson); // Disabled: remote content is read-only
 
             LoadBlocks(chapter);
         }
@@ -98,7 +102,7 @@ public class PracticeManager : MonoBehaviour
 
             // Serialize back
             string updatedJson = JsonConvert.SerializeObject(block, Formatting.Indented); // NOTE: here has to be block, not exercise!!
-            File.WriteAllText(Path.Combine(block.Path, "index.json"), updatedJson);
+            // File.WriteAllText(Path.Combine(block.Path, "index.json"), updatedJson); // Disabled: do not write to remote content
 
             // Create Exercise Card
             GameObject btn = Instantiate(lessonCardPrefab, practiceListParent.transform);
@@ -162,7 +166,8 @@ public class PracticeManager : MonoBehaviour
             ProgressTracking.SaveProgress(progress);
 
             // Start lecture and mark as completed when finished
-            string lectureJsonFullPath = Path.Combine(block.Path, exercise.jsonFileName);
+            // Use remote-relative path for lecture JSON (folderName/lecture.json)
+            string lectureJsonFullPath = block.Path.Replace("\\", "/").TrimEnd('/') + "/" + exercise.jsonFileName;
             btn.GetComponent<Button>().onClick.AddListener(() =>
             {
                 LectureSessionManager.StartExercise(exercise, lectureJsonFullPath, isLecture: false, "", block.name);

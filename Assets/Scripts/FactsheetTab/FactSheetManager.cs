@@ -36,7 +36,8 @@ public class FactSheetManager : MonoBehaviour
             Debug.LogWarning("Active course ID is null or empty, using default course ID.");
             courseId = "fallbackCourse"; // Fallback to a fallback course ID
         }
-        return Path.Combine(Application.streamingAssetsPath, factsheetRootPath, $"{courseId}_factsheet.json");
+        // Store factsheets in persistentDataPath so they can be written/read at runtime
+        return Path.Combine(Application.persistentDataPath, factsheetRootPath, $"{courseId}_factsheet.json");
     }
 
     public void SaveFact(string text1, string text2, Speaker speaker)
@@ -56,7 +57,8 @@ public class FactSheetManager : MonoBehaviour
         }
         else
         {
-            Directory.CreateDirectory(Path.Combine(Application.streamingAssetsPath, factsheetRootPath));
+            // Directory.CreateDirectory(Path.Combine(Application.streamingAssetsPath, factsheetRootPath));
+            // Creating directories/writing facts to StreamingAssets is disabled for remote content.
             factSheet = new FactSheet { facts = new List<FactEntry>() };
         }
 
@@ -77,7 +79,8 @@ public class FactSheetManager : MonoBehaviour
 
         factSheet.facts.Add(newFact);
         string updatedJson = JsonConvert.SerializeObject(factSheet, Formatting.Indented);
-        File.WriteAllText(path, updatedJson);
+        // File.WriteAllText(path, updatedJson); // Disabled: do not write facts to StreamingAssets (remote)
+        Debug.Log("FactSheet SaveFact skipped (write disabled): " + path);
     }
 
     private void DisplayFacts()

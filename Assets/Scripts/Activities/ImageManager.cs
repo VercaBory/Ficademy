@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.IO;
+using System.Collections;
+
 
 
 
@@ -26,20 +28,28 @@ public class ImageManager : MonoBehaviour
         }
 
         var imageComponent = currentImagePanel.GetComponent<UnityEngine.UI.RawImage>();
-        string imgPath = Path.Combine(Application.streamingAssetsPath, pathToSources + imageData.imageName);
-        if (File.Exists(imgPath))
+        string relative = pathToSources.Replace("\\", "/").TrimEnd('/') + "/" + imageData.imageName;
+        StartCoroutine(LoadAndSetImage(relative, imageComponent, (float)imageData.height));
+    }
+
+    private IEnumerator LoadAndSetImage(string relativePath, RawImage imageComponent, float newHeight)
+    {
+        bool finished = false;
+        Texture2D tex = null;
+        yield return ContentLoader.FetchTexture(relativePath, (t) => { tex = t; finished = true; }, (err) => { Debug.LogError(err); finished = true; });
+        while (!finished) yield return null;
+
+        if (tex == null)
         {
-            SetImage(imageComponent, imgPath, (float)imageData.height);
+            Debug.LogError("Failed to load texture: " + relativePath);
+            yield break;
         }
-        else
-        {
-            Debug.LogError("Image file not found: " + imgPath);
-            return;
-        }
+
+        SetImage(imageComponent, tex, newHeight);
     }
 
 
-    void SetImage(RawImage imageComponent, string imgPath, float newHeight = -1f)
+    void SetImage(RawImage imageComponent, Texture2D tex, float newHeight = -1f)
     {
         // Get max size from the image place holder
         RectTransform rt = imageComponent.GetComponent<RectTransform>();
@@ -47,10 +57,7 @@ public class ImageManager : MonoBehaviour
         float maxWidth = rt.rect.width;
 
         // Load image
-        Debug.Log("Image file found: " + imgPath);
-        byte[] imgData = File.ReadAllBytes(imgPath);
-        Texture2D tex = new Texture2D(2, 2); // Create texture for the image
-        tex.LoadImage(imgData);
+        Debug.Log("Image texture loaded");
         imageComponent.texture = tex;
 
         // Compute aspect ratio

@@ -1,7 +1,8 @@
 using UnityEngine;
-using System.IO;
-using Newtonsoft.Json;
+using System;
+using System.Collections;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 using System.Linq;
 
 public class CourseManager : MonoBehaviour
@@ -13,6 +14,7 @@ public class CourseManager : MonoBehaviour
     private string activeCourseId; // TODO: decide if store in field vs always use PlayerPrefs
 
     public event System.Action<string> OnActiveCourseChanged;
+    public event Action OnCoursesLoaded;
 
     // Initialize course manager as singleton and load active course
     private void Awake()
@@ -23,60 +25,81 @@ public class CourseManager : MonoBehaviour
             return;
         }
         Instance = this;
+        DontDestroyOnLoad(gameObject);
 
-        // Load courses indices
-        LoadAllCoursesIndex();
-        Debug.Log("Loaded " + courses.Count + " courses.");
-        if (courses.Count == 0)
+        // Start loading course indices from remote URL
+        StartCoroutine(LoadAllCoursesIndexCoroutine());
+    }
+
+    // Load all course index files from remote Courses folder using HTTP
+    public IEnumerator LoadAllCoursesIndexCoroutine()
+    {
+        // Fetch top-level index.json which lists course folder names
+        List<string> courseFolders = null;
+
+        yield return ContentLoader.FetchJson("index.json",
+            (json) => { courseFolders = JsonConvert.DeserializeObject<List<string>>(json); },
+            (err) => { Debug.LogError("Failed to load courses index: " + err); });
+
+        if (courseFolders == null || courseFolders.Count == 0)
         {
-            Debug.LogWarning("No courses found in " + coursesRootPath);
-            return;
+            Debug.LogWarning("No courses found at remote index.json");
+            OnCoursesLoaded?.Invoke();
+            yield break;
         }
 
-        // After LoadAllCoursesIndex();
+        foreach (var folder in courseFolders)
+        {
+            string rel = folder.Trim() + "/index.json";
+            string courseJson = null;
+            yield return ContentLoader.FetchJson(rel,
+                (json) => { courseJson = json; },
+                (err) => { Debug.LogError($"Failed to load course index for {folder}: {err}"); });
+
+            if (string.IsNullOrEmpty(courseJson))
+            {
+                Debug.LogWarning("Skipping course (empty index): " + folder);
+                continue;
+            }
+
+            CourseMetaData course = null;
+            try
+            {
+                course = JsonConvert.DeserializeObject<CourseMetaData>(courseJson);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("Failed to deserialize course index for " + folder + ": " + ex.Message);
+                continue;
+            }
+
+            // Ensure ID and set remote path (folder name)
+            course.EnsureId();
+            course.Path = folder; // remote folder name; callers should treat Path as remote folder
+
+            // NOTE: originally code wrote back the updated index.json to disk. Remote hosting is read-only for clients,
+            // so we do not attempt to write to the remote index file here.
+
+            courses[course.id] = course;
+        }
+
+        Debug.Log("Loaded " + courses.Count + " courses.");
+
+        // Determine active course after loading
         activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
         if (string.IsNullOrEmpty(activeCourseId) || !courses.ContainsKey(activeCourseId))
         {
             Debug.Log("Active course ID is null or not found, selecting first available course.");
-            activeCourseId = courses.Keys.First();
-            PlayerPrefs.SetString("ActiveCourseId", activeCourseId);
+            activeCourseId = courses.Keys.FirstOrDefault();
+            if (!string.IsNullOrEmpty(activeCourseId)) PlayerPrefs.SetString("ActiveCourseId", activeCourseId);
         }
 
-        // Always call SetActiveCourse to trigger event and update UI
-        SetActiveCourse(activeCourseId);
-
-        DontDestroyOnLoad(gameObject);
-    }
-
-    // Load all course index files from StreamingAssets/Courses directory
-    public void LoadAllCoursesIndex()
-    {
-        string coursesPath = Path.Combine(Application.streamingAssetsPath, coursesRootPath);
-        if (!Directory.Exists(coursesPath))
+        if (!string.IsNullOrEmpty(activeCourseId))
         {
-            Debug.LogError("Courses folder not found: " + coursesPath);
-            return;
+            SetActiveCourse(activeCourseId);
         }
 
-        foreach (var courseDir in Directory.GetDirectories(coursesPath)) // TODO: remove when dropdown course switching implemented
-        {
-            string indexPath = Path.Combine(courseDir, "index.json");
-            if (!File.Exists(indexPath)) continue;
-
-            // Load course index
-            string json = File.ReadAllText(indexPath);
-            CourseMetaData course = JsonConvert.DeserializeObject<CourseMetaData>(json);
-
-            // TODO: skip serialization if ID and path already set
-            string oldId = course.id;
-            course.EnsureId();
-            course.Path = courseDir;
-            string updatedJson = JsonConvert.SerializeObject(course, Formatting.Indented);
-            File.WriteAllText(indexPath, updatedJson);
-
-            courses[course.id] = course;
-
-        }
+        OnCoursesLoaded?.Invoke();
     }
 
     // Set and persist the active course

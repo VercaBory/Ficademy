@@ -12,7 +12,8 @@ public static class ProgressTracking
     // Get path to progress file for a course
     private static string GetFilePath(string courseId)
     {
-        return Path.Combine(Application.streamingAssetsPath, progressRootPath, $"{courseId}_progress.json");
+        // Store progress in a writable persistent data folder instead of StreamingAssets
+        return Path.Combine(Application.persistentDataPath, progressRootPath, $"{courseId}_progress.json");
     }
 
     // Load course progress from file or create new if not found
@@ -37,8 +38,8 @@ public static class ProgressTracking
     {
         string path = GetFilePath(data.courseId);
         string json = JsonConvert.SerializeObject(data, Formatting.Indented);
-        File.WriteAllText(path, json);
-        Debug.Log($"Saved progress for course '{data.courseId}' to {path}");
+        // File.WriteAllText(path, json); // Disabled: do not write progress to StreamingAssets (remote)
+        Debug.Log($"SaveProgress skipped (write disabled) for course '{data.courseId}' to {path}");
     }
 
     // Update chapter card UI with progress information

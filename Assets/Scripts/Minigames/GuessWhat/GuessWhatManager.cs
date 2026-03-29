@@ -35,33 +35,42 @@ public class GuessWhatManager : MonoBehaviour
 
     public void OnChangeAnswerClicked() => OnChangeMyAnswer(); // Asign to the button in the changeAnswerPanel
 
-    void Start()
+    IEnumerator Start()
     {
         if (LectureSessionManager.jsonToLoad != null && LectureSessionManager.jsonToLoad != "")
         {
             jsonFileName = LectureSessionManager.jsonToLoad;
         }
-        Debug.Log("Loading CatchThemAll game data from: " + jsonFileName);
+        Debug.Log("Loading GuessWhat game data from: " + jsonFileName);
 
         changeAnswerPanel.SetActive(false);
         finishPanel.SetActive(false);
-        LoadJson();
-        termSelector.ShowTerms(terms);
-    }
 
-    void LoadJson()
-    {
-        string path = Path.Combine(Application.streamingAssetsPath, jsonFileName);
-        if (File.Exists(path))
+        bool finished = false;
+        GuessWhatData jsonData = new GuessWhatData();
+
+        yield return ContentLoader.FetchJson(jsonFileName, (json) =>
         {
-            string json = File.ReadAllText(path);
-            GuessWhatData jsonData = JsonConvert.DeserializeObject<GuessWhatData>(json);
-            terms = jsonData.terms;
-        }
-        else
+            try
+            {
+                jsonData = JsonConvert.DeserializeObject<GuessWhatData>(json);
+                terms = jsonData.terms;
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError("Failed to parse GuessWhat JSON: " + ex.Message);
+            }
+            finished = true;
+        }, (err) => { Debug.LogError("Failed to load GuessWhat JSON: " + err); finished = true; });
+
+        while (!finished) yield return null;
+
+        if (terms == null)
         {
-            Debug.LogError("JSON file not found: " + path);
+            terms = new List<GuessWhatData.TermData>();
         }
+
+        termSelector.ShowTerms(terms);
     }
 
     public void StartGameWithTerm(int index)

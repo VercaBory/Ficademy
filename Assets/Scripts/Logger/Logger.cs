@@ -14,8 +14,8 @@ public class EventLog
 
 public static class Logger
 {
-    private static string logsFolderName = "Logs"; // folder under StreamingAssets
-    private static string logFilePath = Path.Combine(Application.streamingAssetsPath, logsFolderName, "student_log.json");
+    private static string logsFolderName = "Logs"; // folder under persistentDataPath for writable logs
+    private static string logFilePath = Path.Combine(Application.persistentDataPath, logsFolderName, "student_log.json");
     private static List<EventLog> logs = new List<EventLog>();
     static Logger()
     {
@@ -42,7 +42,9 @@ public static class Logger
     private static void SaveLogs()
     {
         string json = JsonConvert.SerializeObject(logs, Formatting.Indented);
-        File.WriteAllText(logFilePath, json);
+        // Writing logs to StreamingAssets is disabled for remote content.
+        // File.WriteAllText(logFilePath, json);
+        Debug.Log("Logger SaveLogs skipped (write disabled): " + logFilePath);
     }
 
     private static void Write(string eventType, string details)
