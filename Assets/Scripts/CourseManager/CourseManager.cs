@@ -39,7 +39,7 @@ public class CourseManager : MonoBehaviour
 
         yield return ContentLoader.FetchJson("index.json",
             (json) => { courseFolders = JsonConvert.DeserializeObject<List<string>>(json); },
-            (err) => { Debug.LogError("Failed to load courses index: " + err); });
+            (err) => { Debug.LogWarning("Failed to load courses index: " + err); });
 
         if (courseFolders == null || courseFolders.Count == 0)
         {
@@ -54,7 +54,7 @@ public class CourseManager : MonoBehaviour
             string courseJson = null;
             yield return ContentLoader.FetchJson(rel,
                 (json) => { courseJson = json; },
-                (err) => { Debug.LogError($"Failed to load course index for {folder}: {err}"); });
+                (err) => { Debug.LogWarning($"Failed to load course index for {folder}: {err}"); });
 
             if (string.IsNullOrEmpty(courseJson))
             {
@@ -69,7 +69,7 @@ public class CourseManager : MonoBehaviour
             }
             catch (Exception ex)
             {
-                Debug.LogError("Failed to deserialize course index for " + folder + ": " + ex.Message);
+                Debug.LogWarning("Failed to deserialize course index for " + folder + ": " + ex.Message);
                 continue;
             }
 

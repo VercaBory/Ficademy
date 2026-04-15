@@ -25,7 +25,7 @@ public static class ContentLoader
 #endif
             {
                 string msg = $"Failed to fetch JSON from {url}: {www.error} (code {www.responseCode})";
-                Debug.LogError(msg);
+                Debug.LogWarning(msg);
                 onError?.Invoke(msg);
             }
             else
@@ -51,7 +51,7 @@ public static class ContentLoader
 #endif
             {
                 string msg = $"Failed to fetch texture from {url}: {www.error} (code {www.responseCode})";
-                Debug.LogError(msg);
+                Debug.LogWarning(msg);
                 onError?.Invoke(msg);
             }
             else

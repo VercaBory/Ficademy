@@ -1,8 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.SceneManagement;
-using System.IO;
+using System.Collections;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
@@ -17,77 +16,93 @@ public class PracticeManager : MonoBehaviour
     // Initialize practice tab and load current course
     void Start()
     {
-        // Rely on remote course loading via CourseManager; do not require local StreamingAssets folder
-        if (CourseManager.Instance == null || CourseManager.Instance.GetActiveCourse() == null)
+        if (CourseManager.Instance == null)
         {
-            Debug.LogWarning("CourseManager not ready or no active course set yet.");
-            // Subscribe to active course changed to initialize later
-            if (CourseManager.Instance != null)
-            {
-                CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
-            }
+            Debug.LogWarning("CourseManager not ready yet.");
             return;
         }
-        foreach (Transform child in practiceListParent.transform)
+
+        var course = CourseManager.Instance.GetActiveCourse();
+        if (course == null)
         {
-            Destroy(child.gameObject);
+            Debug.LogWarning("No active course set yet, waiting for courses to load.");
+            CourseManager.Instance.OnCoursesLoaded += OnCoursesLoaded;
+            return;
         }
 
-        practiceListParent.SetActive(true);
-        LoadCourse(CourseManager.Instance.GetActiveCourse());
-        practiceTabMessage.SetActive(practiceListParent.transform.childCount == 0);
-
-        // TODO: eventually load only selected course from settings
+        StartCoroutine(LoadCourseCoroutine(course));
         CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
     }
 
-    // Load all practice exercises for a course
-    void LoadCourse(CourseMetaData course)
+    void OnCoursesLoaded()
     {
+        CourseManager.Instance.OnCoursesLoaded -= OnCoursesLoaded;
+        var course = CourseManager.Instance.GetActiveCourse();
+        if (course != null)
+            StartCoroutine(LoadCourseCoroutine(course));
+        CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
+    }
+
+    // Load all practice exercises for a course via HTTP
+    IEnumerator LoadCourseCoroutine(CourseMetaData course)
+    {
+        practiceListParent.SetActive(true);
         foreach (Transform child in practiceListParent.transform)
-        {
             Destroy(child.gameObject);
-        }
 
         foreach (var chapterFolder in course.chapters)
         {
-            string chapterPath = Path.Combine(course.Path, chapterFolder);
-            string chapterMetaDataPath = Path.Combine(chapterPath, "index.json");
-            if (!File.Exists(chapterMetaDataPath)) continue;
+            string rel = course.Path.Trim('/') + "/" + chapterFolder + "/index.json";
+            string chapterJson = null;
+            yield return ContentLoader.FetchJson(rel, (json) => { chapterJson = json; }, (err) => { Debug.LogError(err); });
 
-            ChapterMetaData chapter = JsonConvert.DeserializeObject<ChapterMetaData>(File.ReadAllText(chapterMetaDataPath));
+            if (string.IsNullOrEmpty(chapterJson)) continue;
+
+            ChapterMetaData chapter = null;
+            try
+            {
+                chapter = JsonConvert.DeserializeObject<ChapterMetaData>(chapterJson);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError("Failed to deserialize chapter: " + ex.Message);
+                continue;
+            }
 
             chapter.EnsureId();
             chapter.CourseID = course.id;
-            chapter.Path = chapterPath;
+            chapter.Path = course.Path.Trim('/') + "/" + chapterFolder;
 
-            string updatedJson = JsonConvert.SerializeObject(chapter, Formatting.Indented);
-            // File.WriteAllText(chapterMetaDataPath, updatedJson); // Disabled: remote content is read-only
+            for (int i = 0; i < chapter.blocks.Count; i++)
+            {
+                string blockFolder = chapter.blocks[i];
+                string blockRel = chapter.Path.Trim('/') + "/" + blockFolder + "/index.json";
+                string blockJson = null;
+                yield return ContentLoader.FetchJson(blockRel, (json) => { blockJson = json; }, (err) => { Debug.LogError(err); });
 
-            LoadBlocks(chapter);
+                if (string.IsNullOrEmpty(blockJson)) continue;
+
+                BlockMetaData block = null;
+                try
+                {
+                    block = JsonConvert.DeserializeObject<BlockMetaData>(blockJson);
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogError("Failed to deserialize block: " + ex.Message);
+                    continue;
+                }
+
+                block.CourseID = chapter.CourseID;
+                block.ChapterID = chapter.id;
+                block.Path = chapter.Path.Trim('/') + "/" + blockFolder;
+
+                AddExerciseButtons(block);
+            }
         }
-    }
 
-    // Load blocks and their practice exercises
-    void LoadBlocks(ChapterMetaData chapter)
-    {
-        for (int i = 0; i < chapter.blocks.Count; i++)
-        {
-            string blockFolder = chapter.blocks[i];
-            string blockPath = Path.Combine(chapter.Path, blockFolder);
-            string blockMetaDataPath = Path.Combine(blockPath, "index.json");
-
-            if (!File.Exists(blockMetaDataPath)) continue;
-
-            string json = File.ReadAllText(blockMetaDataPath);
-            BlockMetaData block = JsonConvert.DeserializeObject<BlockMetaData>(json);
-
-            block.CourseID = chapter.CourseID;
-            block.ChapterID = chapter.id;
-            block.Path = blockPath;
-
-            AddExerciseButtons(block);
-        }
+        if (practiceTabMessage != null)
+            practiceTabMessage.SetActive(practiceListParent.transform.childCount == 0);
     }
 
     // Create UI cards for each practice exercise
@@ -178,7 +193,7 @@ public class PracticeManager : MonoBehaviour
     // Handle course change and reload practice list
     void OnActiveCourseChanged(string courseId)
     {
-        LoadCourse(CourseManager.Instance.GetActiveCourse());
+        StartCoroutine(LoadCourseCoroutine(CourseManager.Instance.GetActiveCourse()));
     }
 
     void OnDestroy()
