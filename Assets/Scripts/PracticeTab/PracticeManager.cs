@@ -42,10 +42,14 @@ public class PracticeManager : MonoBehaviour
         if (chapters == null)
         {
             Debug.LogWarning("No cached chapters for course: " + course.id);
-            if (practiceTabMessage != null) practiceTabMessage.SetActive(true);
+            if (practiceTabMessage != null)
+            {
+                practiceTabMessage.SetActive(true);
+            }
             return;
         }
 
+        bool hasExercises = false;
         foreach (var chapter in chapters)
         {
             foreach (var blockFolder in chapter.blocks)
@@ -53,12 +57,18 @@ public class PracticeManager : MonoBehaviour
                 string blockPath = chapter.Path.Trim('/') + "/" + blockFolder;
                 BlockMetaData block = CourseManager.Instance.GetCachedBlock(blockPath);
                 if (block == null) continue;
-                AddExerciseButtons(block);
+                if (block.practice != null && block.practice.Count > 0)
+                {
+                    hasExercises = true;
+                    AddExerciseButtons(block);
+                }
             }
         }
 
         if (practiceTabMessage != null)
-            practiceTabMessage.SetActive(practiceListParent.transform.childCount == 0);
+        {
+            practiceTabMessage.SetActive(!hasExercises);
+        }
     }
 
     // Create UI cards for each practice exercise
@@ -66,6 +76,7 @@ public class PracticeManager : MonoBehaviour
     {
         foreach (var exercise in block.practice)
         {
+            Debug.Log("Added new exercise for block: " + block.name);
             exercise.EnsureId();
             exercise.CourseID = block.CourseID;
             exercise.ChapterID = block.ChapterID;

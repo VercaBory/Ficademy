@@ -12,6 +12,8 @@ public class LecturesManager : MonoBehaviour
     public GameObject courseGridPrefab;
     public GameObject blockNamePrefab;
     public GameObject backButton;
+    public GameObject lectureTabMessage;
+
 
     private CourseMetaData currentCourse;
     private CourseProgress courseProgress;
@@ -58,13 +60,33 @@ public class LecturesManager : MonoBehaviour
         if (chapters == null)
         {
             Debug.LogWarning("No cached chapters for course: " + course.id);
+            if (lectureTabMessage != null)
+            {
+                lectureTabMessage.SetActive(true);
+            }
+
             return;
         }
 
+        bool hasChapters = false;
         foreach (var chapter in chapters)
         {
+            // Skip chapters that have no lectures in any of their blocks
+            bool chapterHasLectures = false;
+            foreach (var bf in chapter.blocks)
+            {
+                BlockMetaData b = CourseManager.Instance.GetCachedBlock(chapter.Path.Trim('/') + "/" + bf);
+                if (b?.lectures != null && b.lectures.Count > 0)
+                {
+                    chapterHasLectures = true;
+                    break;
+                }
+            }
+            if (!chapterHasLectures) continue;
+
             if (lessonCardPrefab != null && courseList != null)
             {
+                hasChapters = true;
                 GameObject chapterCard = Instantiate(lessonCardPrefab, courseList.transform);
                 var lessonName = chapterCard.transform.Find("LessonName");
                 if (lessonName != null) lessonName.GetComponent<TMP_Text>().text = chapter.name;
@@ -86,6 +108,11 @@ public class LecturesManager : MonoBehaviour
                     ProgressTracking.UpdateCard(new ChapterProgress(), chapterCard);
                 }
             }
+        }
+
+        if (lectureTabMessage != null)
+        {
+            lectureTabMessage.SetActive(!hasChapters);
         }
     }
 
@@ -118,9 +145,9 @@ public class LecturesManager : MonoBehaviour
         }
 
         int totalLessons = 0;
-        for (int i = 0; i < chapter.blocks.Count; i++)
+        bool firstRenderedBlock = true;
+        foreach (var blockFolder in chapter.blocks)
         {
-            string blockFolder = chapter.blocks[i];
             string blockPath = chapter.Path.Trim('/') + "/" + blockFolder;
             BlockMetaData block = CourseManager.Instance.GetCachedBlock(blockPath);
             if (block == null)
@@ -128,6 +155,14 @@ public class LecturesManager : MonoBehaviour
                 Debug.LogWarning("Block not found in cache: " + blockPath);
                 continue;
             }
+
+            if (block.lectures == null || block.lectures.Count == 0) continue;
+
+            if (!firstRenderedBlock && blockDelimiterPrefab != null && courseParent != null)
+            {
+                Instantiate(blockDelimiterPrefab, courseParent);
+            }
+            firstRenderedBlock = false;
 
             if (blockNamePrefab != null && courseParent != null)
             {
@@ -140,50 +175,44 @@ public class LecturesManager : MonoBehaviour
             if (courseGridPrefab != null && courseParent != null)
                 courseList = Instantiate(courseGridPrefab, courseParent);
 
-            if (block.lectures != null)
+            foreach (var lecture in block.lectures)
             {
-                foreach (var lecture in block.lectures)
+                lecture.EnsureId();
+                lecture.CourseID = block.CourseID;
+                lecture.ChapterID = block.ChapterID;
+                lecture.BlockID = block.id;
+
+                if (lessonCardPrefab != null && courseList != null)
                 {
-                    lecture.EnsureId();
-                    lecture.CourseID = block.CourseID;
-                    lecture.ChapterID = block.ChapterID;
-                    lecture.BlockID = block.id;
+                    GameObject lessonCard = Instantiate(lessonCardPrefab, courseList.transform);
+                    var ln = lessonCard.transform.Find("LessonName");
+                    if (ln != null) ln.GetComponent<TMP_Text>().text = lecture.name;
+                    string lectureJsonFullPath = block.Path.Trim('/') + "/" + lecture.jsonFileName;
+                    var capturedLecture = lecture;
+                    var capturedChapterName = chapter.name;
+                    var capturedBlockName = block.name;
+                    var btn = lessonCard.GetComponent<Button>();
+                    if (btn != null) btn.onClick.AddListener(() => LectureSessionManager.StartExercise(capturedLecture, lectureJsonFullPath, isLecture: true, capturedChapterName, capturedBlockName));
+                    var desc = lessonCard.transform.Find("Description");
+                    if (desc != null) desc.GetComponent<TMP_Text>().text = lecture.description;
 
-                    if (lessonCardPrefab != null && courseList != null)
+                    if (courseProgress != null &&
+                        courseProgress.chaptersProgress != null &&
+                        courseProgress.chaptersProgress.ContainsKey(chapter.id) &&
+                        courseProgress.chaptersProgress[chapter.id].lessonsProgress != null &&
+                        courseProgress.chaptersProgress[chapter.id].lessonsProgress.ContainsKey(lecture.id))
                     {
-                        GameObject lessonCard = Instantiate(lessonCardPrefab, courseList.transform);
-                        var ln = lessonCard.transform.Find("LessonName");
-                        if (ln != null) ln.GetComponent<TMP_Text>().text = lecture.name;
-                        string lectureJsonFullPath = block.Path.Trim('/') + "/" + lecture.jsonFileName;
-                        var capturedLecture = lecture;
-                        var capturedChapterName = chapter.name;
-                        var capturedBlockName = block.name;
-                        var btn = lessonCard.GetComponent<Button>();
-                        if (btn != null) btn.onClick.AddListener(() => LectureSessionManager.StartExercise(capturedLecture, lectureJsonFullPath, isLecture: true, capturedChapterName, capturedBlockName));
-                        var desc = lessonCard.transform.Find("Description");
-                        if (desc != null) desc.GetComponent<TMP_Text>().text = lecture.description;
-
-                        if (courseProgress != null &&
-                            courseProgress.chaptersProgress != null &&
-                            courseProgress.chaptersProgress.ContainsKey(chapter.id) &&
-                            courseProgress.chaptersProgress[chapter.id].lessonsProgress != null &&
-                            courseProgress.chaptersProgress[chapter.id].lessonsProgress.ContainsKey(lecture.id))
-                        {
-                            ExerciseProgress progress = courseProgress.chaptersProgress[chapter.id].lessonsProgress[lecture.id];
-                            ProgressTracking.UpdateCard(progress, lessonCard);
-                        }
-                        else
-                        {
-                            ProgressTracking.UpdateCard(new ExerciseProgress(), lessonCard);
-                        }
-
-                        totalLessons++;
+                        ExerciseProgress progress = courseProgress.chaptersProgress[chapter.id].lessonsProgress[lecture.id];
+                        ProgressTracking.UpdateCard(progress, lessonCard);
                     }
+                    else
+                    {
+                        ProgressTracking.UpdateCard(new ExerciseProgress(), lessonCard);
+                    }
+
+                    totalLessons++;
                 }
             }
-
-            if (i < chapter.blocks.Count - 1 && blockDelimiterPrefab != null && courseParent != null)
-                Instantiate(blockDelimiterPrefab, courseParent);
         }
 
         if (courseProgress == null)
