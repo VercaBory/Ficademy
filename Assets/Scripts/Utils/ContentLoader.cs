@@ -6,13 +6,11 @@ using UnityEngine.Networking;
 
 public static class ContentLoader
 {
-    // Base URL for course content (hardcoded for now)
-    public const string BaseUrl = "https://vercabory.github.io/Ficademy-content";
 
     // Fetch JSON text from remote path relative to BaseUrl
     public static IEnumerator FetchJson(string relativePath, Action<string> onSuccess, Action<string> onError = null)
     {
-        string courseUrl = CombineUrl(BaseUrl, "Courses");
+        string courseUrl = CombineUrl(UrlConfig.BaseUrl, "Courses");
         string url = CombineUrl(courseUrl, relativePath);
         using (UnityWebRequest www = UnityWebRequest.Get(url))
         {
@@ -39,7 +37,7 @@ public static class ContentLoader
     // Fetch Texture from remote path relative to BaseUrl
     public static IEnumerator FetchTexture(string relativePath, Action<Texture2D> onSuccess, Action<string> onError = null)
     {
-        string url = CombineUrl(BaseUrl, relativePath);
+        string url = CombineUrl(UrlConfig.BaseUrl, relativePath);
         using (UnityWebRequest www = UnityWebRequestTexture.GetTexture(url))
         {
             yield return www.SendWebRequest();
