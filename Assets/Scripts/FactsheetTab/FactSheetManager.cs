@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,7 +10,6 @@ public class FactSheetManager : MonoBehaviour
     public Transform factsParent; // Assign in inspector: parent for displaying facts
     public GameObject teacherFactPrefab;
     public GameObject assistantFactPrefab;
-    private string factsheetRootPath = "FactSheets";
     private string courseId = "defaultCourse";
     public GameObject noFactsMessage; // message to show when factsheet tab is empty
 
@@ -28,37 +26,32 @@ public class FactSheetManager : MonoBehaviour
         CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
     }
 
-    private string GetFactsheetPath()
+    private string GetFactsheetKey()
     {
         courseId = CourseManager.Instance.GetActiveCourseId();
         if (string.IsNullOrEmpty(courseId))
         {
             Debug.LogWarning("Active course ID is null or empty, using default course ID.");
-            courseId = "fallbackCourse"; // Fallback to a fallback course ID
+            courseId = "fallbackCourse";
         }
-        // Store factsheets in persistentDataPath so they can be written/read at runtime
-        return Path.Combine(Application.persistentDataPath, factsheetRootPath, $"{courseId}_factsheet.json");
+        return $"factsheet_{courseId}";
     }
 
     public void SaveFact(string text1, string text2, Speaker speaker)
     {
         Logger.LogFactSaved(text1, text2, speaker);
-        string path = GetFactsheetPath();
+        string key = GetFactsheetKey();
         FactSheet factSheet;
 
-        if (File.Exists(path))
+        if (PlayerPrefs.HasKey(key))
         {
-            string json = File.ReadAllText(path);
-            factSheet = JsonUtility.FromJson<FactSheet>(json);
+            string existingJson = PlayerPrefs.GetString(key);
+            factSheet = JsonConvert.DeserializeObject<FactSheet>(existingJson);
             if (factSheet.facts == null)
-            {
                 factSheet.facts = new List<FactEntry>();
-            }
         }
         else
         {
-            // Directory.CreateDirectory(Path.Combine(Application.streamingAssetsPath, factsheetRootPath));
-            // Creating directories/writing facts to StreamingAssets is disabled for remote content.
             factSheet = new FactSheet { facts = new List<FactEntry>() };
         }
 
@@ -74,13 +67,13 @@ public class FactSheetManager : MonoBehaviour
             chapterName = LectureSessionManager.GetCurrentChapterName(),
             blockName = LectureSessionManager.GetCurrentBlockName(),
             lessonName = lectureData != null ? lectureData.name : ""
-
         };
 
         factSheet.facts.Add(newFact);
         string updatedJson = JsonConvert.SerializeObject(factSheet, Formatting.Indented);
-        // File.WriteAllText(path, updatedJson); // Disabled: do not write facts to StreamingAssets (remote)
-        Debug.Log("FactSheet SaveFact skipped (write disabled): " + path);
+        PlayerPrefs.SetString(key, updatedJson);
+        PlayerPrefs.Save();
+        Debug.Log("FactSheet saved to PlayerPrefs key: " + key);
     }
 
     private void DisplayFacts()
@@ -90,14 +83,14 @@ public class FactSheetManager : MonoBehaviour
             Destroy(child.gameObject);
         }
 
-        string path = GetFactsheetPath();
-        if (!File.Exists(path))
+        string key = GetFactsheetKey();
+        if (!PlayerPrefs.HasKey(key))
         {
             noFactsMessage.SetActive(true);
             return;
         }
 
-        string json = File.ReadAllText(path);
+        string json = PlayerPrefs.GetString(key);
         FactSheet factSheet = JsonUtility.FromJson<FactSheet>(json);
 
         if (factSheet.facts == null)

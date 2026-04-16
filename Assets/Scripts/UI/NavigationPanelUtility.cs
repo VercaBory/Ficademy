@@ -53,31 +53,28 @@ public static class NavigationPanelUtility
             feedback.GetComponent<TextMeshProUGUI>().text = feedbackText;
         }
 
-        // TODO uncomment this when proggress saving in browser is implemented
-
-        // if (showFactButton)
-        // {
-        //     var saveFactButton = panel.transform.Find("SaveFactButton");
-        //     if (saveFactButton != null)
-        //     {
-        //         saveFactButton.gameObject.SetActive(false);
-        //         saveFactButton.gameObject.SetActive(true);
-        //         var button = saveFactButton.GetComponent<Button>();
-        //         button.interactable = true;
-        //         button.onClick.RemoveAllListeners();
-        //         button.onClick.AddListener(() =>
-        //         {
-        //             button.interactable = false; // Disable the button to prevent multiple clicks
-        //         });
-        //     }
-        // }
-        // else
-        // {
-        var saveFactButton = panel.transform.Find("SaveFactButton");
-        if (saveFactButton != null)
+        if (showFactButton)
         {
-            saveFactButton.gameObject.SetActive(false);
+            var saveFactButton = panel.transform.Find("SaveFactButton");
+            if (saveFactButton != null)
+            {
+                saveFactButton.gameObject.SetActive(true);
+                var button = saveFactButton.GetComponent<Button>();
+                button.interactable = true;
+                button.onClick.RemoveAllListeners();
+                button.onClick.AddListener(() =>
+                {
+                    button.interactable = false; // Disable the button to prevent multiple clicks
+                });
+            }
         }
-        // }
+        else
+        {
+            var saveFactButton = panel.transform.Find("SaveFactButton");
+            if (saveFactButton != null)
+            {
+                saveFactButton.gameObject.SetActive(false);
+            }
+        }
     }
 }

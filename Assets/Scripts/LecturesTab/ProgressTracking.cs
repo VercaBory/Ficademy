@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using UnityEngine;
@@ -7,39 +6,33 @@ using TMPro;
 
 public static class ProgressTracking
 {
-    private static string progressRootPath = "Progress";
-
-    // Get path to progress file for a course
-    private static string GetFilePath(string courseId)
+    private static string GetProgressKey(string courseId)
     {
-        // Store progress in a writable persistent data folder instead of StreamingAssets
-        return Path.Combine(Application.persistentDataPath, progressRootPath, $"{courseId}_progress.json");
+        return $"progress_{courseId}";
     }
 
-    // Load course progress from file or create new if not found
+    // Load course progress from PlayerPrefs or create new if not found
     public static CourseProgress LoadProgress(string courseId)
     {
-        string path = GetFilePath(courseId);
-        if (!File.Exists(path))
+        string key = GetProgressKey(courseId);
+        if (!PlayerPrefs.HasKey(key))
         {
-            Debug.Log($"Progress file not found for course '{courseId}', creating new.");
-            return new CourseProgress
-            {
-                courseId = courseId,
-            };
+            Debug.Log($"No saved progress for course '{courseId}', creating new.");
+            return new CourseProgress { courseId = courseId };
         }
 
-        string json = File.ReadAllText(path);
+        string json = PlayerPrefs.GetString(key);
         return JsonConvert.DeserializeObject<CourseProgress>(json) ?? new CourseProgress { courseId = courseId };
     }
 
-    // Save course progress to file
+    // Save course progress to PlayerPrefs
     public static void SaveProgress(CourseProgress data)
     {
-        string path = GetFilePath(data.courseId);
+        string key = GetProgressKey(data.courseId);
         string json = JsonConvert.SerializeObject(data, Formatting.Indented);
-        // File.WriteAllText(path, json); // Disabled: do not write progress to StreamingAssets (remote)
-        Debug.Log($"SaveProgress skipped (write disabled) for course '{data.courseId}' to {path}");
+        PlayerPrefs.SetString(key, json);
+        PlayerPrefs.Save();
+        Debug.Log($"Progress saved to PlayerPrefs key '{key}'");
     }
 
     // Update chapter card UI with progress information
