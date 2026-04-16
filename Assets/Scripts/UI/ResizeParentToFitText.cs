@@ -32,7 +32,8 @@ public class ResizeParentToFitText : MonoBehaviour
 
         // Get the new size of the text
         Vector2 newSize = new Vector2(
-            textToFit.rectTransform.rect.width + iconsWidth + 2 * padding + separatorDist,
+            textToFit.preferredWidth + iconsWidth + 2 * padding + separatorDist,
+            //textToFit.preferredHeight
             textToFit.rectTransform.rect.height
         );
 

@@ -353,6 +353,8 @@ public class StepFlowManager : MonoBehaviour
 
 
         GameObject activityPanel = Instantiate(composedActivityPanelPrefab, messageContainer);
+        // set size to 100 for now to avoid scroll issues, will be adjusted after loading the image to fit the image height
+        activityPanel.GetComponent<RectTransform>().sizeDelta = new Vector2(activityPanel.GetComponent<RectTransform>().sizeDelta.x, 100);
         currentActivityPanel = activityPanel.transform;
         GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
         imageManager.SetupImagePanel(imagePanel, pathToSources);

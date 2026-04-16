@@ -28,6 +28,7 @@ public class ImageManager : MonoBehaviour
         }
 
         var imageComponent = currentImagePanel.GetComponent<UnityEngine.UI.RawImage>();
+        imageComponent.color = new Color(1f, 1f, 1f, 0f); // hide until texture is ready
         string relative = pathToSources.Replace("\\", "/").TrimEnd('/') + "/" + imageData.imageName;
         StartCoroutine(LoadAndSetImage(relative, imageComponent, (float)imageData.height, onLoaded));
     }
@@ -46,6 +47,7 @@ public class ImageManager : MonoBehaviour
         }
 
         SetImage(imageComponent, tex, newHeight);
+        imageComponent.color = Color.white; // reveal now that texture is set
         onLoaded?.Invoke();
     }
 

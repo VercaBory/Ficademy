@@ -17,8 +17,8 @@ public class TermSelector : MonoBehaviour
 
     public void ShowTerms(List<GuessWhatData.TermData> termList)
     {
+        termSelectionPanel.SetActive(false);
         terms = termList;
-        termSelectionPanel.SetActive(true);
 
         // Clear existing buttons
         foreach (Transform child in buttonParent)
@@ -38,6 +38,8 @@ public class TermSelector : MonoBehaviour
                 SelectTerm(index);
             });
         }
+
+        termSelectionPanel.SetActive(true);
     }
 
     private void SelectTerm(int selectedIndex)

@@ -7,7 +7,7 @@ public static class NavigationPanelUtility
 {
     public static void SetupPanel(GameObject panel, bool showFlowButton, bool showFactButton = false, Action onButton = null, string evaluationText = "", string feedbackText = "", string buttonText = "Continue")
     {
-        panel.SetActive(true);
+        panel.SetActive(false);
 
         Transform flowButton = panel.transform.Find("FlowButton");
         if (flowButton != null)
@@ -76,5 +76,7 @@ public static class NavigationPanelUtility
                 saveFactButton.gameObject.SetActive(false);
             }
         }
+
+        panel.SetActive(true);
     }
 }

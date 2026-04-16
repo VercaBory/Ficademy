@@ -108,6 +108,7 @@ public class PlatformManager : MonoBehaviour
             // Set question text
             TMP_Text questionText = questionPanel != null ? questionPanel.GetComponentInChildren<TMP_Text>() : null;
             if (questionText != null) questionText.text = steps[currentQuestionIndex].question;
+            questionPanel.SetActive(true);
 
             Logger.LogStepShown(steps[currentQuestionIndex].question);
 
