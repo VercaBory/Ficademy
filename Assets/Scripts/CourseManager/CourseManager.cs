@@ -13,8 +13,13 @@ public class CourseManager : MonoBehaviour
     private string coursesRootPath = "Courses"; // folder under StreamingAssets
     private string activeCourseId; // TODO: decide if store in field vs always use PlayerPrefs
 
+    private Dictionary<string, List<ChapterMetaData>> cachedChapters = new Dictionary<string, List<ChapterMetaData>>();
+    private Dictionary<string, BlockMetaData> cachedBlocks = new Dictionary<string, BlockMetaData>();
+    private bool isCourseStructureReady = false;
+
     public event System.Action<string> OnActiveCourseChanged;
     public event Action OnCoursesLoaded;
+    public event Action OnCourseStructureReady;
 
     // Initialize course manager as singleton and load active course
     private void Awake()
@@ -102,13 +107,15 @@ public class CourseManager : MonoBehaviour
         OnCoursesLoaded?.Invoke();
     }
 
-    // Set and persist the active course
+    // Set and persist the active course, then preload its full chapter/block structure
     public void SetActiveCourse(string courseId)
     {
         activeCourseId = courseId;
+        isCourseStructureReady = false;
         Debug.Log($"SetActiveCourse: Active course set to ({courseId})");
         PlayerPrefs.SetString("ActiveCourseId", courseId); // Persistence across app launches
         OnActiveCourseChanged?.Invoke(courseId);
+        StartCoroutine(PreloadActiveCourseStructure(courseId));
     }
 
     // Get all loaded courses
@@ -137,5 +144,77 @@ public class CourseManager : MonoBehaviour
         // TODO: consider if PlayerPrefs read is necessary here
         activeCourseId = PlayerPrefs.GetString("ActiveCourseId", null);
         return courses[activeCourseId];
+    }
+
+    // Whether chapter/block structure for the active course is cached and ready
+    public bool IsCourseStructureReady => isCourseStructureReady;
+
+    // Get cached chapter list for a course (null if not yet loaded)
+    public List<ChapterMetaData> GetCachedChapters(string courseId)
+    {
+        cachedChapters.TryGetValue(courseId, out var list);
+        return list;
+    }
+
+    // Get a cached block by its path key (null if not found)
+    public BlockMetaData GetCachedBlock(string blockPath)
+    {
+        cachedBlocks.TryGetValue(blockPath, out var block);
+        return block;
+    }
+
+    // Fetch all chapters and blocks for the given course and store them in the cache
+    private IEnumerator PreloadActiveCourseStructure(string courseId)
+    {
+        if (!courses.ContainsKey(courseId)) yield break;
+
+        CourseMetaData course = courses[courseId];
+        List<ChapterMetaData> chapters = new List<ChapterMetaData>();
+
+        foreach (var chapterFolder in course.chapters)
+        {
+            string rel = course.Path.Trim('/') + "/" + chapterFolder + "/index.json";
+            string chapterJson = null;
+            yield return ContentLoader.FetchJson(rel,
+                (json) => { chapterJson = json; },
+                (err) => { Debug.LogWarning($"Failed to preload chapter {chapterFolder}: {err}"); });
+
+            if (string.IsNullOrEmpty(chapterJson)) continue;
+
+            ChapterMetaData chapter = null;
+            try { chapter = JsonConvert.DeserializeObject<ChapterMetaData>(chapterJson); }
+            catch (Exception ex) { Debug.LogWarning("Failed to deserialize chapter: " + ex.Message); continue; }
+
+            chapter.EnsureId();
+            chapter.CourseID = courseId;
+            chapter.Path = course.Path.Trim('/') + "/" + chapterFolder;
+            chapters.Add(chapter);
+
+            foreach (var blockFolder in chapter.blocks)
+            {
+                string blockRel = chapter.Path.Trim('/') + "/" + blockFolder + "/index.json";
+                string blockJson = null;
+                yield return ContentLoader.FetchJson(blockRel,
+                    (json) => { blockJson = json; },
+                    (err) => { Debug.LogWarning($"Failed to preload block {blockFolder}: {err}"); });
+
+                if (string.IsNullOrEmpty(blockJson)) continue;
+
+                BlockMetaData block = null;
+                try { block = JsonConvert.DeserializeObject<BlockMetaData>(blockJson); }
+                catch (Exception ex) { Debug.LogWarning("Failed to deserialize block: " + ex.Message); continue; }
+
+                block.EnsureId();
+                block.CourseID = courseId;
+                block.ChapterID = chapter.id;
+                block.Path = chapter.Path.Trim('/') + "/" + blockFolder;
+                cachedBlocks[block.Path] = block;
+            }
+        }
+
+        cachedChapters[courseId] = chapters;
+        isCourseStructureReady = true;
+        Debug.Log($"Course structure preloaded for {courseId}: {chapters.Count} chapters.");
+        OnCourseStructureReady?.Invoke();
     }
 }

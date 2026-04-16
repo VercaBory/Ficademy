@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System.Collections;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
@@ -22,81 +21,38 @@ public class PracticeManager : MonoBehaviour
             return;
         }
 
-        var course = CourseManager.Instance.GetActiveCourse();
-        if (course == null)
+        CourseManager.Instance.OnCourseStructureReady += OnCourseStructureReady;
+        CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
+
+        if (CourseManager.Instance.IsCourseStructureReady)
         {
-            Debug.LogWarning("No active course set yet, waiting for courses to load.");
-            CourseManager.Instance.OnCoursesLoaded += OnCoursesLoaded;
-            return;
+            var course = CourseManager.Instance.GetActiveCourse();
+            if (course != null) LoadCourse(course);
         }
-
-        StartCoroutine(LoadCourseCoroutine(course));
-        CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
     }
 
-    void OnCoursesLoaded()
-    {
-        CourseManager.Instance.OnCoursesLoaded -= OnCoursesLoaded;
-        var course = CourseManager.Instance.GetActiveCourse();
-        if (course != null)
-            StartCoroutine(LoadCourseCoroutine(course));
-        CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
-    }
-
-    // Load all practice exercises for a course via HTTP
-    IEnumerator LoadCourseCoroutine(CourseMetaData course)
+    // Load all practice exercises for a course from cache
+    void LoadCourse(CourseMetaData course)
     {
         practiceListParent.SetActive(true);
         foreach (Transform child in practiceListParent.transform)
             Destroy(child.gameObject);
 
-        foreach (var chapterFolder in course.chapters)
+        var chapters = CourseManager.Instance.GetCachedChapters(course.id);
+        if (chapters == null)
         {
-            string rel = course.Path.Trim('/') + "/" + chapterFolder + "/index.json";
-            string chapterJson = null;
-            yield return ContentLoader.FetchJson(rel, (json) => { chapterJson = json; }, (err) => { Debug.LogError(err); });
+            Debug.LogWarning("No cached chapters for course: " + course.id);
+            if (practiceTabMessage != null) practiceTabMessage.SetActive(true);
+            return;
+        }
 
-            if (string.IsNullOrEmpty(chapterJson)) continue;
-
-            ChapterMetaData chapter = null;
-            try
+        foreach (var chapter in chapters)
+        {
+            foreach (var blockFolder in chapter.blocks)
             {
-                chapter = JsonConvert.DeserializeObject<ChapterMetaData>(chapterJson);
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError("Failed to deserialize chapter: " + ex.Message);
-                continue;
-            }
-
-            chapter.EnsureId();
-            chapter.CourseID = course.id;
-            chapter.Path = course.Path.Trim('/') + "/" + chapterFolder;
-
-            for (int i = 0; i < chapter.blocks.Count; i++)
-            {
-                string blockFolder = chapter.blocks[i];
-                string blockRel = chapter.Path.Trim('/') + "/" + blockFolder + "/index.json";
-                string blockJson = null;
-                yield return ContentLoader.FetchJson(blockRel, (json) => { blockJson = json; }, (err) => { Debug.LogError(err); });
-
-                if (string.IsNullOrEmpty(blockJson)) continue;
-
-                BlockMetaData block = null;
-                try
-                {
-                    block = JsonConvert.DeserializeObject<BlockMetaData>(blockJson);
-                }
-                catch (System.Exception ex)
-                {
-                    Debug.LogError("Failed to deserialize block: " + ex.Message);
-                    continue;
-                }
-
-                block.CourseID = chapter.CourseID;
-                block.ChapterID = chapter.id;
-                block.Path = chapter.Path.Trim('/') + "/" + blockFolder;
-
+                string blockPath = chapter.Path.Trim('/') + "/" + blockFolder;
+                BlockMetaData block = CourseManager.Instance.GetCachedBlock(blockPath);
+                if (block == null) continue;
                 AddExerciseButtons(block);
             }
         }
@@ -190,15 +146,26 @@ public class PracticeManager : MonoBehaviour
         }
     }
 
-    // Handle course change and reload practice list
+    void OnCourseStructureReady()
+    {
+        var course = CourseManager.Instance.GetActiveCourse();
+        if (course != null) LoadCourse(course);
+    }
+
+    // Handle course change: clear UI while new course structure is preloading
     void OnActiveCourseChanged(string courseId)
     {
-        StartCoroutine(LoadCourseCoroutine(CourseManager.Instance.GetActiveCourse()));
+        practiceListParent.SetActive(true);
+        foreach (Transform child in practiceListParent.transform)
+            Destroy(child.gameObject);
     }
 
     void OnDestroy()
     {
         if (CourseManager.Instance != null)
+        {
             CourseManager.Instance.OnActiveCourseChanged -= OnActiveCourseChanged;
+            CourseManager.Instance.OnCourseStructureReady -= OnCourseStructureReady;
+        }
     }
 }

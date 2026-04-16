@@ -1,9 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System.Collections;
 using System.Collections.Generic;
-using Newtonsoft.Json;
 
 // Single, clean LecturesManager implementation (coroutine-based)
 public class LecturesManager : MonoBehaviour
@@ -28,31 +26,23 @@ public class LecturesManager : MonoBehaviour
             return;
         }
 
-        var courses = CourseManager.Instance.AllCourses();
-        if (courses == null || courses.Count == 0)
-        {
-            CourseManager.Instance.OnCoursesLoaded += () => StartCoroutine(LoadCourseCoroutine(CourseManager.Instance.GetActiveCourse()));
-        }
-        else
-        {
-            StartCoroutine(LoadCourseCoroutine(CourseManager.Instance.GetActiveCourse()));
-        }
-
+        CourseManager.Instance.OnCourseStructureReady += OnCourseStructureReady;
         CourseManager.Instance.OnActiveCourseChanged += OnActiveCourseChanged;
+
+        if (CourseManager.Instance.IsCourseStructureReady)
+            LoadCourse(CourseManager.Instance.GetActiveCourse());
     }
 
-    IEnumerator LoadCourseCoroutine(CourseMetaData course)
+    void LoadCourse(CourseMetaData course)
     {
         if (course == null)
         {
-            Debug.LogWarning("LoadCourseCoroutine called with null course");
-            yield break;
+            Debug.LogWarning("LoadCourse called with null course");
+            return;
         }
 
-        // Load progress for the course
         courseProgress = ProgressTracking.LoadProgress(course.id);
 
-        // Clear UI
         if (courseParent != null)
         {
             foreach (Transform child in courseParent)
@@ -60,47 +50,30 @@ public class LecturesManager : MonoBehaviour
         }
         if (backButton != null) backButton.SetActive(false);
 
-        // Create course list container
         GameObject courseList = null;
         if (courseGridPrefab != null && courseParent != null)
             courseList = Instantiate(courseGridPrefab, courseParent);
 
-        foreach (var chapterFolder in course.chapters)
+        var chapters = CourseManager.Instance.GetCachedChapters(course.id);
+        if (chapters == null)
         {
-            string rel = course.Path.Trim('/') + "/" + chapterFolder + "/index.json";
-            string chapterJson = null;
-            yield return ContentLoader.FetchJson(rel, (json) => { chapterJson = json; }, (err) => { Debug.LogError(err); });
+            Debug.LogWarning("No cached chapters for course: " + course.id);
+            return;
+        }
 
-            if (string.IsNullOrEmpty(chapterJson)) continue;
-
-            ChapterMetaData chapter = null;
-            try
-            {
-                chapter = JsonConvert.DeserializeObject<ChapterMetaData>(chapterJson);
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError("Failed to deserialize chapter JSON: " + ex.Message);
-                continue;
-            }
-
-            chapter.EnsureId();
-            chapter.CourseID = course.id;
-            chapter.Path = course.Path.Trim('/') + "/" + chapterFolder;
-
-            // Create Chapter Card
+        foreach (var chapter in chapters)
+        {
             if (lessonCardPrefab != null && courseList != null)
             {
                 GameObject chapterCard = Instantiate(lessonCardPrefab, courseList.transform);
                 var lessonName = chapterCard.transform.Find("LessonName");
                 if (lessonName != null) lessonName.GetComponent<TMP_Text>().text = chapter.name;
-                var capturedChapter = chapter; // capture for closure
+                var capturedChapter = chapter;
                 var btn = chapterCard.GetComponent<Button>();
-                if (btn != null) btn.onClick.AddListener(() => StartCoroutine(ShowLecturesCoroutine(capturedChapter)));
+                if (btn != null) btn.onClick.AddListener(() => ShowLectures(capturedChapter));
                 var desc = chapterCard.transform.Find("Description");
                 if (desc != null) desc.GetComponent<TMP_Text>().text = chapter.description;
 
-                // Progress Tracking UI
                 if (courseProgress != null &&
                             courseProgress.chaptersProgress != null &&
                             courseProgress.chaptersProgress.ContainsKey(chapter.id))
@@ -116,25 +89,23 @@ public class LecturesManager : MonoBehaviour
         }
     }
 
-    IEnumerator ShowLecturesCoroutine(ChapterMetaData chapter)
+    void ShowLectures(ChapterMetaData chapter)
     {
         if (chapter == null)
         {
-            Debug.LogWarning("ShowLecturesCoroutine called with null chapter");
-            yield break;
+            Debug.LogWarning("ShowLectures called with null chapter");
+            return;
         }
 
         currentCourse = CourseManager.Instance.GetActiveCourse();
         courseProgress = ProgressTracking.LoadProgress(currentCourse.id);
 
-        // Clear UI
         if (courseParent != null)
         {
             foreach (Transform child in courseParent)
                 Destroy(child.gameObject);
         }
 
-        // Back button
         if (backButton != null)
         {
             backButton.SetActive(true);
@@ -142,7 +113,7 @@ public class LecturesManager : MonoBehaviour
             if (bb != null)
             {
                 bb.onClick.RemoveAllListeners();
-                bb.onClick.AddListener(() => StartCoroutine(LoadCourseCoroutine(currentCourse)));
+                bb.onClick.AddListener(() => LoadCourse(currentCourse));
             }
         }
 
@@ -150,29 +121,14 @@ public class LecturesManager : MonoBehaviour
         for (int i = 0; i < chapter.blocks.Count; i++)
         {
             string blockFolder = chapter.blocks[i];
-            string rel = chapter.Path.Trim('/') + "/" + blockFolder + "/index.json";
-            string blockJson = null;
-            yield return ContentLoader.FetchJson(rel, (json) => { blockJson = json; }, (err) => { Debug.LogError(err); });
-
-            if (string.IsNullOrEmpty(blockJson)) continue;
-
-            BlockMetaData block = null;
-            try
+            string blockPath = chapter.Path.Trim('/') + "/" + blockFolder;
+            BlockMetaData block = CourseManager.Instance.GetCachedBlock(blockPath);
+            if (block == null)
             {
-                block = JsonConvert.DeserializeObject<BlockMetaData>(blockJson);
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError("Failed to deserialize block JSON: " + ex.Message);
+                Debug.LogWarning("Block not found in cache: " + blockPath);
                 continue;
             }
 
-            block.EnsureId();
-            block.CourseID = chapter.CourseID;
-            block.ChapterID = chapter.id;
-            block.Path = chapter.Path.Trim('/') + "/" + blockFolder;
-
-            // Block header
             if (blockNamePrefab != null && courseParent != null)
             {
                 GameObject blockName = Instantiate(blockNamePrefab, courseParent);
@@ -180,7 +136,6 @@ public class LecturesManager : MonoBehaviour
                 if (t != null) t.text = block.name;
             }
 
-            // Course list for block
             GameObject courseList = null;
             if (courseGridPrefab != null && courseParent != null)
                 courseList = Instantiate(courseGridPrefab, courseParent);
@@ -208,7 +163,6 @@ public class LecturesManager : MonoBehaviour
                         var desc = lessonCard.transform.Find("Description");
                         if (desc != null) desc.GetComponent<TMP_Text>().text = lecture.description;
 
-                        // Progress Tracking
                         if (courseProgress != null &&
                             courseProgress.chaptersProgress != null &&
                             courseProgress.chaptersProgress.ContainsKey(chapter.id) &&
@@ -229,44 +183,46 @@ public class LecturesManager : MonoBehaviour
             }
 
             if (i < chapter.blocks.Count - 1 && blockDelimiterPrefab != null && courseParent != null)
-            {
                 Instantiate(blockDelimiterPrefab, courseParent);
-            }
         }
 
-        // Ensure course progress exists
         if (courseProgress == null)
-        {
             courseProgress = new CourseProgress { courseId = currentCourse.id };
-        }
 
-        // Ensure chapter progress exists
         if (courseProgress.chaptersProgress == null)
-        {
             courseProgress.chaptersProgress = new Dictionary<string, ChapterProgress>();
-        }
+
         if (!courseProgress.chaptersProgress.ContainsKey(chapter.id))
-        {
             courseProgress.chaptersProgress[chapter.id] = new ChapterProgress();
-        }
 
-        // Set totalLessons
         courseProgress.chaptersProgress[chapter.id].totalLessons = totalLessons;
-
-        // Save progress (writes disabled or saved to persistentDataPath)
         ProgressTracking.SaveProgress(courseProgress);
+    }
+
+    void OnCourseStructureReady()
+    {
+        LoadCourse(CourseManager.Instance.GetActiveCourse());
     }
 
     void OnActiveCourseChanged(string courseId)
     {
-        var course = CourseManager.Instance.GetActiveCourse();
-        StartCoroutine(LoadCourseCoroutine(course));
+        // Clear UI while the new course structure is being preloaded;
+        // LoadCourse will be triggered by OnCourseStructureReady once the cache is ready.
+        if (courseParent != null)
+        {
+            foreach (Transform child in courseParent)
+                Destroy(child.gameObject);
+        }
+        if (backButton != null) backButton.SetActive(false);
     }
 
     void OnDestroy()
     {
         if (CourseManager.Instance != null)
+        {
             CourseManager.Instance.OnActiveCourseChanged -= OnActiveCourseChanged;
+            CourseManager.Instance.OnCourseStructureReady -= OnCourseStructureReady;
+        }
     }
 }
 
