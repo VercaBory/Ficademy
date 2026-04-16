@@ -356,7 +356,11 @@ public class StepFlowManager : MonoBehaviour
         currentActivityPanel = activityPanel.transform;
         GameObject imagePanel = Instantiate(imagePanelPrefab, currentActivityPanel);
         imageManager.SetupImagePanel(imagePanel, pathToSources);
-        imageManager.ShowImage(step.imageData);
+        imageManager.ShowImage(step.imageData, () =>
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)messageContainer);
+            ScrollToBottomSmooth();
+        });
     }
 
 

@@ -19,7 +19,7 @@ public class ImageManager : MonoBehaviour
     }
 
     // Set new image
-    public void ShowImage(ImageData imageData)
+    public void ShowImage(ImageData imageData, System.Action onLoaded = null)
     {
         if (currentImagePanel == null)
         {
@@ -29,10 +29,10 @@ public class ImageManager : MonoBehaviour
 
         var imageComponent = currentImagePanel.GetComponent<UnityEngine.UI.RawImage>();
         string relative = pathToSources.Replace("\\", "/").TrimEnd('/') + "/" + imageData.imageName;
-        StartCoroutine(LoadAndSetImage(relative, imageComponent, (float)imageData.height));
+        StartCoroutine(LoadAndSetImage(relative, imageComponent, (float)imageData.height, onLoaded));
     }
 
-    private IEnumerator LoadAndSetImage(string relativePath, RawImage imageComponent, float newHeight)
+    private IEnumerator LoadAndSetImage(string relativePath, RawImage imageComponent, float newHeight, System.Action onLoaded = null)
     {
         bool finished = false;
         Texture2D tex = null;
@@ -46,6 +46,7 @@ public class ImageManager : MonoBehaviour
         }
 
         SetImage(imageComponent, tex, newHeight);
+        onLoaded?.Invoke();
     }
 
 
